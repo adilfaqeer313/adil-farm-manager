@@ -8,6 +8,7 @@ const AFM_CLOUD = (() => {
   // =========================================================
   const SESSION_KEY = 'agrivanta_cloud_session_v1';
   const PRIVATE_FINANCE_KEYS = ['bankAccounts','bankTransactions','bankReconciliations','khataParties','khataEntries','personalExpenses','personalExpenseCategories'];
+  const MEMBER_CACHE_KEY = 'agrivanta_cloud_membership_v1';
   let session = readSession();
   let syncTimer = null;
   let syncing = false;
@@ -22,12 +23,30 @@ const AFM_CLOUD = (() => {
   let farmMembers = [];
   let membersFarmId = '';
   let membersPromise = null;
+  { const cached = readMemberCache(session?.user?.id); if(cached) { farms = cached.farms || []; memberships = cached.memberships; } }
 
+  // Membership is what unlocks the private tabs (Bank, Khata, Personal Expenses). It used to live only in memory, so every app
+  // restart, OTA restart or failed network check left it empty and the tabs vanished until a manual sync. It is now cached per
+  // signed-in user and re-checked in the background; the cache never leaves this device.
+  function readMemberCache(userId) {
+    try {
+      const c = JSON.parse(localStorage.getItem(MEMBER_CACHE_KEY) || 'null');
+      return c && userId && c.userId === userId && Array.isArray(c.memberships) ? c : null;
+    } catch(_) { return null; }
+  }
+  function writeMemberCache() {
+    try {
+      if(session?.user?.id) localStorage.setItem(MEMBER_CACHE_KEY, JSON.stringify({userId:session.user.id, farms, memberships, savedAt:new Date().toISOString()}));
+      else localStorage.removeItem(MEMBER_CACHE_KEY);
+    } catch(_) { /* non-critical: ignored */ }
+  }
   function readSession() {
     try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch(_) { return null; }
   }
   function writeSession(value) {
+    const prevId = session?.user?.id;
     session = value || null;
+    if(prevId && session?.user?.id && prevId !== session.user.id) { farms = []; memberships = []; farmsLoaded = false; }
     try { if(session) localStorage.setItem(SESSION_KEY, JSON.stringify(session)); else localStorage.removeItem(SESSION_KEY); } catch(_) { /* non-critical: ignored */ }
   }
   function config() {
@@ -242,7 +261,7 @@ const AFM_CLOUD = (() => {
   }
   async function signOut() {
     try { if(session?.access_token) await api('/auth/v1/logout', {method:'POST'}, true); } catch(_) { /* non-critical: ignored */ }
-    writeSession(null); conflictText = ''; farms = []; memberships = []; farmsLoaded = true;
+    writeSession(null); conflictText = ''; farms = []; memberships = []; farmsLoaded = true; writeMemberCache();
     FARM_SETTINGS.setAll({cloudUserId:'',cloudLastRevision:0,cloudLastSyncedAt:''});
     renderControls();
     if(typeof showPage === 'function') showPage('finance');
@@ -292,6 +311,7 @@ const AFM_CLOUD = (() => {
       farms = Array.isArray(farmRows) ? farmRows : [];
       memberships = Array.isArray(memberRows) ? memberRows : [];
       farmsLoaded = true;
+      writeMemberCache();
       renderControls();
       if(typeof renderFinanceHub === 'function' && document.getElementById('page-finance')?.classList.contains('active')) renderFinanceHub();
       if(typeof bankRenderDashboardBalance === 'function') bankRenderDashboardBalance();
@@ -558,6 +578,7 @@ const AFM_CLOUD = (() => {
       await api('/rest/v1/rpc/leave_farm_workspace', {method:'POST',body:JSON.stringify({p_farm_id:farmId})});
       memberships = memberships.filter(m => m.farm_id !== farmId);
       farms = farms.filter(f => f.id !== farmId);
+      writeMemberCache();
       membersFarmId = '';
       FARM_SETTINGS.setAll({cloudUserId:'',cloudFarmId:'',cloudLastRevision:0,cloudLastSyncedAt:''});
       renderControls();
@@ -580,6 +601,7 @@ const AFM_CLOUD = (() => {
       await api('/rest/v1/rpc/delete_farm_workspace', {method:'POST',body:JSON.stringify({p_farm_id:farmId})});
       farms = farms.filter(f => f.id !== farmId);
       memberships = memberships.filter(m => m.farm_id !== farmId);
+      writeMemberCache();
       farmMembers = [];
       membersFarmId = '';
       FARM_SETTINGS.setAll({cloudUserId:'',cloudFarmId:'',cloudLastRevision:0,cloudLastSyncedAt:''});
@@ -667,6 +689,18 @@ const AFM_CLOUD = (() => {
     if(settings.cloudUserId !== session.user.id || !settings.cloudFarmId || !Number(settings.cloudLastRevision)) return;
     clearTimeout(syncTimer);
     syncTimer = setTimeout(() => syncNow().then(() => {}), 1800);
+  }
+  // Re-check membership quietly: shortly after launch and whenever the app returns to the foreground (at most every 10 minutes).
+  let lastMemberCheck = 0;
+  function quietMemberCheck() {
+    if(!session?.access_token || farmsPromise || syncing) return;
+    if(Date.now() - lastMemberCheck < 10 * 60 * 1000) return;
+    lastMemberCheck = Date.now();
+    refreshFarms().catch(() => { lastMemberCheck = Date.now() - 9 * 60 * 1000; /* offline or expired: keep the cached access, retry in ~1 min */ });
+  }
+  if(typeof window !== 'undefined') {
+    window.addEventListener('load', () => setTimeout(quietMemberCheck, 800));
+    document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') quietMemberCheck(); });
   }
   return {renderControls,signIn,signUp,signOut,syncNow,scheduleSync,refreshFarms,selectFarm,createFarmFromLocal,createEmptyFarm,createInvite,emailInvite,acceptInvite,saveConflictCopy,updateMemberRole,removeMember,transferOwnership,leaveFarm,deleteFarm,showHistory,restoreVersion,canViewPrivateFinance};
 })();
