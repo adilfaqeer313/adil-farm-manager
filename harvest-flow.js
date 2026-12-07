@@ -858,16 +858,40 @@ function renderHarvestLedger() {
     .concat(holders.map(k => chip(k, hfPartyName(k.slice(2)), stat[k].n))).join('');
   if(hlFilter !== 'all' && hlFilter !== 'open' && !stat[hlFilter]) hlFilter = 'all';
 
+  // Step 3: the Entries / Kg / Maund cards follow the chip picked in Step 2
+  const selRows = base.filter(a => hlFilter === 'all' || hfStatus(a) === hlFilter);
+  const selKg = selRows.reduce((n, a) => n + hfKgOf(a), 0);
+  const selLabel = hlFilter === 'all' ? '' : ' - ' + (hlFilter === 'open' ? 'Unassigned' : hfStatusLabel(hlFilter));
+  const saleRs = (S.activities || []).filter(a => a.type === 'Sale' && (crop === 'all' || a.crop === crop)).reduce((n, a) => n + (Number(a.amount) || 0), 0);
+  const brkOrder = ['sold', 'store'].concat(holders, ['lot', 'open']);
+  const brkRows = brkOrder.filter(k => stat[k]).map(k => {
+    const o = stat[k], pct = totKg > 0 ? o.kg / totKg * 100 : 0;
+    const name = k === 'open' ? 'Unassigned' : k === 'h:owner' ? 'You (home)' : hfStatusLabel(k);
+    const extra = k === 'sold' && saleRs > 0 ? `<div style="font-size:11px;color:var(--g4)">${fmtRs(saleRs)} recorded</div>` : '';
+    return `<tr class="hl-brk-row ${hlFilter === k ? 'on' : ''}" onclick="hlSetFilter(${jsq(k)})" style="border-top:1px solid var(--g1);cursor:pointer">
+      <td style="padding:7px 8px;font-weight:600">${esc(name)}${extra}</td>
+      <td style="padding:7px 5px;text-align:right">${o.n}</td>
+      <td style="padding:7px 5px;text-align:right">${Math.round(o.kg).toLocaleString()}</td>
+      <td style="padding:7px 5px;text-align:right">${round1(o.kg / HF_KG_PER_MND)}</td>
+      <td style="padding:7px 8px;text-align:right;min-width:64px"><div style="font-weight:700">${round1(pct)}%</div><div style="height:4px;border-radius:2px;background:var(--g1);margin-top:3px"><div style="height:4px;border-radius:2px;background:var(--gm,#2e7d32);width:${Math.min(100, pct)}%"></div></div></td></tr>`;
+  }).join('');
+  const brkHtml = brkRows ? `<div style="font-size:12px;font-weight:700;color:var(--g7);margin:6px 0">🧭 Where is the grain? (tap a row to filter)</div>
+    <div style="overflow-x:auto;border:1px solid var(--g2);border-radius:10px;margin-bottom:10px"><table style="width:100%;border-collapse:collapse;font-size:12px">
+      <thead><tr style="background:var(--g1);color:var(--g4)"><th style="padding:6px 8px;text-align:left">Status</th><th style="padding:6px 5px;text-align:right">Entries</th><th style="padding:6px 5px;text-align:right">Kg</th><th style="padding:6px 5px;text-align:right">Maund</th><th style="padding:6px 8px;text-align:right">Share</th></tr></thead>
+      <tbody>${brkRows}<tr style="border-top:2px solid var(--g2);font-weight:800"><td style="padding:7px 8px">Total</td><td style="padding:7px 5px;text-align:right">${base.length}</td><td style="padding:7px 5px;text-align:right">${Math.round(totKg).toLocaleString()}</td><td style="padding:7px 5px;text-align:right">${round1(totKg / HF_KG_PER_MND)}</td><td style="padding:7px 8px;text-align:right">100%</td></tr></tbody>
+    </table></div>` : '';
+
   if(sumEl) sumEl.innerHTML = `
     <div class="hr-summary" style="padding:0 0 8px">
-      <div class="hr-stat"><div class="hr-stat-val">${base.length}</div><div class="hr-stat-lbl">Entries</div></div>
-      <div class="hr-stat"><div class="hr-stat-val">${Math.round(totKg).toLocaleString()}</div><div class="hr-stat-lbl">Kg</div></div>
-      <div class="hr-stat"><div class="hr-stat-val">${round1(totKg / HF_KG_PER_MND)}</div><div class="hr-stat-lbl">Maund</div></div>
+      <div class="hr-stat"><div class="hr-stat-val">${selRows.length}</div><div class="hr-stat-lbl">Entries${esc(selLabel)}</div></div>
+      <div class="hr-stat"><div class="hr-stat-val">${Math.round(selKg).toLocaleString()}</div><div class="hr-stat-lbl">Kg${esc(selLabel)}</div></div>
+      <div class="hr-stat"><div class="hr-stat-val">${round1(selKg / HF_KG_PER_MND)}</div><div class="hr-stat-lbl">Maund${esc(selLabel)}</div></div>
       <div class="hr-stat ${kgOfSt('open') ? 'hr-warn' : ''}"><div class="hr-stat-val">${Math.round(kgOfSt('open')).toLocaleString()}</div><div class="hr-stat-lbl">Unassigned Kg</div></div>
       <div class="hr-stat"><div class="hr-stat-val">${Math.round(kgOfSt('sold')).toLocaleString()}</div><div class="hr-stat-lbl">Sold Kg</div></div>
       <div class="hr-stat"><div class="hr-stat-val">${Math.round(cutKg * 10) / 10}</div><div class="hr-stat-lbl">Buyer cut Kg</div></div>
     </div>
     ${(() => { const un = hfUnpushed('sac').length + hfUnpushed('cotton').length; return un ? `<div class="hf-banner warn"><div><b>${un} entries are still at the scale.</b><br>They are not in this ledger yet.</div><button class="btn-p" onclick="showPage('harvest-register')">Go to register</button></div>` : ''; })()}
+    ${brkHtml}
     ${grainStockPanelHtml(crop)}
     <div class="hf-filters">${chips}</div>
     <div style="display:flex;gap:6px;margin-bottom:8px">
@@ -875,7 +899,7 @@ function renderHarvestLedger() {
       <button class="btn-s" style="margin:0;padding:9px" onclick="hlSelectShown(false)">Select all shown</button>
     </div>`;
 
-  const rows = base.filter(a => hlFilter === 'all' || hfStatus(a) === hlFilter).sort((x, y) => (y.date || '').localeCompare(x.date || ''));
+  const rows = selRows.slice().sort((x, y) => (y.date || '').localeCompare(x.date || ''));
   const sacMap = new Map((S.harvestSacLogs || []).map(l => [l.id, l]));
   const cotMap = new Map((S.cottonPickings || []).map(l => [l.id, l]));
   _hlRowsByDate = {};

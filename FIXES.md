@@ -47,7 +47,8 @@ This file records the audit changes in the current app source. It does not certi
 - **Branding.** Install name is now "Villicus Agritech Solutions" (matches the logo tagline; change `name` in `manifest.json` to go back). Report fallbacks say "Villicus" instead of "Farm Manager". Old "Adil Farm Manager" code comments updated. Left unchanged on purpose: the farm name shown in the header (it is the user's own setting), the `Documents/AdilFarm` backup folder, the `adil_farm_manager_db` database name and the legacy `agrivanta`/`fasorix` storage keys (renaming would orphan existing users' data), and the package ID.
 - **Android storage.** Removed the deprecated `requestLegacyExternalStorage` flag. Normal exports already fall back to cache plus the share sheet. Automatic backups now fall back to app storage when Documents is refused (Android 10), and the Backup settings text says where the copy went. Needs a check on a real Android 9/10/11+ device.
 - **Docs.** `docs/privacy-policy.html` (fill the `[PLACEHOLDERS]`, then host over HTTPS) and `docs/PLAY_DATA_SAFETY.md` (answers plus the code evidence). Not legal advice.
-- Service-worker cache is now `villicus-shell-v50` (it was v14 when this note was first written; `tests/sw-shell.test.js` keeps this line and `sw.js` in step).
+- Service-worker cache is now `villicus-shell-v51` (it was v14 when this note was first written; `tests/sw-shell.test.js` keeps this line and `sw.js` in step).
+- **Harvest Ledger summary.** The Entries / Kg / Maund cards follow the chip you pick (All, Unassigned, Store, Sold, You, Partner). A new "Where is the grain?" table lists entries, kg, maund and share per status, with the recorded sale value on the Sold row; tapping a row filters the list. Display only: no stored data changes (`harvest-flow.js`, `renderHarvestLedger`).
 
 ## Audit fixes (November 2026)
 
