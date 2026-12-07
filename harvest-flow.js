@@ -931,6 +931,136 @@ function renderHarvestLedger() {
   hlRenderSelBar();
 }
 
+// ================================================================
+// SELL FROM STOCK (opened from Add activity > Sale)
+// Pick crop -> store -> quantity -> rate, then the usual sale sheet (buyer cut, commission, shares) takes over.
+// It sells real harvest entries, so grain stock goes down and the revenue is booked once.
+// ================================================================
+let _hsf = {crop: '', store: 'all', picked: new Set()};
+
+function hsfEligible() {
+  return (S.activities || []).filter(a => a.type === 'Harvest' && !hfLocked(a) && hfNetKgOf(a) > 0 && hfKgOf(a) > 0);
+}
+function hsfStoreOf(a) { return hfStatus(a); }   // open | store | h:owner | h:<partnerId>
+function hsfStoreName(k) { return k === 'open' ? 'Unassigned' : k === 'store' ? 'Combined store' : k === 'h:owner' ? 'You (home)' : hfStatusLabel(k); }
+function hsfTitle(a) {
+  if(a.source === 'harvestSac') { const l = (S.harvestSacLogs || []).find(x => x.id === a.sourceId); return (l && l.seq) || 'Sac'; }
+  if(a.source === 'cottonPicking') { const l = (S.cottonPickings || []).find(x => x.id === a.sourceId); return (l && l.picker) || 'Picker'; }
+  return 'Manual harvest';
+}
+function hsfRows() {
+  return hsfEligible().filter(a => a.crop === _hsf.crop && (_hsf.store === 'all' || hsfStoreOf(a) === _hsf.store))
+    .sort((x, y) => (x.date || '').localeCompare(y.date || '') || hfNetKgOf(x) - hfNetKgOf(y));
+}
+// Shown on the Add activity > Sale form so the person can reach the stock flow
+function hsfRenderBanner(type) {
+  const body = document.querySelector('#step-2 .mbody');
+  if(!body) return;
+  let el = document.getElementById('sale-stock-banner');
+  const show = type === 'Sale' && !_bankActivityContext && hsfEligible().length > 0;
+  if(!show) { if(el) el.classList.add('hidden'); return; }
+  if(!el) { el = document.createElement('div'); el.id = 'sale-stock-banner'; el.className = 'hf-banner ok'; body.insertBefore(el, body.firstChild); }
+  el.classList.remove('hidden');
+  el.innerHTML = `<div><b>Selling harvested grain?</b><br>Choose the crop, the store it comes from, the quantity and the rate. Grain stock goes down and the money is recorded for you.</div><button class="btn-p" type="button" onclick="hsfOpen()">Sell from harvest stock</button>`;
+}
+function hsfOpen() {
+  const el = document.getElementById('modal-overlay');
+  if(el && !el.classList.contains('hidden') && typeof closeModalAct === 'function') closeModalAct();
+  const rows = hsfEligible();
+  if(!rows.length) { toast('No unsold harvest entries to sell'); return; }
+  const crops = [...new Set(rows.map(a => a.crop).filter(Boolean))].sort();
+  _hsf = {crop: crops.includes(_hsf.crop) ? _hsf.crop : (crops[0] || ''), store: 'all', picked: new Set()};
+  document.getElementById('generic-modal-title').textContent = 'Sell from harvest stock';
+  document.getElementById('generic-modal-body').innerHTML = `
+    <div class="fg"><label class="fl">Crop</label><select class="fsel" id="hsf-crop" onchange="hsfCropChange(this.value)">${crops.map(c => `<option value="${esc(c)}" ${c === _hsf.crop ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+    <div class="fg"><label class="fl">Sell from</label><select class="fsel" id="hsf-store" onchange="hsfStoreChange(this.value)"></select></div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Quantity</label><input class="fi" type="number" inputmode="decimal" id="hsf-qty" placeholder="0"></div>
+      <div class="fg"><label class="fl">Unit</label><select class="fsel" id="hsf-unit"><option value="mnd">Maund (40 kg)</option><option value="kg">Kg</option></select></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Rate Rs / maund</label><input class="fi" type="number" inputmode="decimal" id="hsf-rate" placeholder="0" oninput="hsfCalc()"></div>
+      <div class="fg"><label class="fl">&nbsp;</label><button class="btn-s" type="button" style="margin:0" onclick="hsfAutoPick()">Auto-pick sacs</button></div>
+    </div>
+    <div id="hsf-calc" class="hf-calc"></div>
+    <div class="fl" style="margin-top:8px">Entries to sell (tap to tick or untick)</div>
+    <div id="hsf-list" style="max-height:34vh;overflow-y:auto"></div>
+    <button class="btn-p mt8" type="button" onclick="hsfContinue()">Continue to sale details</button>
+    <button class="btn-s" type="button" onclick="closeGenericModal()">Cancel</button>`;
+  document.getElementById('generic-modal').classList.remove('hidden');
+  hsfFillStores(); hsfRender();
+}
+function hsfFillStores() {
+  const sel = document.getElementById('hsf-store'); if(!sel) return;
+  const rows = hsfEligible().filter(a => a.crop === _hsf.crop);
+  const by = {};
+  rows.forEach(a => { const k = hsfStoreOf(a); by[k] = (by[k] || 0) + hfNetKgOf(a); });
+  const order = ['store', 'h:owner'].concat(Object.keys(by).filter(k => k.indexOf('h:') === 0 && k !== 'h:owner').sort(), ['open']).filter(k => by[k] > 0);
+  const total = rows.reduce((n, a) => n + hfNetKgOf(a), 0);
+  sel.innerHTML = `<option value="all">All unsold (${Math.round(total).toLocaleString()} kg / ${round1(total / HF_KG_PER_MND)} mnd)</option>` +
+    order.map(k => `<option value="${esc(k)}">${esc(hsfStoreName(k))} (${Math.round(by[k]).toLocaleString()} kg / ${round1(by[k] / HF_KG_PER_MND)} mnd)</option>`).join('');
+  sel.value = (_hsf.store === 'all' || by[_hsf.store] > 0) ? _hsf.store : 'all';
+  _hsf.store = sel.value;
+}
+function hsfCropChange(v) { _hsf.crop = v; _hsf.store = 'all'; _hsf.picked = new Set(); hsfFillStores(); hsfRender(); }
+function hsfStoreChange(v) { _hsf.store = v; _hsf.picked = new Set(); hsfRender(); }
+function hsfToggle(id) { _hsf.picked.has(id) ? _hsf.picked.delete(id) : _hsf.picked.add(id); hsfRender(); }
+function hsfPickedKg() {
+  const m = hfActMap(true);
+  return [..._hsf.picked].reduce((n, id) => n + (m.get(id) ? hfNetKgOf(m.get(id)) : 0), 0);
+}
+function hsfAutoPick() {
+  const qty = parseFloat((document.getElementById('hsf-qty') || {}).value) || 0;
+  const unit = (document.getElementById('hsf-unit') || {}).value || 'mnd';
+  const target = unit === 'mnd' ? qty * HF_KG_PER_MND : qty;
+  if(!(target > 0)) { toast('Enter the quantity first'); return; }
+  const rows = hsfRows();
+  const avail = rows.reduce((n, a) => n + hfNetKgOf(a), 0);
+  if(avail <= 0) { toast('Nothing available in this store'); return; }
+  const out = []; let sum = 0;
+  for(const a of rows) {
+    if(sum >= target) break;
+    out.push(a); sum += hfNetKgOf(a);
+  }
+  // the last entry may overshoot a lot: drop it when stopping one entry earlier is closer to the request
+  if(out.length > 1) {
+    const last = hfNetKgOf(out[out.length - 1]);
+    if(Math.abs(sum - last - target) < Math.abs(sum - target)) { out.pop(); sum -= last; }
+  }
+  _hsf.picked = new Set(out.map(a => a.id));
+  hsfRender();
+  if(target > avail + 0.001) toast(`Only ${round1(avail)} kg available here. All of it is selected`);
+}
+function hsfCalc() {
+  const box = document.getElementById('hsf-calc'); if(!box) return;
+  const kg = hsfPickedKg(), rate = parseFloat((document.getElementById('hsf-rate') || {}).value) || 0;
+  const qty = parseFloat((document.getElementById('hsf-qty') || {}).value) || 0;
+  const unit = (document.getElementById('hsf-unit') || {}).value || 'mnd';
+  const want = unit === 'mnd' ? qty * HF_KG_PER_MND : qty;
+  const diff = want > 0 && _hsf.picked.size ? kg - want : 0;
+  box.innerHTML = `Selected <b>${_hsf.picked.size}</b> entries = <b>${round1(kg)} kg</b> (${round1(kg / HF_KG_PER_MND)} mnd)${Math.abs(diff) > 0.5 ? ` - ${diff > 0 ? 'over' : 'under'} your quantity by ${round1(Math.abs(diff))} kg (sacs are sold whole)` : ''}${rate > 0 ? `<br>${round1(kg / HF_KG_PER_MND)} mnd x ${fmtRs(rate)} = <b>${fmtRs(afmRoundMoney(kg / HF_KG_PER_MND * rate))}</b> before any buyer cut` : ''}`;
+}
+function hsfRender() {
+  const list = document.getElementById('hsf-list'); if(!list) return;
+  const rows = hsfRows();
+  list.innerHTML = rows.length ? rows.map(a => {
+    const on = _hsf.picked.has(a.id);
+    return `<div class="hf-row ${on ? 'on' : ''}" onclick="hsfToggle(${jsq(a.id)})"><div class="hf-box">${on ? '✓' : ''}</div>
+      <div class="hf-main"><b>${esc(hsfTitle(a))} - ${round1(hfNetKgOf(a))} kg</b><small>${esc(fmtDate(a.date))}${(a.fields || []).length ? ' - ' + esc(a.fields.join(', ')) : ''}</small></div>
+      <span class="hr-badge ${hfStatusClass(hsfStoreOf(a))}">${esc(hsfStoreName(hsfStoreOf(a)))}</span></div>`;
+  }).join('') : '<div style="padding:14px;text-align:center;color:var(--g4);font-size:13px">No unsold entries of this crop in this store.</div>';
+  hsfCalc();
+}
+function hsfContinue() {
+  const ids = [..._hsf.picked];
+  if(!ids.length) { toast('Pick the entries to sell. Use Auto-pick or tap them'); return; }
+  const rate = (document.getElementById('hsf-rate') || {}).value || '';
+  hlSel = new Set(ids);
+  hlOpenSale();
+  const r = document.getElementById('hsale-rate');
+  if(r && rate) { r.value = rate; hsaleCalc(); }
+}
+
 // ---------------------------------------------------------------- assign
 function hlOpenAssign() {
   const acts = hlSelectedActs();

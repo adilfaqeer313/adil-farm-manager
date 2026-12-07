@@ -108,6 +108,23 @@ JSDOM.fromFile(require('path').join(__dirname, '..', '..', process.argv[2] || ''
   check('cotton push creates a ledger row', ev(`S.activities.filter(a=>a.source==='cottonPicking').length`) === 1);
   ev(`showPage('harvest-register'); renderHarvestRegister()`);
 
+  // 9. Add activity > Sale: sell from harvest stock (crop -> store -> quantity -> rate)
+  ev(`S.activities=S.activities.filter(a=>a.type!=='Harvest'); S.harvestSales=[]; S.harvestSacLogs=[]; S.cottonPickings=[]; _hfAm=null;`);
+  ev(`[1,2,3,4,5,6].forEach(function(i){S.activities.push({id:'st'+i,type:'Harvest',crop:'Rice',cropId:'crop-rice',date:'2026-11-1'+i,unit:'Maund',amount:1.25,kg:50,fields:['Bans Wala'],fieldIds:['f1'],allocation:i<5?'Store':'Owner/Home',holderId:i<5?'':'owner',ownerPct:50,partnerPct:50})});`);
+  ev(`openAddActivity('Sale')`);
+  const ban = d.getElementById('sale-stock-banner');
+  check('Sale form shows the Sell from harvest stock banner', !!ban && !ban.classList.contains('hidden'));
+  ev(`hsfOpen()`);
+  check('stock sale sheet lists the crop and stores', ev(`document.getElementById('hsf-crop').value`) === 'Rice' && /Combined store \(200 kg/.test(d.getElementById('hsf-store').innerHTML) && /You \(home\) \(100 kg/.test(d.getElementById('hsf-store').innerHTML));
+  setv('hsf-store', 'store'); ev(`hsfStoreChange('store')`);
+  setv('hsf-qty', '3.75'); setv('hsf-unit', 'mnd'); ev(`hsfAutoPick()`);
+  check('auto-pick selects 3 sacs for 150 kg from the combined store', ev(`_hsf.picked.size`) === 3 && Math.round(ev(`hsfPickedKg()`)) === 150);
+  setv('hsf-rate', '3800'); ev(`hsfCalc(); hsfContinue()`);
+  check('sale sheet opens with the picked entries and the rate', ev(`_hsale.actIds.length`) === 3 && d.getElementById('hsale-rate').value === '3800');
+  ev(`hsaleSave()`);
+  const ss = JSON.parse(ev(`JSON.stringify(S.harvestSales[0]||null)`));
+  check('stock sale books 150 kg at 3800/mnd = 14250 and reduces stock', ss && ss.netKg === 150 && ss.amount === 14250 && ev(`S.activities.filter(a=>a.saleId).length`) === 3 && ev(`hsfEligible().length`) === 3, ss && [ss.netKg, ss.amount].join('/'));
+
   console.log(res.join('\n'));
   console.log('\nJS errors:', errors.length ? errors.slice(0, 5) : 'none');
   process.exit(res.some(r => r.startsWith('FAIL')) || errors.length ? 1 : 0);

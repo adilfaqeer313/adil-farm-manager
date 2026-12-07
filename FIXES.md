@@ -49,6 +49,7 @@ This file records the audit changes in the current app source. It does not certi
 - **Docs.** `docs/privacy-policy.html` (fill the `[PLACEHOLDERS]`, then host over HTTPS) and `docs/PLAY_DATA_SAFETY.md` (answers plus the code evidence). Not legal advice.
 - Service-worker cache is now `villicus-shell-v51` (it was v14 when this note was first written; `tests/sw-shell.test.js` keeps this line and `sw.js` in step).
 - **Harvest Ledger summary.** The Entries / Kg / Maund cards follow the chip you pick (All, Unassigned, Store, Sold, You, Partner). A new "Where is the grain?" table lists entries, kg, maund and share per status, with the recorded sale value on the Sold row; tapping a row filters the list. Display only: no stored data changes (`harvest-flow.js`, `renderHarvestLedger`).
+- **Sell from harvest stock.** Add activity > Sale now shows a "Sell from harvest stock" button (not shown for bank-linked sales). It asks crop, store (combined store / You / partner / unassigned), quantity (maund or kg) and rate per maund, auto-picks whole sacs or lets you tick them, then opens the normal Harvest Ledger sale sheet (buyer cut, commission, received, proceeds split). Stock goes down and the revenue is booked once (`hsf*` functions in `harvest-flow.js`). The plain Sale form is unchanged for non-grain income.
 
 ## Audit fixes (November 2026)
 

@@ -6119,6 +6119,7 @@ function selectActType(t) {
   renderActivityBankAccountChoice();
   toggleExpenseScope(scope?.value||'field');
   renderActivityGuidance();
+  if(typeof hsfRenderBanner === 'function') hsfRenderBanner(t);
 }
 
 function rebuildFieldChips() {
