@@ -125,6 +125,14 @@ JSDOM.fromFile(require('path').join(__dirname, '..', '..', process.argv[2] || ''
   const ss = JSON.parse(ev(`JSON.stringify(S.harvestSales[0]||null)`));
   check('stock sale books 150 kg at 3800/mnd = 14250 and reduces stock', ss && ss.netKg === 150 && ss.amount === 14250 && ev(`S.activities.filter(a=>a.saleId).length`) === 3 && ev(`hsfEligible().length`) === 3, ss && [ss.netKg, ss.amount].join('/'));
 
+  // 10. a manual entry still flagged as sold, with no sale behind it, can be unlocked and deleted
+  ev(`S.activities.push({id:'orph1',type:'Harvest',crop:'Rice',cropId:'crop-rice',date:'2026-11-18',unit:'Maund',amount:61.75,fields:['Bans Wala'],fieldIds:['f1'],allocation:'Sale',soldQty:61.75,ownerPct:50,partnerPct:50}); _hfAm=null;`);
+  ev(`deleteAct('orph1')`);
+  check('orphan sold-flag entry can be deleted after its sale is gone', !ev(`S.activities.some(a=>a.id==='orph1')`));
+  ev(`S.activities.push({id:'orph2',type:'Harvest',crop:'Rice',cropId:'crop-rice',date:'2026-11-18',unit:'Maund',amount:10,fields:['Bans Wala'],fieldIds:['f1'],allocation:'Sale',soldQty:10,ownerPct:50,partnerPct:50}); S.activities.push({id:'sale2',type:'Sale',crop:'Rice',amount:1,isMoney:true,unit:'money',sourceHarvestActivityId:'orph2',fields:['Bans Wala'],date:'2026-11-18'}); _hfAm=null;`);
+  ev(`deleteAct('orph2')`);
+  check('entry with a live linked sale stays locked', ev(`S.activities.some(a=>a.id==='orph2')&&S.activities.find(a=>a.id==='orph2').soldQty`) === 10);
+
   console.log(res.join('\n'));
   console.log('\nJS errors:', errors.length ? errors.slice(0, 5) : 'none');
   process.exit(res.some(r => r.startsWith('FAIL')) || errors.length ? 1 : 0);

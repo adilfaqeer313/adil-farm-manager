@@ -1498,8 +1498,20 @@ function renderSettlementGrain() {
   if(prevDel) deleteAct = function(id) {
     const a = (S.activities || []).find(x => x.id === id);
     if(a && a.source === 'harvestSale') { hlDeleteSale(a.sourceId); return; }
-    if(a && hfLocked(a)) { toast(a.lotId ? 'Part of a lot split. Dissolve the lot first.' : 'Part of a sale. Delete the sale first.'); return; }
+    // A manual harvest entry can carry a "sold" flag (soldQty) with no sale record behind it, e.g. after its sale was deleted
+    // from the Ledger. Nothing is left to delete first, so let the person remove the entry (and put the flag back if they cancel).
+    let restoreSold = null;
+    if(a && hfLocked(a)) {
+      if(a.lotId) { toast('Part of a lot split. Dissolve the lot first.'); return; }
+      const liveSale = a.saleId && (S.harvestSales || []).some(s => s.id === a.saleId);
+      const linkedSale = (S.activities || []).some(x => x.type === 'Sale' && x.sourceHarvestActivityId === a.id);
+      if(liveSale || linkedSale) { toast('Part of a sale. Delete the sale first.'); return; }
+      if(!confirm(`This entry is marked as sold (${round1(Number(a.soldQty) || 0)} mnd) but no sale record is linked to it.\n\nIf its sale is still in your Ledger, delete that sale too, or your revenue will stay without any grain behind it.\n\nUnlock this entry so it can be deleted?`)) return;
+      restoreSold = {soldQty: a.soldQty, allocation: a.allocation, saleId: a.saleId};
+      a.soldQty = 0; a.saleId = ''; if(a.allocation === 'Sale') a.allocation = 'Unassigned';
+    }
     const out = prevDel.apply(this, arguments);
+    if(restoreSold && (S.activities || []).some(x => x.id === id)) Object.assign(a, restoreSold);   // delete was cancelled
     if(a && !(S.activities || []).some(x => x.id === id) && (a.source === 'harvestSac' || a.source === 'cottonPicking')) {
       const l = (a.source === 'harvestSac' ? S.harvestSacLogs : S.cottonPickings).find(x => x.id === a.sourceId);
       if(l) { l.pushed = false; l.ledgerActivityId = ''; save(); }   // back at the scale, not silently re-created
