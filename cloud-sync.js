@@ -9,6 +9,8 @@ const AFM_CLOUD = (() => {
   const SESSION_KEY = 'agrivanta_cloud_session_v1';
   const PRIVATE_FINANCE_KEYS = ['bankAccounts','bankTransactions','bankReconciliations','khataParties','khataEntries','personalExpenses','personalExpenseCategories'];
   const MEMBER_CACHE_KEY = 'agrivanta_cloud_membership_v1';
+  const LAST_MERGE_KEY = 'afm_last_cloud_merge_v1';
+  const PRIVATE_AUDIT_ENTITIES = new Set(['bankAccount','bankTransaction','bankTransfer','bankReconciliation','khataParty','khataEntry','personalExpense']);
   let session = readSession();
   let syncTimer = null;
   let syncing = false;
@@ -16,6 +18,9 @@ const AFM_CLOUD = (() => {
   let resyncRequested = false;
   let applyingRemote = false;
   let conflictText = '';
+  let pendingMerge = null;      // {farmId, choices, result, remoteMeta}: a merge waiting for the user to settle same-record edits
+  let uploadConflict = false;   // the server refused the last upload because the cloud revision moved on
+  let lastMerge = readLastMerge();
   let farms = [];
   let memberships = [];
   let farmsLoaded = false;
@@ -64,15 +69,13 @@ const AFM_CLOUD = (() => {
   function publicFarmCopy(farm) {
     const copy = JSON.parse(JSON.stringify(farm || {}));
     PRIVATE_FINANCE_KEYS.forEach(key => { delete copy[key]; });
-    const privateAuditEntities = new Set(['bankAccount','bankTransaction','bankTransfer','bankReconciliation','khataParty','khataEntry','personalExpense']);
-    if(Array.isArray(copy.auditTrail)) copy.auditTrail = copy.auditTrail.filter(row => !privateAuditEntities.has(row?.entity));
+    if(Array.isArray(copy.auditTrail)) copy.auditTrail = copy.auditTrail.filter(row => !PRIVATE_AUDIT_ENTITIES.has(row?.entity));
     return copy;
   }
   function privateFinanceCopy(farm) {
     const copy = {};
     PRIVATE_FINANCE_KEYS.forEach(key => { copy[key] = Array.isArray(farm?.[key]) ? farm[key] : []; });
-    const privateAuditEntities = new Set(['bankAccount','bankTransaction','bankTransfer','bankReconciliation','khataParty','khataEntry','personalExpense']);
-    copy.auditTrail = Array.isArray(farm?.auditTrail) ? farm.auditTrail.filter(row => privateAuditEntities.has(row?.entity)) : [];
+    copy.auditTrail = Array.isArray(farm?.auditTrail) ? farm.auditTrail.filter(row => PRIVATE_AUDIT_ENTITIES.has(row?.entity)) : [];
     return copy;
   }
   function cloudStatusText() {
@@ -104,7 +107,8 @@ const AFM_CLOUD = (() => {
     const conflict = document.getElementById('afm-cloud-conflict');
     const signedIn = !!activeUser();
     if(status) status.textContent = cloudStatusText();
-    if(conflict) conflict.innerHTML = conflictText ? `<div style="background:var(--al);border-radius:8px;padding:10px;font-size:12px;color:#765500"><strong>Sync conflict</strong><div style="margin-top:5px">${esc(conflictText)}</div><div style="margin-top:5px">Your current device copy is kept locally before downloading. Replacing the cloud copy overwrites the newer shared version.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px"><button class="btn-p" onclick="AFM_CLOUD.syncNow('download')">Use Cloud Copy</button><button class="btn-s" onclick="AFM_CLOUD.syncNow('upload')">Replace Cloud Copy</button><button class="btn-s" onclick="AFM_CLOUD.saveConflictCopy()">Keep Local as a New Farm</button></div></div>` : '';
+    if(conflict && pendingMerge && conflictText) conflict.innerHTML = reviewHtml();
+    else if(conflict) conflict.innerHTML = conflictText ? `<div style="background:var(--al);border-radius:8px;padding:10px;font-size:12px;color:#765500"><strong>Sync conflict</strong><div style="margin-top:5px">${esc(conflictText)}</div><div style="margin-top:5px">Your current device copy is kept locally before downloading. Replacing the cloud copy overwrites the newer shared version.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px"><button class="btn-p" onclick="AFM_CLOUD.syncNow('download')">Use Cloud Copy</button><button class="btn-s" onclick="AFM_CLOUD.syncNow('upload')">Replace Cloud Copy</button><button class="btn-s" onclick="AFM_CLOUD.saveConflictCopy()">Keep Local as a New Farm</button></div></div>` : lastMergeHtml();
     const authFields = document.getElementById('afm-cloud-auth-fields');
     if(authFields) authFields.hidden = signedIn;
     for(const id of ['afm-cloud-sign-in','afm-cloud-sign-up']) {
@@ -355,12 +359,14 @@ const AFM_CLOUD = (() => {
       if(typeof _afmFlushPendingSave === 'function') await _afmFlushPendingSave();
     } finally { applyingRemote = false; }
     FARM_SETTINGS.setAll({cloudUserId:session.user.id,cloudFarmId:farmId,cloudLastRevision:Number(remote.revision),cloudPrivateFinanceRevision:Number(privateFinance?.revision) || 0,cloudLastSyncedAt:new Date().toISOString()});
-    conflictText = '';
+    await saveBase(farmId, Number(remote.revision), snapshotEnvelope(S));
+    conflictText = ''; pendingMerge = null;
     renderControls();
     if(typeof renderDash === 'function') renderDash();
     if(typeof toast === 'function') toast('Cloud farm copied to this device');
   }
   async function upload(local, farmId, expectedRevision) {
+    uploadConflict = false;
     const farm = await farmForUpload(local);
     const payload = {
       p_farm_id:farmId,
@@ -376,13 +382,15 @@ const AFM_CLOUD = (() => {
       throw new Error(`Your personal finance copy changed in the cloud (revision ${row.private_revision}). Download the latest copy before continuing.`);
     }
     if(row?.status === 'conflict') {
+      uploadConflict = true;
       conflictText = `The farm changed since this device last synced (cloud revision ${row.revision}). Choose which copy to keep.`;
       renderControls();
       return false;
     }
     if(row?.status !== 'saved' || !Number(row.revision)) throw new Error('The cloud service did not confirm the farm save. Apply the latest shared-farms and private-finance SQL migrations and try again.');
     FARM_SETTINGS.setAll({cloudUserId:session.user.id,cloudFarmId:farmId,cloudLastRevision:Number(row.revision),cloudPrivateFinanceRevision:Number(row.private_revision) || 0,cloudLastSyncedAt:new Date().toISOString()});
-    conflictText = '';
+    await saveBase(farmId, Number(row.revision), payload.p_state);
+    conflictText = ''; pendingMerge = null;
     renderControls();
     return true;
   }
@@ -644,6 +652,147 @@ const AFM_CLOUD = (() => {
       setStatus(`Restored revision ${revision}. The previous current version is retained in history.`);
     } catch(e) { setStatus(friendlyCloudError(e), true); }
   }
+
+  // ===== Merge instead of "choose one whole copy" =====
+  // The farm is still stored as one snapshot, but when this device and the cloud both moved on, the two copies are compared
+  // record by record against the last state they agreed on (the "base"). Changes to different records combine automatically;
+  // only a record edited on both sides (or edited on one and deleted on the other) needs a decision. See cloud-merge.js.
+  function baseKey(farmId) { return 'cloud-sync-base-' + farmId; }
+  async function saveBase(farmId, revision, envelope) {
+    if(typeof afmDbSet !== 'function' || typeof AFM_MERGE === 'undefined' || !session?.user?.id || !Number.isFinite(revision)) return false;
+    try {
+      await afmDbSet(baseKey(farmId), {userId:session.user.id, revision, savedAt:new Date().toISOString(), state:AFM_MERGE.stripPhotoData(envelope)});
+      return true;
+    } catch(e) { typeof afmLogHandled === 'function' && afmLogHandled('cloud-sync:saveBase', e); return false; }
+  }
+  async function loadBase(farmId, knownRevision) {
+    if(typeof afmDbGet !== 'function' || !session?.user?.id) return null;
+    try {
+      const rec = await afmDbGet(baseKey(farmId));
+      return rec && rec.userId === session.user.id && Number(rec.revision) === Number(knownRevision) && rec.state ? rec : null;
+    } catch(_) { return null; }
+  }
+  function prettyPath(path) {
+    const name = String(path || '').replace(/^farm\./, '').replace(/^settings\./, 'Setting: ').replace(/^cropTracker.*/, 'Crop tracker');
+    return name.charAt(0).toUpperCase() + name.slice(1).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\./g, ' › ');
+  }
+  async function describeRemote(farmId, revision) {
+    try {
+      const rows = await api('/rest/v1/rpc/list_farm_workspace_history', {method:'POST',body:JSON.stringify({p_farm_id:farmId})});
+      const item = (Array.isArray(rows) ? rows : []).find(r => Number(r.revision) === Number(revision));
+      return item ? {actor:String(item.actor || ''), at:item.updated_at || ''} : null;
+    } catch(_) { return null; }
+  }
+  function remoteEnvelope(remote) {
+    const unpacked = unpackSnapshot(remote.state);
+    return {schema:'villicus-farm-v2', farm:publicFarmCopy(unpacked.farm), cropTracker:unpacked.cropTracker, settings:syncableSettings(unpacked.settings || {})};
+  }
+  async function applyMerged(merged) {
+    if(!merged?.farm || typeof merged.farm !== 'object') throw new Error('The merged farm is invalid. Nothing was changed.');
+    if(!await keepLocalCopy()) throw new Error('Could not keep a local recovery copy. Nothing was merged.');
+    const keepPrivate = {};
+    PRIVATE_FINANCE_KEYS.forEach(key => { keepPrivate[key] = Array.isArray(S[key]) ? S[key] : []; });
+    const privateAudit = (Array.isArray(S.auditTrail) ? S.auditTrail : []).filter(row => PRIVATE_AUDIT_ENTITIES.has(row?.entity));
+    applyingRemote = true;
+    try {
+      const next = JSON.parse(JSON.stringify(merged.farm));
+      PRIVATE_FINANCE_KEYS.forEach(key => { next[key] = keepPrivate[key]; });
+      const auditById = new Map([...(next.auditTrail || []), ...privateAudit].map(row => [String(row.id || ''), row]));
+      next.auditTrail = [...auditById.values()].sort((a,b) => String(b.at || '').localeCompare(String(a.at || '')));
+      S = typeof afmPrepareFarmState === 'function' ? afmPrepareFarmState(next) : next;
+      if(merged.settings && typeof FARM_SETTINGS !== 'undefined') FARM_SETTINGS.setAll(merged.settings);
+      if(typeof CROP_TRACKER !== 'undefined' && CROP_TRACKER.replaceStateSnapshot && merged.cropTracker !== undefined) CROP_TRACKER.replaceStateSnapshot(merged.cropTracker);
+      save();
+      if(typeof _afmFlushPendingSave === 'function') await _afmFlushPendingSave();
+    } finally { applyingRemote = false; }
+  }
+  function readLastMerge() { try { return JSON.parse(localStorage.getItem(LAST_MERGE_KEY) || 'null'); } catch(_) { return null; } }
+  function recordMerge(result, revision) {
+    const items = result.changes.map(c => ({side:c.side, op:c.op, what:prettyPath(c.path), label:c.label}));
+    if(!items.length) return;
+    lastMerge = {at:new Date().toISOString(), revision, cloud:items.filter(i => i.side === 'cloud').length, device:items.filter(i => i.side === 'device').length, items:items.slice(0, 120), more:Math.max(0, items.length - 120)};
+    try { localStorage.setItem(LAST_MERGE_KEY, JSON.stringify(lastMerge)); } catch(_) { /* non-critical: ignored */ }
+    if(lastMerge.cloud && typeof toast === 'function') toast(`Merged ${lastMerge.cloud} change${lastMerge.cloud === 1 ? '' : 's'} from the cloud with your edits`);
+  }
+  function changeLines(items, limit = 40) {
+    const rows = items.slice(0, limit).map(i => `<div style="padding:3px 0;border-bottom:1px solid var(--g1)"><strong>${esc(i.op)}</strong> · ${esc(i.what)}${i.label ? ' · ' + esc(i.label) : ''}</div>`).join('');
+    return rows + (items.length > limit ? `<div style="padding:3px 0;color:var(--g4)">…and ${items.length - limit} more</div>` : '');
+  }
+  function lastMergeHtml() {
+    if(!lastMerge || !lastMerge.items?.length) return '';
+    const cloud = lastMerge.items.filter(i => i.side === 'cloud'), device = lastMerge.items.filter(i => i.side === 'device');
+    return `<details style="background:var(--g1);border-radius:8px;padding:8px 10px;font-size:12px"><summary><strong>Last merge</strong> · ${esc(new Date(lastMerge.at).toLocaleString())} · ${lastMerge.cloud} from the cloud, ${lastMerge.device} from this device</summary><div style="margin-top:6px"><div style="font-weight:700">Added to this device from the cloud</div>${changeLines(cloud) || '<div style="color:var(--g4)">Nothing</div>'}<div style="font-weight:700;margin-top:8px">Sent from this device to the cloud</div>${changeLines(device) || '<div style="color:var(--g4)">Nothing</div>'}</div></details>`;
+  }
+  function reviewHtml() {
+    const pm = pendingMerge, result = pm.result;
+    const cloud = result.changes.filter(c => c.side === 'cloud').map(c => ({op:c.op, what:prettyPath(c.path), label:c.label}));
+    const device = result.changes.filter(c => c.side === 'device').map(c => ({op:c.op, what:prettyPath(c.path), label:c.label}));
+    const who = pm.remoteMeta ? `Cloud copy: revision ${pm.remoteRevision} saved by <strong>${esc(pm.remoteMeta.actor)}</strong>${pm.remoteMeta.at ? ' on ' + esc(new Date(pm.remoteMeta.at).toLocaleString()) : ''}.` : `Cloud copy: revision ${pm.remoteRevision}.`;
+    const rows = result.conflicts.map((c, i) => {
+      const choice = pm.choices[c.key];
+      const lines = AFM_MERGE.describeDifference(c).map(l => `<div style="color:var(--g4)">${esc(l)}</div>`).join('');
+      return `<div style="padding:8px 0;border-bottom:1px solid var(--g1)"><strong>${esc(prettyPath(c.path))}</strong> · ${esc(c.label)}<div style="color:var(--g4)">${esc(c.kind)}</div>${lines}<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:6px"><label><input type="radio" name="afm-merge-${i}" ${choice === 'local' ? 'checked' : ''} onchange="AFM_CLOUD.chooseConflict(${i},'local')"> Keep mine</label><label><input type="radio" name="afm-merge-${i}" ${choice === 'remote' ? 'checked' : ''} onchange="AFM_CLOUD.chooseConflict(${i},'remote')"> Use the cloud's</label></div></div>`;
+    }).join('');
+    const open = result.unresolved.length;
+    return `<div style="background:var(--al);border-radius:8px;padding:10px;font-size:12px;color:#765500"><strong>Review before syncing</strong><div style="margin-top:5px">${who} Changes to different records were combined automatically. ${open} record${open === 1 ? ' was' : 's were'} changed on both sides and need${open === 1 ? 's' : ''} your choice. Nothing is overwritten until you apply.</div>${result.noBase ? '<div style="margin-top:5px">This device has no earlier shared copy to compare with, so nothing is deleted this time; records that exist on either side are kept.</div>' : ''}<div style="margin-top:8px"><strong>Needs your choice (${result.conflicts.length})</strong>${rows}</div><details style="margin-top:8px"><summary>Will be added to this device from the cloud (${cloud.length})</summary>${changeLines(cloud)}</details><details style="margin-top:6px"><summary>Will be sent from this device (${device.length})</summary>${changeLines(device)}</details><div style="margin-top:10px"><button class="btn-p" onclick="AFM_CLOUD.applyMerge()">Apply merge and sync</button></div><details style="margin-top:10px"><summary>Other options: replace one whole copy</summary><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn-s" onclick="AFM_CLOUD.syncNow('download')">Use Cloud Copy</button><button class="btn-s" onclick="AFM_CLOUD.syncNow('upload')">Replace Cloud Copy</button><button class="btn-s" onclick="AFM_CLOUD.saveConflictCopy()">Keep Local as a New Farm</button></div></details></div>`;
+  }
+  function chooseConflict(index, side) {
+    const c = pendingMerge?.result?.conflicts?.[index];
+    if(!c || !['local','remote'].includes(side)) return;
+    pendingMerge.choices[c.key] = side;
+    pendingMerge.result.unresolved = pendingMerge.result.conflicts.filter(x => !pendingMerge.choices[x.key]);
+  }
+  // Compare this device with the cloud copy against the last agreed base. No conflicts: apply and upload without asking.
+  // Conflicts: stop and show the review panel; nothing local or remote is touched until the user applies.
+  async function reconcile(farmId, remote, knownRevision) {
+    if(typeof AFM_MERGE === 'undefined') {
+      conflictText = `The farm changed in the cloud (revision ${remote?.revision}). Choose which copy to keep.`;
+      renderControls();
+      return false;
+    }
+    for(let attempt = 0; attempt < 3 && remote; attempt++) {
+      const base = await loadBase(farmId, knownRevision);
+      const choices = pendingMerge && pendingMerge.farmId === farmId ? pendingMerge.choices : {};
+      const result = AFM_MERGE.merge(base ? base.state : null, snapshotEnvelope(S), remoteEnvelope(remote), choices);
+      if(result.unresolved.length) {
+        const live = {}; result.conflicts.forEach(c => { if(choices[c.key]) live[c.key] = choices[c.key]; });
+        const remoteMeta = pendingMerge && pendingMerge.remoteRevision === Number(remote.revision) ? pendingMerge.remoteMeta : await describeRemote(farmId, remote.revision);
+        pendingMerge = {farmId, choices:live, result, remoteRevision:Number(remote.revision), remoteMeta};
+        conflictText = `${result.unresolved.length} record${result.unresolved.length === 1 ? ' was' : 's were'} changed here and in the cloud. Review before syncing.`;
+        renderControls();
+        setStatus('Sync paused: review the records changed on both sides.', true);
+        return false;
+      }
+      await applyMerged(result.merged);
+      if(await upload(S, farmId, Number(remote.revision))) {
+        recordMerge(result, Number(remote.revision));
+        renderControls();
+        setStatus(result.changes.length ? 'Merged the cloud changes with yours. This device is synced.' : 'This device is synced to the selected farm.');
+        return true;
+      }
+      if(!uploadConflict) return false;
+      remote = await getRemote(farmId);             // the cloud moved on again while merging: compare once more
+    }
+    conflictText = 'The cloud copy kept changing while merging. Sync again in a moment.';
+    renderControls();
+    return false;
+  }
+  async function applyMerge() {
+    if(!pendingMerge) return;
+    if(syncing || switchingFarm) { setStatus('Wait for the current cloud operation to finish.', true); return; }
+    const open = pendingMerge.result.conflicts.filter(c => !pendingMerge.choices[c.key]).length;
+    if(open) { setStatus(`Choose Keep mine or Use the cloud's for ${open} more record${open === 1 ? '' : 's'}.`, true); return; }
+    syncing = true; setStatus('Merging…');
+    try {
+      const farmId = pendingMerge.farmId;
+      const settings = FARM_SETTINGS.get();
+      if(settings.cloudFarmId !== farmId) throw new Error('The selected farm changed. Start the sync again.');
+      const remote = await getRemote(farmId);
+      if(!remote) throw new Error('The cloud farm copy could not be loaded.');
+      await reconcile(farmId, remote, Number(settings.cloudLastRevision));
+    } catch(e) { setStatus(friendlyCloudError(e), true); }
+    finally { syncing = false; }
+  }
   async function syncNow(mode) {
     if(switchingFarm) { if(mode) setStatus('Wait for the farm switch to finish before syncing.', true); return; }
     if(syncing) { if(!mode) resyncRequested = true; return; }
@@ -671,11 +820,15 @@ const AFM_CLOUD = (() => {
       } else if(mode === 'upload') {
         if(!confirm('Replace the shared farm with this device’s copy? Other members’ newer changes will be replaced, but the current cloud version will be saved in recovery history.')) return;
         if(await upload(S, farmId, Number(remote.revision))) setStatus('This device is synced to the selected farm.');
-      } else if(!sameFarm || knownRevision !== Number(remote.revision)) {
-        conflictText = `The selected farm is at cloud revision ${remote.revision}; this device last synced ${sameFarm ? 'revision ' + knownRevision : 'a different farm or account'}. Choose which copy to keep.`;
+      } else if(!sameFarm) {
+        pendingMerge = null;
+        conflictText = `The selected farm is at cloud revision ${remote.revision}; this device last synced a different farm or account. Choose which copy to keep.`;
         renderControls();
+      } else if(knownRevision !== Number(remote.revision)) {
+        await reconcile(farmId, remote, knownRevision);
       } else {
         if(await upload(S, farmId, Number(remote.revision))) setStatus('This device is synced to the selected farm.');
+        else if(uploadConflict) { const latest = await getRemote(farmId); if(latest) await reconcile(farmId, latest, knownRevision); }
       }
     } catch(e) { setStatus(friendlyCloudError(e), true); }
     finally {
@@ -702,5 +855,5 @@ const AFM_CLOUD = (() => {
     window.addEventListener('load', () => setTimeout(quietMemberCheck, 800));
     document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') quietMemberCheck(); });
   }
-  return {renderControls,signIn,signUp,signOut,syncNow,scheduleSync,refreshFarms,selectFarm,createFarmFromLocal,createEmptyFarm,createInvite,emailInvite,acceptInvite,saveConflictCopy,updateMemberRole,removeMember,transferOwnership,leaveFarm,deleteFarm,showHistory,restoreVersion,canViewPrivateFinance};
+  return {renderControls,signIn,signUp,signOut,syncNow,scheduleSync,refreshFarms,selectFarm,createFarmFromLocal,createEmptyFarm,createInvite,emailInvite,acceptInvite,saveConflictCopy,updateMemberRole,removeMember,transferOwnership,leaveFarm,deleteFarm,showHistory,restoreVersion,canViewPrivateFinance,chooseConflict,applyMerge};
 })();

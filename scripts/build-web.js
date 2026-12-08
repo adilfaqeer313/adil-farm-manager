@@ -36,6 +36,7 @@ const entries = [
   'a11y.js',
   'settings.js',
   'units.js',
+  'cloud-merge.js',
   'cloud-sync.js',
   'live-updates.js',
   'sw.js',
@@ -91,7 +92,7 @@ fs.writeFileSync(
 // sw.js and the already-minified vendor/ libraries are left untouched. Skip with: node scripts/build-web.js --no-minify
 const minifyTargets = [
   'app.js', 'theme-adapter.js', 'khata.js', 'bank-statement.js', 'personal-expenses.js', 'harvest-flow.js', 'seed-grain.js', 'engine.js', 'price-book.js', 'input-purchases.js', 'partner-reconciliation.js', 'farm-knowledge-data.js', 'farm-knowledge.js', 'climate-timing.js', 'farm-operations.js', 'livestock-core.js', 'livestock-intelligence.js', 'livestock.js', 'farm-advisor.js', 'ai-crop-engine.js',
-  'crop-tracker.js', 'plans-v2.js', 'settings.js', 'cloud-sync.js', 'lazy-libs.js', 'a11y.js'
+  'crop-tracker.js', 'plans-v2.js', 'settings.js', 'cloud-merge.js', 'cloud-sync.js', 'lazy-libs.js', 'a11y.js'
 ];
 
 async function minifyOutput() {
