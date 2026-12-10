@@ -230,7 +230,7 @@ JSDOM.fromFile(require('path').join(__dirname, '..', '..', process.argv[2] || ''
   check('29 wheat and 31 rice varieties loaded', ev(`FARM_KB.CROPS.Wheat.varietyTable.length`) === 29 && ev(`FARM_KB.CROPS.Rice.varietyTable.length`) === 31);
   check('wheat variety list remains date-scoped and backed by the selected window', JSON.parse(ev(`JSON.stringify(FARM_KB.varietiesFor('Wheat','2026-11-25').map(v=>v.name))`)).includes('Soorya-24'));
   check('late wheat (5 Dec) excludes November-only varieties', !JSON.parse(ev(`JSON.stringify(FARM_KB.varietiesFor('Wheat','2026-12-05').map(v=>v.name))`)).includes('Soorya-24'));
-  check('mustard has no fabricated operational aphid threshold or spray dose', ev(`FARM_KB.getThresholds('Mustard').length===0`));
+  check('mustard has no fabricated operational aphid threshold or spray dose', ev(`(()=>{const t=FARM_KB.getThresholds('Mustard');return t.length>0&&t.every(x=>x.region&&x.status==='reference_only_local_validation_required'&&x.sources?.length&&/Scouting reference only/.test(x.action_policy)&&!/\\d+\\s*(ml|l|g|kg)\\b/i.test(x.action_policy))})()`));
   check('threshold references retain region, local-validation status, and scouting-only action', ev(`(()=>{const t=FARM_KB.getThresholds('Wheat');return t.length>0&&t.every(x=>x.region&&x.status==='reference_only_local_validation_required'&&x.sources?.length&&/Scouting reference only/.test(x.action_policy))})()`));
   check('library exposes 55+ crop-calendar tasks and all numeric thresholds are region-bounded', ev(`Object.values(FARM_KB.CROPS).reduce((n,c)=>n+(c.tasks||[]).length,0)>=55&&FARM_KB.DATA.thresholds.every(t=>t.region&&t.status&&t.sources?.length)`));
   ev(`S.cycles=[]; S.activities=[]`); ev(wx(18, 0, {rh: 85, tmin: 9}));

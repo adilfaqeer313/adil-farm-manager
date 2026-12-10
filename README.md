@@ -35,7 +35,7 @@ Farm → Fields → Crop Cycles → Operations → Costs → Yield → Settlemen
 
 Purchased seed remains in the existing **Seed (bought)** input-purchase flow, where quantity (including kg) and the PKR bill are recorded separately; it is not treated as partner seed owed back in grain.
 
-🧠 Farm Advisor Daily guidance from a built-in knowledge base of 34 crops and 7 production areas, based on your own records, field soil, weather and the prices you enter.
+🧠 Farm Advisor Daily guidance from a built-in knowledge base of 33 named crops plus an unspecified-oilseed placeholder, and 7 production areas, based on your own records, field soil, weather and the prices you enter.
 
 **Optional AI Farm Guide:** Configure Gemini, Groq or OpenRouter with your own provider API key for data-bounded crop-cycle and livestock outlooks. Manual requests show an exact preview first. Automatic refresh is off by default; when enabled it updates the selected active context on Dashboard/Farm Intelligence at most once per day, with one additional update if that context's stage changes. The latest outlook appears on the dashboard. Save reports to the on-device AI notebook, ask a reviewed follow-up, or explicitly add an action to Farm Tasks. AI reports stay outside verified Farm Knowledge, backups and cloud sync; any action you add as a farm task is regular farm data.
 
