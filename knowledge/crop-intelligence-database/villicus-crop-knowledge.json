@@ -2,9 +2,9 @@
   "schema_version": "1.8.0",
   "dataset": {
     "id": "villicus-crop-knowledge",
-    "version": "0.22.0",
-    "published_at": "2026-12-08",
-    "purpose": "Versioned, searchable crop and farm-production knowledge with source-text preservation, provenance, review status, soil context, and calendar inputs for Villicus Farm Intelligence. Version 0.3.0 adds source-reviewed economic, soil, IPM, livestock and postharvest decision guides for every catalog crop and production domain. Version 0.4.0 adds source- and region-specific thresholds, evidence-backed low-capital playbooks, a retrieval/display contract, a Local Market price-key contract, and reusable lessons from both preserved Taunsa plans. Version 0.6.0 adds staged farmer field guides for the supplied crop advisories and production enterprises, with explicit do/avoid cues, overlooked checks, source links, and field-correctable calendar prompts. Version 0.7.0 adds independent texture/salinity/sodicity axes, sourced stage-triggered field moments, farmer story provenance, and a cacheable data-only update path. Version 0.8.0 adds primary-source-checked farmer cases from Pakistan, India and Ethiopia; source-limited wheat field prompts for water, weed resistance, nutrient diagnosis, heat and harvest; and exact Market Prices keys for variable wheat straw and soil-test costs. Version 0.9.0 adds stage-triggered field moments for smallholder livestock, poultry, silage and preservation; shared goat/sheep evidence, Pakistan field/program comparisons, rice water-management research, and four explicit evidence/economics checks on every field moment. Version 0.10.0 adds eleven stage-linked crop prompts, five method-qualified Punjab threshold records, lower-capital postharvest/residue comparisons, a named Multan mango field trial, and a documented FAO maize scouting case. Values without full sample protocols remain monitoring references, never automatic treatment triggers. Version 0.11.0 adds a current Punjab soil/water testing directory, soil-conditioned potato/onion/citrus/maize field moments, a method-specific potato salinity reference, more actionable newborn-calf intake records, and a dynamic Punjab vaccine-notice lookup without hardcoded doses or dates. Version 0.12.0 adds newborn lamb/kid checks, locally grounded diarrhea and PPR triage, a low-cost silage dry-matter measurement prompt, and a corrected two-trial Pakistan creep-feeding evidence story with design, health, labor and historic cost caveats. The same release adds a Pakistan-calibrated calf water/starter/growth-record prompt that exposes source timing differences rather than making them universal. Version 0.13.0 adds the user-supplied ACIAR Pakistan salinity handbook and tree impact report as page-labelled searchable sources, a selectable salt-affected-land guide, current southern-Indus salinity research, a South Punjab cotton field-comparison prompt with design limits, and saltbush site/feed safeguards for goats and sheep. Version 0.14.0 adds ten source-linked stage guides and ten field moments for winter vegetables, oilseeds and forages; preserves a Faisalabad lucerne yield-quality trial and a Rawalpindi sorghum HCN trial with site, stage and transfer limits; and tightens Farm Intelligence citations so crop/domain cards link only to relevant evidence. Version 0.15.0 adds event-anchored livestock schedules for calves, dairy, goats, sheep and poultry; sourced gestation date windows; explicit transfer limits; species-aware weather checks; and Market Prices-linked liveweight target scenarios. These data-only schedules and prompts can be expanded without changing retrieval or calendar code. Version 0.16.0 adds source-scoped climate profiles, a South Punjab Bahawalpur wheat sowing-date trial, and a Pothwar wheat thermal-time reference. Climate history is separated from forecasts; modeled reanalysis is descriptive, thermal models stay region-bound, and missing crop/region evidence must remain visibly missing. Version 0.18.0 adds source-bounded climate sowing-window profiles, historical hazard-frequency and multi-model near-future comparisons, plus exact Market Prices keys for livestock feed ingredients and fattening stock purchase costs. Version 0.19.0 completes crop-specific stage guides for all 33 named crop species, separates previously compressed reproductive and harvest phases into field-observable stages, distinguishes dual-use crop endpoints, and labels stage day anchors as planning prompts rather than validated local calendars. The ambiguous oilseed placeholder remains unscheduled until a species is selected. Version 0.20.0 completes separate post-harvest stages for rice, maize, canola, mustard, sunflower, chickpea, mungbean and wheat; adds 18 source-linked crop-stage field moments; replaces 234 generic stage objectives and 230 stage micro-actions with crop- and phase-specific field decisions; and preserves local limits on buyer/storage targets, cultivar timing and expected benefits. Version 0.21.0 (2026-12-08) expands wheat only: 34 new Pakistan-focused sources (sowing date, irrigation, rust, weeds, nutrients, heat, lodging, seed, storage, climate), 28 source claims, 17 stage-linked field moments, 3 trial or survey cases, 5 reference baselines, a cotton-wheat sowing-date playbook, rust notes by variety, a stage-based irrigation reference, a populated no-go list and an explicit cross-check of the legacy wheat calendar. Legacy calendar numbers are kept and flagged, not silently replaced, except the harvest moisture target (14% to 12% for storage).",
+    "version": "0.22.1",
+    "published_at": "2026-12-09",
+    "purpose": "Versioned, searchable crop and farm-production knowledge with source-text preservation, provenance, review status, soil context, and calendar inputs for Villicus Farm Intelligence. Version 0.3.0 adds source-reviewed economic, soil, IPM, livestock and postharvest decision guides for every catalog crop and production domain. Version 0.4.0 adds source- and region-specific thresholds, evidence-backed low-capital playbooks, a retrieval/display contract, a Local Market price-key contract, and reusable lessons from both preserved Taunsa plans. Version 0.6.0 adds staged farmer field guides for the supplied crop advisories and production enterprises, with explicit do/avoid cues, overlooked checks, source links, and field-correctable calendar prompts. Version 0.7.0 adds independent texture/salinity/sodicity axes, sourced stage-triggered field moments, farmer story provenance, and a cacheable data-only update path. Version 0.8.0 adds primary-source-checked farmer cases from Pakistan, India and Ethiopia; source-limited wheat field prompts for water, weed resistance, nutrient diagnosis, heat and harvest; and exact Market Prices keys for variable wheat straw and soil-test costs. Version 0.9.0 adds stage-triggered field moments for smallholder livestock, poultry, silage and preservation; shared goat/sheep evidence, Pakistan field/program comparisons, rice water-management research, and four explicit evidence/economics checks on every field moment. Version 0.10.0 adds eleven stage-linked crop prompts, five method-qualified Punjab threshold records, lower-capital postharvest/residue comparisons, a named Multan mango field trial, and a documented FAO maize scouting case. Values without full sample protocols remain monitoring references, never automatic treatment triggers. Version 0.11.0 adds a current Punjab soil/water testing directory, soil-conditioned potato/onion/citrus/maize field moments, a method-specific potato salinity reference, more actionable newborn-calf intake records, and a dynamic Punjab vaccine-notice lookup without hardcoded doses or dates. Version 0.12.0 adds newborn lamb/kid checks, locally grounded diarrhea and PPR triage, a low-cost silage dry-matter measurement prompt, and a corrected two-trial Pakistan creep-feeding evidence story with design, health, labor and historic cost caveats. The same release adds a Pakistan-calibrated calf water/starter/growth-record prompt that exposes source timing differences rather than making them universal. Version 0.13.0 adds the user-supplied ACIAR Pakistan salinity handbook and tree impact report as page-labelled searchable sources, a selectable salt-affected-land guide, current southern-Indus salinity research, a South Punjab cotton field-comparison prompt with design limits, and saltbush site/feed safeguards for goats and sheep. Version 0.14.0 adds ten source-linked stage guides and ten field moments for winter vegetables, oilseeds and forages; preserves a Faisalabad lucerne yield-quality trial and a Rawalpindi sorghum HCN trial with site, stage and transfer limits; and tightens Farm Intelligence citations so crop/domain cards link only to relevant evidence. Version 0.15.0 adds event-anchored livestock schedules for calves, dairy, goats, sheep and poultry; sourced gestation date windows; explicit transfer limits; species-aware weather checks; and Market Prices-linked liveweight target scenarios. These data-only schedules and prompts can be expanded without changing retrieval or calendar code. Version 0.16.0 adds source-scoped climate profiles, a South Punjab Bahawalpur wheat sowing-date trial, and a Pothwar wheat thermal-time reference. Climate history is separated from forecasts; modeled reanalysis is descriptive, thermal models stay region-bound, and missing crop/region evidence must remain visibly missing. Version 0.18.0 adds source-bounded climate sowing-window profiles, historical hazard-frequency and multi-model near-future comparisons, plus exact Market Prices keys for livestock feed ingredients and fattening stock purchase costs. Version 0.19.0 completes crop-specific stage guides for all 33 named crop species, separates previously compressed reproductive and harvest phases into field-observable stages, distinguishes dual-use crop endpoints, and labels stage day anchors as planning prompts rather than validated local calendars. The ambiguous oilseed placeholder remains unscheduled until a species is selected. Version 0.20.0 completes separate post-harvest stages for rice, maize, canola, mustard, sunflower, chickpea, mungbean and wheat; adds 18 source-linked crop-stage field moments; replaces 234 generic stage objectives and 230 stage micro-actions with crop- and phase-specific field decisions; and preserves local limits on buyer/storage targets, cultivar timing and expected benefits. Version 0.21.0 (2026-12-08) expands wheat only: 34 new Pakistan-focused sources (sowing date, irrigation, rust, weeds, nutrients, heat, lodging, seed, storage, climate), 28 source claims, 17 stage-linked field moments, 3 trial or survey cases, 5 reference baselines, a cotton-wheat sowing-date playbook, rust notes by variety, a stage-based irrigation reference, a populated no-go list and an explicit cross-check of the legacy wheat calendar. Legacy calendar numbers are kept and flagged, not silently replaced, except the harvest moisture target (14% to 12% for storage). Version 0.22.1 (2026-12-09) corrects wheat stage timing and moment scoping after testing against the app engine: field-guide harvest and post-harvest anchors moved from days 115/118 to 135/138 (grain fill now days 96-135, matching 135-155 days to maturity in the 2026 Multan trial and the template duration of 130-160), the fallback engine stage bands were aligned, and sowing-date and seed-treatment prompts no longer appear after sowing has started. The original values are kept as legacy_start_day and legacy_engine_stages.",
     "scope": "Multi-region structured knowledge with detailed South Punjab/Pakistan priority; India research is included as region-bound reference evidence, not transplanted operational advice. The package is a source-backed decision library, not a complete local prescription or live price feed.",
     "unit_policy": "Every quantity has an agronomic unit. No currency is present. Do not infer that a quantity is money from its unit label.",
     "global_salinity_threshold_basis": "global-ec-* entries reproduce crop thresholds from the saturated-paste ECe table in UC ANR Publication 8550 (2015), citing Ayers and Westcott (1985). The table describes ECe levels associated with yield loss; these are historical global references, not local yield guarantees, irrigation-water EC limits, or treatment rates.",
@@ -890,21 +890,21 @@
           {
             "label": "Grain Fill",
             "start": 95,
-            "end": 115,
+            "end": 120,
             "color": "#5d4037",
             "icon": "🌾"
           },
           {
             "label": "Maturity",
-            "start": 115,
-            "end": 130,
+            "start": 120,
+            "end": 135,
             "color": "#2e7d32",
             "icon": "⏳"
           },
           {
             "label": "Harvest",
-            "start": 130,
-            "end": 136,
+            "start": 135,
+            "end": 155,
             "color": "#1b5e20",
             "icon": "🚜"
           }
@@ -943,7 +943,7 @@
             "to": 130,
             "critical": true,
             "src": "PA-WHEAT",
-            "detail": "Start of grain filling. Skipping it shrivels the grain and lowers weight. Cross-check (Dec 2026): 125-130 days is later than the milk-stage irrigation (about 100-110 days) in bulletins and the Faisalabad trial, and falls in the engine maturity band; decide the last irrigation from the observed grain stage.",
+            "detail": "Start of grain filling. Skipping it shrivels the grain and lowers weight. Cross-check (Dec 2026): 125-130 days is later than the milk-stage irrigation (about 100-110 days) in bulletins and the Faisalabad trial; decide the last irrigation from the observed grain stage, not the day count.",
             "status": "reference_only",
             "requires_local_review": true,
             "review_flag": "cross_check_2026_12_late_window"
@@ -1215,7 +1215,7 @@
           {
             "id": "cc-dough-irrigation-timing",
             "topic": "Third irrigation at 125-130 days",
-            "finding": "Task w-i3 (dough-stage irrigation, days 125-130) falls inside the engine maturity band (115-130) and just before the engine harvest band (130-136); bulletins and the trial place the last irrigation at milk stage, roughly days 100-110.",
+            "finding": "Task w-i3 (dough-stage irrigation, days 125-130) is later than the milk-stage irrigation at roughly days 100-110 in bulletins and the Faisalabad trial, and sits at the end of grain fill.",
             "sources": [
               "sarwar-wheat-irrigation-levels-faisalabad-2010",
               "pakera-first-irrigation-2026-12",
@@ -1235,11 +1235,11 @@
           {
             "id": "cc-maturity-days",
             "topic": "Harvest and maturity day anchors",
-            "finding": "Engine harvest stage 130-136 days and field-guide harvest at day 115 are earlier than the Multan 2026 trial (maturity 150 days for 5 November sowing, 135-155 across dates); the template duration is 130-160.",
+            "finding": "Engine harvest stage 130-136 days and field-guide harvest at day 115 were earlier than the 2026 Multan trial (maturity 150 days for 5 November sowing, 135-155 across dates); the template duration is 130-160.",
             "sources": [
               "choudhary-multan-sowing-date-2026"
             ],
-            "action_taken": "Anchors left unchanged (hazard and calendar code depends on them); recorded as a known gap and a guide-level flag; no new heat-hazard windows were added because their stage bands would be mis-timed."
+            "action_taken": "Version 0.22.1 moved guide harvest/post-harvest anchors to days 135/138 (legacy_start_day kept) and aligned fallback engine_stages (Grain Fill 95-120, Maturity 120-135, Harvest 135-155; legacy_engine_stages kept). Cycle length still comes from the template duration and your own dates."
           },
           {
             "id": "cc-seed-rate",
@@ -1302,6 +1302,81 @@
               "pab-dgkhan-late-sown-seed-rate-spacing-2016"
             ],
             "action_taken": "Verified items were linked to sources; the unsourced numbers in the user documents remain unpromoted."
+          },
+          {
+            "id": "cc-heat-screen-band",
+            "topic": "Sowing-window heat screen",
+            "finding": "The only wheat heat rule uses the heading-flowering band (days 78-96) at 32 C; with grain fill ending at day 115 the old bands could not see the March-April heat that drives late-sowing loss.",
+            "sources": [
+              "junaid-late-winter-warming-preprint-2026",
+              "choudhary-multan-sowing-date-2026"
+            ],
+            "action_taken": "Guide bands were corrected (grain fill now days 96-134). A grain-fill 34 C any-day rule was simulated and rejected because it reached 97-100% of seasons for sowings from mid-November and could not rank dates; a count-based rule (days at or above 34 C) would need a change to climate-timing.js and a better-evidenced threshold."
+          }
+        ],
+        "legacy_engine_stages": [
+          {
+            "label": "Land Prep",
+            "start": -14,
+            "end": 0,
+            "color": "#8d6e63",
+            "icon": "🚜"
+          },
+          {
+            "label": "Sowing",
+            "start": 0,
+            "end": 5,
+            "color": "#33691e",
+            "icon": "🌱"
+          },
+          {
+            "label": "Germination",
+            "start": 5,
+            "end": 15,
+            "color": "#558b2f",
+            "icon": "🌿"
+          },
+          {
+            "label": "Tillering",
+            "start": 15,
+            "end": 50,
+            "color": "#388e3c",
+            "icon": "🌿"
+          },
+          {
+            "label": "Jointing",
+            "start": 50,
+            "end": 75,
+            "color": "#f57f17",
+            "icon": "🔗"
+          },
+          {
+            "label": "Heading",
+            "start": 75,
+            "end": 95,
+            "color": "#e65100",
+            "icon": "🌾"
+          },
+          {
+            "label": "Grain Fill",
+            "start": 95,
+            "end": 115,
+            "color": "#5d4037",
+            "icon": "🌾"
+          },
+          {
+            "label": "Maturity",
+            "start": 115,
+            "end": 130,
+            "color": "#2e7d32",
+            "icon": "⏳"
+          },
+          {
+            "label": "Harvest",
+            "start": 130,
+            "end": 136,
+            "color": "#1b5e20",
+            "icon": "🚜"
           }
         ]
       }
@@ -11589,7 +11664,7 @@
         {
           "id": "harvest",
           "name": "Physiological maturity, harvest and storage",
-          "start_day": 115,
+          "start_day": 135,
           "window": "Use grain and field cues, not calendar alone.",
           "trigger": "Grain hardens and field color becomes uneven.",
           "objective": "Protect grain quality, recover straw value and prepare the next crop on time.",
@@ -11597,35 +11672,36 @@
           "small_win": "Check grain moisture and harvest loss on a small representative strip first.",
           "tasks": [
             {
-              "day": 115,
+              "day": 135,
               "title": "Check maturity across the field",
               "action": "Inspect heads in high and low areas and compare crop maturity before booking harvest.",
               "check": "Do not time the whole field from a single edge sample."
             },
             {
-              "day": 116,
+              "day": 136,
               "title": "Measure harvest loss behind the machine",
               "action": "Count and weigh grain left on marked 1 square metre frames in three or more places and compare speed or settings.",
               "check": "Record loss per frame, crop condition and machine."
             },
             {
-              "day": 117,
+              "day": 137,
               "title": "Prepare clean drying and storage",
               "action": "Clean the drying area, separate lots and verify moisture before bagging.",
               "check": "Keep grain off bare soil and record moisture and storage date."
             },
             {
-              "day": 119,
+              "day": 139,
               "title": "Measure straw value and field cost",
               "action": "Record straw quantity, collection/transport cost and possible sale, feed, mulch or residue-retention route.",
               "check": "Compare the next-crop timing and total margin, not just straw price."
             }
-          ]
+          ],
+          "legacy_start_day": 115
         },
         {
           "id": "postharvest",
           "name": "Dry, clean and store the wheat grain lot",
-          "start_day": 118,
+          "start_day": 138,
           "window": "Post-harvest planning prompt. Confirm crop purpose, buyer requirements, weather and available drying/storage equipment.",
           "trigger": "Wheat is harvested and grain, seed and straw routes are known.",
           "objective": "Protect wheat grain and seed quality after harvest; keep lots traceable and use measured lot condition plus buyer or seed-storage requirements for handling.",
@@ -11633,24 +11709,25 @@
           "small_win": "Label the wheat lot by field and variety; record handling date, grade and measured moisture if available.",
           "tasks": [
             {
-              "day": 118,
+              "day": 138,
               "title": "Dry, clean and store the wheat grain lot: clean and assess the lot",
               "action": "Separate grain and seed lots; remove foreign material and dry promptly to the actual buyer or storage requirement using a suitable method.",
               "check": "Record field, variety, harvest date, grade, measured moisture if available, cleaning loss and straw destination."
             },
             {
-              "day": 120,
+              "day": 140,
               "title": "Dry, clean and store the wheat grain lot: verify storage condition",
               "action": "Inspect storage for leaks, pests and heating; keep grain off damp floors and preserve lot identity.",
               "check": "Record the lot condition, storage environment and any measured loss; compare the same lot at the next inspection."
             },
             {
-              "day": 121,
+              "day": 141,
               "title": "Match storage moisture to storage time",
               "action": "Measure grain moisture; aim for about 12% or lower for humid-season storage and seed, and the buyer's stated limit for delivery.",
               "check": "Record meter reading, bag type, storage place and inspection dates."
             }
-          ]
+          ],
+          "legacy_start_day": 118
         }
       ],
       "scope_type": "crop",
@@ -11659,8 +11736,8 @@
       "cycle_anchor": "sowing",
       "cycle_day_offset": 0,
       "cross_check_2026_12": [
-        "Stage day anchors are prompts: grain-fill (day 96) and harvest (day 115) start earlier than the 2026 Multan trial maturity of 135-155 days; use visible stage cues.",
-        "Heat screens that use the grain-fill band measure an earlier period than real grain filling in South Punjab; no new heat-hazard windows were added in version 0.21.0."
+        "Version 0.22.1: harvest and post-harvest anchors moved from days 115/118 to 135/138 so grain fill spans days 96-135; the 2026 Multan trial reached maturity at 135-155 days and the template duration is 130-160. Day anchors remain prompts: confirm the crop stage from grain and field cues.",
+        "A grain-fill heat rule was tested and not added: the engine only supports an any-day exposure test, which in a simulation reached 97-100% of seasons for sowings from mid-November and so could not separate dates; a count-based metric would need an engine change."
       ]
     },
     {
@@ -20668,9 +20745,9 @@
     "Wheat irrigation: the supported stage-by-stage evidence is a 2005-06 Faisalabad trial plus bulletin text; no Dera Ghazi Khan or Taunsa irrigation-count, canal versus tube-well or sandy-soil trial is stored, and no sourced guidance on when to stop irrigating before maturity is stored.",
     "Wheat nutrition: the Punjab NPK economics trials cover rice-wheat and central zones, not the cotton-wheat South Punjab zone; no local soil-test calibration for zinc, sulphur or boron is stored.",
     "Wheat weeds: Pakistani herbicide-resistance evidence is farmer-survey based and not lab-confirmed for South Punjab; no current registered-product list is embedded by design.",
-    "Wheat pests: termite, pink stem borer, armyworm and rodent evidence for South Punjab is thin; termite advice rests on Indian packages and secondary sources.",
+    "Wheat pests: Punjab department monitoring references now exist for termite/cutworm (about 10% plant damage) and armyworm (on appearance), but sampling sizes are not stated and South Punjab incidence data is missing; pink stem borer and rodent evidence is thin, no Pakistani aphid threshold exists, and registered control products are deliberately not embedded.",
     "Wheat weather: Dera Ghazi Khan monthly normals come from commercial aggregators that disagree by several degrees in minimum temperature; no Pakistan Meteorological Department station series or frost and fog frequency for Taunsa is stored; the grain-fill heat level (about 34 C) rests on an unreviewed preprint citing earlier work.",
-    "Wheat stage timing: the legacy day anchors (grain fill from day 96, harvest stage from day 115, engine harvest 130-136 days) run earlier than the Multan 2026 trial maturity of 135-155 days; no validated phenology for Taunsa exists, so heat screens that use these day bands are approximate.",
+    "Wheat stage timing: guide anchors were aligned in version 0.22.1 to the 2026 Multan trial (maturity 135-155 days) and the template duration (130-160 days); no validated phenology for Taunsa exists, so day anchors and heat-screen bands remain approximate, and the sowing-window screen has no grain-fill heat rule because the engine supports only an any-day test.",
     "Wheat harvest and storage: published loss figures conflict (about 3% to 20%); no South Punjab measurement of harvest or storage loss is stored; the legacy harvest moisture of 14% was lowered to 12% for storage in version 0.21.0.",
     "Wheat late-sowing practice: the late-sowing seed-rate and spacing evidence for Dera Ghazi Khan is a single 2016 trial of one cultivar; seed priming and thermal seed treatments have only an unreviewed 2026 preprint behind them and are not recommended practice here.",
     "Wheat economics: no rupee values are embedded by policy; the cost and price of every input and the farm-gate wheat price must be entered from current local quotes."
@@ -49833,8 +49910,7 @@
       "crop_id": "wheat",
       "domain_id": null,
       "stage_ids": [
-        "pre-sow",
-        "sowing"
+        "pre-sow"
       ],
       "region_ids": [
         "PK-PB-SP"
@@ -49899,8 +49975,7 @@
       "crop_id": "wheat",
       "domain_id": null,
       "stage_ids": [
-        "pre-sow",
-        "sowing"
+        "pre-sow"
       ],
       "region_ids": [
         "PK-PB-SP"
@@ -50495,7 +50570,6 @@
       "domain_id": null,
       "stage_ids": [
         "pre-sow",
-        "sowing",
         "early-growth"
       ],
       "region_ids": [
@@ -50515,13 +50589,14 @@
       "check": "Pull a plant from the patch and look at the stem base and roots; note soil texture, residue and whether patches follow light ground.",
       "do": "If termites are confirmed, discuss a registered seed treatment with the local extension officer before the next sowing and check irrigation access for affected patches.",
       "avoid": "Do not wait for large patches to appear, and do not buy a product by name from a dealer without checking registration and label.",
-      "why": "The Punjab Agricultural University package and a wheat pest review both prefer seed treatment before sowing against termites on lighter soils. South Punjab termite incidence and locally registered products are not in the library, so this is region-bound reference advice.",
+      "why": "The Punjab Pest Warning and Quality Control of Pesticides department lists a monitoring reference of about 10% plant damage for termite and cutworm in wheat (a table reference in this library, not a spray order), and the Punjab Agricultural University package and a wheat pest review both prefer seed treatment before sowing against termites on lighter soils. South Punjab termite incidence and locally registered products are still not in the library, so this is region-bound reference advice.",
       "priority": "medium",
       "evidence_grade": "B1",
       "verification_status": "source_reviewed_region_bound",
       "source_ids": [
         "pau-rabi-practices-2025-26",
-        "iiwbr-wheat-cultivation-pocket-guide"
+        "iiwbr-wheat-cultivation-pocket-guide",
+        "punjab-pwqcp-etl-field-crops"
       ],
       "story_id": null,
       "status": "reference_only_region_bound",
@@ -50819,8 +50894,7 @@
       "crop_id": "wheat",
       "domain_id": null,
       "stage_ids": [
-        "pre-sow",
-        "sowing"
+        "pre-sow"
       ],
       "region_ids": [
         "PK-PB"
