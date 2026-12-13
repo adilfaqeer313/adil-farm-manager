@@ -352,7 +352,11 @@
     return rows;
   }
 
-  function buildTaskSpecs({cropId,cropName,cycle,schedule,record,guide,fieldGuide,soilProfiles,regionLabel}) {
+  function buildTaskSpecs(args) {
+    const {cropId,cropName,cycle,record,guide,soilProfiles,regionLabel}=args,kb=global.FARM_KB;
+    // Variety and establishment method shift stages and task days for the recorded cycle.
+    const schedule=kb&&kb.timedSchedule?kb.timedSchedule(cycle,args.schedule):args.schedule;
+    const fieldGuide=kb&&kb.timedGuide?kb.timedGuide(cycle,args.fieldGuide):args.fieldGuide;
     const groups=soilGroups(soilProfiles);
     const operationTasks=cycleTemplates(record,schedule,fieldGuide);
     const guided=guidedCycleTasks(fieldGuide,cropId,soilProfiles);

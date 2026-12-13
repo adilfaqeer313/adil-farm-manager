@@ -16,14 +16,15 @@ const FARM_PLAN = (() => {
   const cfg = () => { if(!S.advisor) S.advisor = {mode: 'irrigated'}; return S.advisor; };
   const KIND_ICON = {irrigation: '💧', fertilizer: '🧪', spray: '🧴', harvest: '🧺', field: '🧑\u200d🌾', rule: '📌'};
   const KIND_TYPE = {irrigation: 'Irrigation', fertilizer: 'Fertilizer', spray: 'Spray'};
-  let _tab = 'farm', _planCrop = '', _planDate = '', _planAcres = 1;
+  let _tab = 'farm', _planCrop = '', _planDate = '', _planAcres = 1, _planVariety = '', _planMethod = '';
+  const planCycle = () => ({crop: _planCrop, cropId: FARM_KB.cropId(_planCrop), variety: _planVariety, establishment: _planMethod});
 
   // ------------------------------------------------------------ the schedule builder
   function build(cropName, start, o) {
     o = o || {};
     const name = FARM_KB.canonical(cropName); if(!name) return null;
     const kb = FARM_KB.CROPS[name];
-    const schedule = FARM_KB.scheduleFor(name);
+    const schedule = o.cycle && FARM_KB.timedSchedule ? FARM_KB.timedSchedule(o.cycle, FARM_KB.scheduleFor(name)) : FARM_KB.scheduleFor(name);
     const locallyApplicable = !!(schedule && schedule.locallyApplicable);
     const acres = Number(o.acres) > 0 ? Number(o.acres) : 1;
     const mode = o.mode || cfg().mode;
@@ -68,7 +69,7 @@ const FARM_PLAN = (() => {
     const missing = cycles.filter(c => !c.start || !FARM_KB.canonical(c.crop));
     const ev = [];
     cycles.filter(c => c.start && FARM_KB.canonical(c.crop)).forEach(c => {
-      const pl = build(c.crop, c.start, {acres: (S.fields || []).filter(f => (c.fields || []).includes(f.name)).reduce((n, f) => n + (Number(f.acres) || 0), 0) || 1});
+      const pl = build(c.crop, c.start, {cycle: c, acres: (S.fields || []).filter(f => (c.fields || []).includes(f.name)).reduce((n, f) => n + (Number(f.acres) || 0), 0) || 1});
       pl.tasks.forEach(t => ev.push({cycle: c, t, done: doneFor(c, t)}));
       if(pl.harvest) ev.push({cycle: c, done: false, t: {id: 'h', kind: 'harvest', title: `${pl.name} reference harvest window`, dateFrom: pl.harvest.dateFrom, dateTo: pl.harvest.dateTo, critical: false, referenceOnly:true, detail: (pl.harvest.cues[0] || '') + (pl.harvest.rules[0] ? '. ' + pl.harvest.rules[0] : ''), src: pl.kb.sources.join(', ')}});
       else if(c.harvest) ev.push({cycle:c,done:false,t:{id:'farm-harvest-'+c.id,kind:'harvest',title:`${pl.name} planned harvest (farm record)`,dateFrom:c.harvest,dateTo:c.harvest,critical:false,detail:'Date entered for this crop cycle.',src:'Farm record'}});
@@ -164,9 +165,9 @@ const FARM_PLAN = (() => {
     if(!_planCrop) _planCrop = names[0];
     const kb = FARM_KB.CROPS[_planCrop];
     if(!_planDate) _planDate = nextOpenDate(_planCrop);
-    const pl = build(_planCrop, _planDate, {acres: _planAcres});
+    const pl = build(_planCrop, _planDate, {acres: _planAcres, cycle: planCycle()});
     const label = FARM_KB.cycleAnchor(kb.id).label;
-    let html = `<div class="hf-split"><div class="frow"><div class="fg"><label class="fl">Crop</label><select class="fsel" onchange="FARM_PLAN.setPlan('crop',this.value)">${names.map(n => `<option ${n === _planCrop ? 'selected' : ''}>${ESC(n)}</option>`).join('')}</select></div>
+    let html = `<div class="hf-split"><div class="frow"><div class="fg"><label class="fl">Crop</label><select class="fsel" onchange="FARM_PLAN.setPlan('crop',this.value)">${names.map(n => `<option ${n === _planCrop ? 'selected' : ''}>${ESC(n)}</option>`).join('')}</select></div>${planTimingFields()}
         <div class="fg"><label class="fl">${label}</label><input class="fi" type="date" value="${_planDate}" onchange="FARM_PLAN.setPlan('date',this.value)"></div></div>
         <div class="frow"><div class="fg"><label class="fl">Acres</label><input class="fi" type="number" min="0.25" step="0.25" value="${_planAcres}" onchange="FARM_PLAN.setPlan('acres',this.value)"></div>
         <div class="fg"><label class="fl">Water</label><select class="fsel" onchange="FARM_ADVISOR.set('mode',this.value);FARM_PLAN.render()"><option value="irrigated" ${cfg().mode === 'irrigated' ? 'selected' : ''}>Canal / tubewell</option><option value="barani" ${cfg().mode === 'barani' ? 'selected' : ''}>Rain-fed</option></select></div></div></div>`;
@@ -213,6 +214,15 @@ const FARM_PLAN = (() => {
     html += `<button class="btn-p mt8" onclick="FARM_PLAN.createCycle()">➕ Create a cycle from this plan</button>`;
     return html;
   }
+  // Variety and establishment method shift the planned dates (shared logic in FARM_KB.timedSchedule).
+  function planTimingFields() {
+    const opts = FARM_KB.cycleOptions ? FARM_KB.cycleOptions(_planCrop) : null;
+    if(!opts) return '';
+    const variety = `<div class="fg"><label class="fl">Variety</label><select class="fsel" onchange="FARM_PLAN.setPlan('variety',this.value)"><option value="">Not chosen (reference calendar)</option>${opts.varieties.map(n => `<option ${n === _planVariety ? 'selected' : ''}>${ESC(n)}</option>`).join('')}</select></div>`;
+    const method = opts.direct ? `<div class="fg"><label class="fl">Establishment</label><select class="fsel" onchange="FARM_PLAN.setPlan('method',this.value)"><option value="transplant" ${_planMethod !== 'direct' ? 'selected' : ''}>Transplanted from a nursery</option><option value="direct" ${_planMethod === 'direct' ? 'selected' : ''}>Direct seeded (date is the sowing date)</option></select></div>` : '';
+    return variety + method;
+  }
+
   function createCycle() {
     const fields = S.fields || [];
     if(!fields.length) { toast('Add a field first'); return; }
@@ -227,10 +237,10 @@ const FARM_PLAN = (() => {
   function saveCycle() {
     const picked = [...document.querySelectorAll('#fp-fields .hf-chip.on')].map(b => b.dataset.f);
     if(!picked.length) { toast('Tap at least one field'); return; }
-    const pl = build(_planCrop, _planDate, {acres: _planAcres});
+    const pl = build(_planCrop, _planDate, {acres: _planAcres, cycle: planCycle()});
     const crop = (S.crops || []).find(c => FARM_KB.canonical(c.name) === pl.name);
     const cycleCrop=crop?crop.name:pl.name;
-    S.cycles.push({id: uid(), crop:cycleCrop, emoji:pl.kb.emoji, fields:picked, start:_planDate, startAnchor:FARM_KB.cycleAnchor(cycleCrop).key, harvest:'', targetYield:0, totalCost:0, ownerProfit:0, status:'planned', ownerPct:50, partnerPct:50});
+    S.cycles.push({id: uid(), crop:cycleCrop, emoji:pl.kb.emoji, fields:picked, start:_planDate, startAnchor:FARM_KB.cycleAnchor(cycleCrop).key, harvest:'', targetYield:0, totalCost:0, ownerProfit:0, status:'planned', ownerPct:50, partnerPct:50, variety:_planVariety||'', establishment:_planMethod||''});
     save(); closeGenericModal(); _tab = 'farm'; renderCropCalendar();
     toast('Cycle created. Reference windows appear in My Farm for review.');
   }
@@ -252,7 +262,7 @@ const FARM_PLAN = (() => {
     build, render: renderPage,
     tab(k) { _tab = k; renderPage(); },
     onlyNow(v) { _onlyNow = !!v; renderPage(); },
-    setPlan(k, v) { if(k === 'crop') { _planCrop = v; _planDate = nextOpenDate(v); } else if(k === 'date') _planDate = v; else if(k === 'acres') _planAcres = Math.max(0.25, parseFloat(v) || 1); renderPage(); },
+    setPlan(k, v) { if(k === 'crop') { _planCrop = v; _planVariety = ''; _planMethod = ''; _planDate = nextOpenDate(v); } else if(k === 'variety') _planVariety = v; else if(k === 'method') _planMethod = v === 'direct' ? 'direct' : ''; else if(k === 'date') _planDate = v; else if(k === 'acres') _planAcres = Math.max(0.25, parseFloat(v) || 1); renderPage(); },
     openPlan(name) { _planCrop = name; _planDate = nextOpenDate(name); _tab = 'plan'; showPage('crop-calendar'); renderPage(); },
     createCycle, saveCycle,
   };

@@ -2,8 +2,8 @@
   "schema_version": "1.8.0",
   "dataset": {
     "id": "villicus-crop-knowledge",
-    "version": "0.23.5",
-    "published_at": "2026-12-13",
+    "version": "0.23.6",
+    "published_at": "2026-12-14",
     "purpose": "Versioned, searchable crop and farm-production knowledge with source-text preservation, provenance, review status, soil context, and calendar inputs for Villicus Farm Intelligence. Version 0.3.0 adds source-reviewed economic, soil, IPM, livestock and postharvest decision guides for every catalog crop and production domain. Version 0.4.0 adds source- and region-specific thresholds, evidence-backed low-capital playbooks, a retrieval/display contract, a Local Market price-key contract, and reusable lessons from both preserved Taunsa plans. Version 0.6.0 adds staged farmer field guides for the supplied crop advisories and production enterprises, with explicit do/avoid cues, overlooked checks, source links, and field-correctable calendar prompts. Version 0.7.0 adds independent texture/salinity/sodicity axes, sourced stage-triggered field moments, farmer story provenance, and a cacheable data-only update path. Version 0.8.0 adds primary-source-checked farmer cases from Pakistan, India and Ethiopia; source-limited wheat field prompts for water, weed resistance, nutrient diagnosis, heat and harvest; and exact Market Prices keys for variable wheat straw and soil-test costs. Version 0.9.0 adds stage-triggered field moments for smallholder livestock, poultry, silage and preservation; shared goat/sheep evidence, Pakistan field/program comparisons, rice water-management research, and four explicit evidence/economics checks on every field moment. Version 0.10.0 adds eleven stage-linked crop prompts, five method-qualified Punjab threshold records, lower-capital postharvest/residue comparisons, a named Multan mango field trial, and a documented FAO maize scouting case. Values without full sample protocols remain monitoring references, never automatic treatment triggers. Version 0.11.0 adds a current Punjab soil/water testing directory, soil-conditioned potato/onion/citrus/maize field moments, a method-specific potato salinity reference, more actionable newborn-calf intake records, and a dynamic Punjab vaccine-notice lookup without hardcoded doses or dates. Version 0.12.0 adds newborn lamb/kid checks, locally grounded diarrhea and PPR triage, a low-cost silage dry-matter measurement prompt, and a corrected two-trial Pakistan creep-feeding evidence story with design, health, labor and historic cost caveats. The same release adds a Pakistan-calibrated calf water/starter/growth-record prompt that exposes source timing differences rather than making them universal. Version 0.13.0 adds the user-supplied ACIAR Pakistan salinity handbook and tree impact report as page-labelled searchable sources, a selectable salt-affected-land guide, current southern-Indus salinity research, a South Punjab cotton field-comparison prompt with design limits, and saltbush site/feed safeguards for goats and sheep. Version 0.14.0 adds ten source-linked stage guides and ten field moments for winter vegetables, oilseeds and forages; preserves a Faisalabad lucerne yield-quality trial and a Rawalpindi sorghum HCN trial with site, stage and transfer limits; and tightens Farm Intelligence citations so crop/domain cards link only to relevant evidence. Version 0.15.0 adds event-anchored livestock schedules for calves, dairy, goats, sheep and poultry; sourced gestation date windows; explicit transfer limits; species-aware weather checks; and Market Prices-linked liveweight target scenarios. These data-only schedules and prompts can be expanded without changing retrieval or calendar code. Version 0.16.0 adds source-scoped climate profiles, a South Punjab Bahawalpur wheat sowing-date trial, and a Pothwar wheat thermal-time reference. Climate history is separated from forecasts; modeled reanalysis is descriptive, thermal models stay region-bound, and missing crop/region evidence must remain visibly missing. Version 0.18.0 adds source-bounded climate sowing-window profiles, historical hazard-frequency and multi-model near-future comparisons, plus exact Market Prices keys for livestock feed ingredients and fattening stock purchase costs. Version 0.19.0 completes crop-specific stage guides for all 33 named crop species, separates previously compressed reproductive and harvest phases into field-observable stages, distinguishes dual-use crop endpoints, and labels stage day anchors as planning prompts rather than validated local calendars. The ambiguous oilseed placeholder remains unscheduled until a species is selected. Version 0.20.0 completes separate post-harvest stages for rice, maize, canola, mustard, sunflower, chickpea, mungbean and wheat; adds 18 source-linked crop-stage field moments; replaces 234 generic stage objectives and 230 stage micro-actions with crop- and phase-specific field decisions; and preserves local limits on buyer/storage targets, cultivar timing and expected benefits. Version 0.21.0 (2026-12-08) expands wheat only: 34 new Pakistan-focused sources (sowing date, irrigation, rust, weeds, nutrients, heat, lodging, seed, storage, climate), 28 source claims, 17 stage-linked field moments, 3 trial or survey cases, 5 reference baselines, a cotton-wheat sowing-date playbook, rust notes by variety, a stage-based irrigation reference, a populated no-go list and an explicit cross-check of the legacy wheat calendar. Legacy calendar numbers are kept and flagged, not silently replaced, except the harvest moisture target (14% to 12% for storage). Version 0.22.1 (2026-12-09) corrects wheat stage timing and moment scoping after testing against the app engine: field-guide harvest and post-harvest anchors moved from days 115/118 to 135/138 (grain fill now days 96-135, matching 135-155 days to maturity in the 2026 Multan trial and the template duration of 130-160), the fallback engine stage bands were aligned, and sowing-date and seed-treatment prompts no longer appear after sowing has started. The original values are kept as legacy_start_day and legacy_engine_stages.",
     "scope": "Multi-region structured knowledge with detailed South Punjab/Pakistan priority; India research is included as region-bound reference evidence, not transplanted operational advice. The package is a source-backed decision library, not a complete local prescription or live price feed.",
     "unit_policy": "Every quantity has an agronomic unit. No currency is present. Do not infer that a quantity is money from its unit label.",
@@ -42,7 +42,7 @@
       "cost_saving": "Savings are not claimed without measured comparison. Prompts compare current Market Prices, output, labor, water, losses and alternatives; study-era prices stay historical.",
       "real_or_actual": "Practices are documented in linked sources. Quantified results include setting and design limits; reported cases and illustrative vignettes are distinguished."
     },
-    "updated_at": "2026-12-13"
+    "updated_at": "2026-12-14"
   },
   "ontology": {
     "texture": [
@@ -14834,7 +14834,8 @@
         "Direct-seeded rice has no separate calendar; set the stage by hand.",
         "Version 0.23.1: the cycle form now records variety and establishment method, and stage and task dates shift with them.",
         "Version 0.23.3: direct-seeded offset set to 20 days from trial maturity data; direct-seeded SOP tasks rebuilt; premium varieties added.",
-        "Version 0.23.4: audited seed rate, DAP placement, layered weed plan and exact fertilizer arithmetic for direct-seeded rice."
+        "Version 0.23.4: audited seed rate, DAP placement, layered weed plan and exact fertilizer arithmetic for direct-seeded rice.",
+        "Version 0.23.6: the AI crop engine, climate timing, farm operations and the planner now shift stages and tasks by the cycle variety and establishment method."
       ],
       "timing_model": {
         "reference_maturity_days": 115,
@@ -14842,7 +14843,13 @@
         "min_shift_days": -20,
         "max_shift_days": 15,
         "direct_seeded": {
-          "offset_days": 20
+          "offset_days": 20,
+          "engine_drop": [
+            "Nursery"
+          ],
+          "engine_rename": {
+            "Transplant": "Sowing and establishment"
+          }
         },
         "note": "Stages from panicle initiation onward shift with the chosen variety. Direct-seeded crops count from sowing: stages after day 0 shift by 20 days, bracketed by 127-142 days sowing-to-maturity against about 115 from transplanting (an estimate, not a measurement)."
       }
@@ -23529,7 +23536,8 @@
     "Rice: direct-seeded evidence comes from the central Punjab rice belt (Kala Shah Kaku, Gujranwala region); none from Multan, Bahawalpur or D.G. Khan was found.",
     "Rice: herbicide, seed-treatment and iron-correction products and rates are deliberately not stored; direct-seeded weed control needs local adviser input.",
     "Rice: no Pakistani trial tested targeted seed scatter on ridge tops or headlands, a patch-reseeding buffer, or seed rates above 11 kg per acre with premium basmati quality measured.",
-    "Rice: weed-control products, rates and mixes are deliberately not stored; direct-seeded weed control needs an adviser."
+    "Rice: weed-control products, rates and mixes are deliberately not stored; direct-seeded weed control needs an adviser.",
+    "Rice: catalog and reference screens that are not tied to a crop cycle still show the 115-day transplanted calendar; the planner and every cycle-based screen follow the chosen variety and establishment method."
   ],
   "production_domains": [
     {

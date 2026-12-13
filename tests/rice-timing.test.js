@@ -74,3 +74,39 @@ test('stage resolution follows variety and method (real advisor function)', () =
   assert.equal(at({ establishment: 'direct' }, 50), 'tillering', 'direct-seeded day 50 is still tillering');
   assert.equal(at({ establishment: 'direct' }, 10), 'establish');
 });
+
+test('engine stages, guide and schedule all follow the cycle (AI engine, climate timing, operations, planner use these)', () => {
+  const direct = rice({ establishment: 'direct', variety: 'PK-1121 Aromatic' });
+  const reference = KB.engineStagesFor('rice');
+  const timed = KB.timedEngineStages(direct, reference);
+  const labels = timed.map(s => s.label);
+  assert.ok(!labels.includes('Nursery'), 'no nursery stage for a direct-seeded crop');
+  assert.ok(labels.includes('Sowing and establishment') && !labels.includes('Transplant'));
+  for (let i = 1; i < timed.length; i += 1) assert.ok(timed[i].start >= timed[i - 1].start || timed[i].label === 'Land Prep', `${timed[i].label} starts after ${timed[i - 1].label}`);
+  const harvest = timed.find(s => s.label === 'Harvest');
+  assert.ok(harvest.start > reference.find(s => s.label === 'Harvest').start, 'PK-1121 direct seeded harvests later than the reference');
+  const guide = KB.timedGuide(direct, KB.fieldGuide('rice'));
+  const ref = KB.fieldGuide('rice');
+  assert.equal(guide.stages.find(s => s.id === 'tillering').start_day, 38);
+  assert.equal(ref.stages.find(s => s.id === 'tillering').start_day, 18, 'the shared guide is not mutated');
+  assert.equal(KB.timedGuide(rice({}), ref), ref, 'no variety or method: same object');
+  const sched = KB.timedSchedule(direct, KB.scheduleFor('rice'));
+  assert.equal(sched.duration.min, 126 + 20);
+  assert.equal(sched.duration.max, 126 + 20 + 10);
+  assert.ok(sched.tasks.some(t => t.id === 'rd-w1'));
+  const transplanted = KB.timedSchedule(rice({ variety: 'Kisan Basmati' }), KB.scheduleFor('rice'));
+  assert.equal(transplanted.duration.min, 94);
+  assert.equal(KB.scheduleFor('rice').duration.min, 94, 'reference duration untouched');
+});
+
+test('operations builder uses the shifted schedule for a direct-seeded cycle', () => {
+  const ops = { FARM_KB: KB };
+  const sb = { console, FARM_KB: KB, window: ops, global: ops };
+  sb.globalThis = sb; vm.createContext(sb);
+  vm.runInContext(fs.readFileSync(path.join(root, 'farm-operations.js'), 'utf8'), sb);
+  const api = sb.FARM_OPERATIONS || ops.FARM_OPERATIONS;
+  const build = cycle => api.buildTaskSpecs({ cropId: 'rice', cropName: 'Rice', cycle, schedule: KB.scheduleFor('rice'), record: KB.operationTemplate('rice'), guide: KB.getGuide('rice'), fieldGuide: KB.fieldGuide('rice'), soilProfiles: [], regionLabel: 'South Punjab' });
+  const titles = specs => specs.map(t => `${t.title}`).join(' | ');
+  assert.match(titles(build(rice({ establishment: 'direct', fields: [] }))), /Pre-emergence weed control/);
+  assert.doesNotMatch(titles(build(rice({ fields: [] }))), /Pre-emergence weed control/);
+});
