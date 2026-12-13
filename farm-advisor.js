@@ -144,7 +144,7 @@ const FARM_ADVISOR = (() => {
       const das = diffDays(c.start, today);
       const stage = (kb.stages || []).find(s => das >= s.from && das < s.to);
       const dur = kb.duration;
-      const tasks = evalTasks(c, kb, wx, today);
+      const tasks = evalTasks(c, Object.assign({}, kb, {tasks: FARM_KB.cycleTasks ? FARM_KB.cycleTasks(c, kb) : kb.tasks}), wx, today);
       tasks.forEach(t => items.push(t));
       const w = weatherWatch(kb, wx, das);
       w.forEach(x => watch.push(Object.assign({cycle: c, crop: kb.name}, x)));
@@ -215,6 +215,13 @@ const FARM_ADVISOR = (() => {
       <select class="fsel" onchange="FARM_ADVISOR.set('mode',this.value)"><option value="irrigated" ${c.mode === 'irrigated' ? 'selected' : ''}>Irrigated</option><option value="barani" ${c.mode === 'barani' ? 'selected' : ''}>Rain-fed</option></select></label></div><div style="font-size:12px;color:var(--g4);margin-top:5px">Region: ${ESC(region.label)} · soil details are read from your field records. Change the region and manage knowledge data in Settings.</div><button type="button" class="btn-s" style="margin-top:8px" onclick="showPage('settings')">Open Farm Intelligence Settings</button></div>`;
   }
 
+  // Rice cycles are dated from transplanting, so the nursery is sown weeks before the cycle start.
+  function momentsDue(cycle,today) {
+    if(!cycle.start)return false;
+    const elapsed=diffDays(cycle.start,today),isRice=String(cycle.cropId||FARM_KB.cropId(cycle.crop)||'')==='rice';
+    return elapsed>=0||(cycle.status==='planned'&&elapsed>=(isRice?-40:-14))||cycle.observedStageId==='pre-sow'||(isRice&&cycle.observedStageId==='nursery');
+  }
+
   function renderToday(el) {
     const r = compute(_selectedCropIds);
     const m = new Date().getMonth() + 1;
@@ -223,7 +230,7 @@ const FARM_ADVISOR = (() => {
       <div class="hf-sect" style="margin-top:4px">${short(r.today)} - season guide</div>
       <div class="hf-owe" style="background:var(--gp);border-color:var(--gl);color:var(--gm)">${ESC(FARM_KB.MONTH_FOCUS[m])}</div>
       ${wxLine(r.wx)}`;
-    html+=renderFieldMoments(activeCycles(_selectedCropIds).filter(cycle=>{if(!cycle.start)return false;const elapsed=diffDays(cycle.start,r.today);return elapsed>=0||(cycle.status==='planned'&&elapsed>=-14)||cycle.observedStageId==='pre-sow';}),r.today);
+    html+=renderFieldMoments(activeCycles(_selectedCropIds).filter(cycle=>momentsDue(cycle,r.today)),r.today);
     r.alerts.forEach(a => { html += `<div class="hf-owe" ${a.level === 'warn' ? '' : 'style="background:#e3f2fd;border-color:#90caf9;color:#0d47a1"'}>${ESC(a.text)} <span style="opacity:.6">(${ESC(a.src)})</span></div>`; });
     r.rules.forEach(a => { html += `<div class="hf-owe" style="background:#fdecea;border-color:#ef9a9a;color:#7f0000"><b>${ESC(a.title)}:</b> ${ESC(a.text)} <span style="opacity:.6">(${ESC(a.src)})</span></div>`; });
     if(!activeCycles(_selectedCropIds).length) {
@@ -328,7 +335,8 @@ const FARM_ADVISOR = (() => {
     if(observed)return observed;
     if(!cycle.start)return null;
     const elapsed=diffDays(cycle.start,today)-(Number(FARM_KB.cycleAnchor(id).dayOffset)||0);
-    return stages.filter(stage=>Number(stage.start_day)<=elapsed).sort((a,b)=>Number(b.start_day)-Number(a.start_day))[0]||null;
+    const timing=FARM_KB.cycleTiming?FARM_KB.cycleTiming(cycle):null,start=stage=>FARM_KB.timedDay?FARM_KB.timedDay(timing,stage.start_day):Number(stage.start_day);
+    return stages.filter(stage=>start(stage)<=elapsed).sort((a,b)=>start(b)-start(a))[0]||null;
   }
   function fieldMomentKey(cycle,group) { return `${cycle.id}:${group.fields.map(field=>String(field.id)).sort().join(',')}`; }
   function fieldMomentAlreadyHandled(cycleId,fieldIds,momentId,today) {
@@ -379,7 +387,7 @@ const FARM_ADVISOR = (() => {
       const fields=fieldsForCycle(cycle),groups=fields.length?soilGroups(fields):[{soil:FARM_KB.soilProfile(null),fields:[]}];
       groups.forEach(group=>{
         const fieldIds=group.fields.map(field=>String(field.id));
-        const candidates=FARM_KB.matchFieldMoments({cropId,stageId:stage.id,soil:group.soil,region:FARM_KB.regionContext()})
+        const candidates=FARM_KB.matchFieldMoments({cropId,stageId:stage.id,soil:group.soil,region:FARM_KB.regionContext(),establishment:cycle.establishment==='direct'?'direct':'transplant'})
           .filter(moment=>!fieldMomentAlreadyHandled(cycle.id,fieldIds,moment.id,today))
           .sort((a,b)=>({critical:0,high:1,medium:2,low:3}[a.priority]??4)-({critical:0,high:1,medium:2,low:3}[b.priority]??4));
         if(!candidates.length)return;

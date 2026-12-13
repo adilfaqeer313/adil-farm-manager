@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-11-25",
+  "updated_at": "2026-12-13",
   "purpose": "Detailed, extensible crop-cycle operations and season budget templates for Villicus.",
   "provenance": {
     "source": "Archived Villicus app crop task templates and season planner retained in the local project workspace.",
@@ -1351,6 +1351,1043 @@
       "legacy_duration_days": 115,
       "tasks": [
         {
+          "id": "rice-task-01",
+          "from_day": 1,
+          "stage": "Nursery",
+          "title": "Plan the nursery: variety, area, date",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Approved variety only. Nursery sowing is not allowed before 20 May. 2026 department deadlines: coarse hybrids by 15 June, most varieties by 25 June, Kissan Basmati by 30 June. Nursery area is about 5 marla (1/32 acre) per acre to be transplanted. Seed: 4-5 kg per acre of basmati, 6-7 kg per acre of coarse or hybrid.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "punjab-nursery-date-ban-2026",
+            "punjab-approved-varieties-advisory-2026",
+            "punjab-pests-ordinance-nursery-ban"
+          ]
+        },
+        {
+          "id": "rice-task-02",
+          "from_day": 1,
+          "stage": "Nursery",
+          "title": "Sow the nursery (not before 20 May)",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Use a salt-free, level, well-drained seedbed. Seedlings are ready in 25-35 days for most varieties and up to 45 days at most; hybrids 25-30 days. Sow in batches if transplanting will take more than a few days. Do not use seed from an unknown or unapproved variety.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "growtech-urdu-rice-plan"
+          ]
+        },
+        {
+          "id": "rice-task-03",
+          "from_day": 1,
+          "stage": "Nursery",
+          "title": "Nursery water: moist, then shallow",
+          "category": "Irrigation",
+          "assign_to": "Both",
+          "detail": "Keep the seedbed moist until seedlings are established, then a thin layer of water. Never let a nursery crack-dry.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "growtech-urdu-rice-plan",
+            "rri-ksk-rice-faq-2026"
+          ]
+        },
+        {
+          "id": "rice-task-04",
+          "from_day": 9,
+          "stage": "Nursery",
+          "title": "Nursery nutrition check (only if seedlings are weak or zinc is low)",
+          "category": "Fertilizer",
+          "assign_to": "Both",
+          "detail": "Local advisory: zinc about two weeks after sowing where zinc is low, and a small nitrogen top-up about ten days before pulling if seedlings are pale. Use a soil or leaf check first.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "growtech-urdu-rice-plan"
+          ]
+        },
+        {
+          "id": "rice-task-05",
+          "from_day": 6,
+          "stage": "Nursery",
+          "title": "Walk the nursery twice a week",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Count dead hearts (Punjab reference 0.5%) and grasshoppers in a sweep net (reference 3 per net). Pull and destroy tall pale seedlings (bakanae). Do not transplant visibly diseased seedlings.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "pwqcp-rice-nursery-scouting-2026"
+          ]
+        },
+        {
+          "id": "rice-task-06",
+          "from_day": 9,
+          "stage": "Nursery",
+          "title": "Land preparation: plough and level",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Plough and level well; uneven fields waste water and give uneven stands. Do not puddle salty soil.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "growtech-urdu-rice-plan",
+            "rri-ksk-rice-faq-2026"
+          ]
+        },
+        {
+          "id": "rice-task-07",
+          "from_day": 16,
+          "stage": "Nursery",
+          "title": "Flood the field before puddling",
+          "category": "Irrigation",
+          "assign_to": "Both",
+          "detail": "Stand water 10-15 days before puddling (3-7 days where water is short). Check that water can leave the field before heavy rain.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "growtech-urdu-rice-plan"
+          ]
+        },
+        {
+          "id": "rice-task-08",
+          "from_day": 29,
+          "stage": "Nursery",
+          "title": "Basal nutrients at the last puddling",
+          "category": "Fertilizer",
+          "assign_to": "Both",
+          "detail": "Phosphorus and potash go on at the last puddling. Total nutrient plan per acre: fine rice about 55 N, 35 P2O5, 25 K2O; coarse about 69 N, 40 P2O5, 25 K2O (about 1.5 bag DAP, 1 bag SOP and 1.75 bag urea for basmati; 1.75 DAP, 1 SOP and 2.25 urea for coarse). Basal share of nitrogen is a quarter to a third.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "growtech-urdu-rice-plan"
+          ]
+        },
+        {
+          "id": "rice-task-09",
+          "from_day": 29,
+          "stage": "Nursery",
+          "title": "Zinc at puddling where soil is low",
+          "category": "Fertilizer",
+          "assign_to": "Both",
+          "detail": "Zinc 5-10 kg per acre on zinc-deficient soil (confirm product or element on the bag and by soil test). Keep it separate from heavy phosphorus placement where possible.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "shah-multan-zinc-rice-plos-2023"
+          ]
+        },
+        {
+          "id": "rice-task-10",
+          "from_day": 30,
+          "stage": "Establishment",
+          "title": "Pull seedlings and keep roots wet",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Water the nursery the day before. Pull carefully, discard weak or diseased seedlings and transplant the same day, preferably in the cool of the evening.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "growtech-urdu-rice-plan",
+            "rri-ksk-rice-faq-2026"
+          ]
+        },
+        {
+          "id": "rice-task-11",
+          "from_day": 31,
+          "stage": "Establishment",
+          "title": "Transplant: 2 seedlings per hill at about 22.5 cm",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Spacing about 22.5 x 22.5 cm (9 in), two seedlings per hill, shallow planting (about 1.5 in), seedling age 25-45 days. Yield falls markedly beyond 45 days. On salty land use older seedlings and do not puddle.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "growtech-urdu-rice-plan"
+          ]
+        },
+        {
+          "id": "rice-task-12",
+          "from_day": 31,
+          "stage": "Establishment",
+          "title": "Shallow water after transplanting",
+          "category": "Irrigation",
+          "assign_to": "Both",
+          "detail": "Keep 1-1.5 in of water for the first days; deeper water on small seedlings and strong wind is a loss.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "growtech-urdu-rice-plan"
+          ]
+        },
+        {
+          "id": "rice-task-13",
+          "from_day": 41,
+          "stage": "Establishment",
+          "title": "Raise and hold 2-3 in of water",
+          "category": "Irrigation",
+          "assign_to": "Both",
+          "detail": "Raise water gradually to 2-3 in (maximum about 3 in) while the crop establishes and tillers. Where water is short, 15-20 days of standing water is a minimum, not a target.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "growtech-urdu-rice-plan"
+          ]
+        },
+        {
+          "id": "rice-task-14",
+          "from_day": 36,
+          "stage": "Establishment",
+          "title": "Weed control: first 30-40 days are critical",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Walk the field weekly. Weeds in the first 30-40 days cost the most yield. Hand weeding or a recommended herbicide chosen for the weed present, applied to the label. Keep an even water layer.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "irri-dsr-weeds-pakistan"
+          ]
+        },
+        {
+          "id": "rice-task-15",
+          "from_day": 56,
+          "stage": "Tillering",
+          "title": "First nitrogen top-dress",
+          "category": "Fertilizer",
+          "assign_to": "Both",
+          "detail": "Basmati: first split 25-30 days after transplanting; coarse: first of two splits about 30 days. Apply to a moist or shallow-water field, not a drained one. Source totals differ slightly (local advisory 15-20 days).",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "growtech-urdu-rice-plan"
+          ]
+        },
+        {
+          "id": "rice-task-16",
+          "from_day": 49,
+          "stage": "Tillering",
+          "title": "Zinc where leaves bronze",
+          "category": "Fertilizer",
+          "assign_to": "Both",
+          "detail": "If leaves bronze or stunt and soil is zinc-poor, apply soil zinc after a test. Local advisory places zinc about 18-20 days after sowing in direct-seeded rice.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "growtech-urdu-rice-plan",
+            "zinc-salt-affected-rice-pindi-bhattian"
+          ]
+        },
+        {
+          "id": "rice-task-17",
+          "from_day": 56,
+          "stage": "Tillering",
+          "title": "Aerate 5-6 days, then moist cycles (or safe AWD)",
+          "category": "Irrigation",
+          "assign_to": "Both",
+          "detail": "After about 25-30 days of standing water, let the water go for 5-6 days, then re-flood. For safe AWD use a field tube and re-flood when water is 15 cm below the surface; 20-25 cm cut yield in a Punjab trial.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "growtech-urdu-rice-plan",
+            "rri-ksk-awd-basmati-sja-2025"
+          ]
+        },
+        {
+          "id": "rice-task-18",
+          "from_day": 51,
+          "stage": "Tillering",
+          "title": "Count stem borer and leaffolder damage",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Count dead hearts and damaged leaves in several places before deciding anything. Use the Punjab reference thresholds in this database and confirm the cause locally.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "pwqcp-rice-nursery-scouting-2026"
+          ]
+        },
+        {
+          "id": "rice-task-19",
+          "from_day": 76,
+          "stage": "Panicle initiation",
+          "title": "Last nitrogen split (basmati): before the panicle shows",
+          "category": "Fertilizer",
+          "assign_to": "Both",
+          "detail": "Basmati third split at 45-50 days after transplanting; coarse crops have no third split. Skip or reduce it on a lush, lodged or diseased crop. Never apply once the panicle is emerging. For short varieties this day moves earlier and can overlap the first split; combine them into one dose about day 30.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "ksk-nitrogen-split-super-basmati",
+            "uaf-split-nitrogen-2025"
+          ]
+        },
+        {
+          "id": "rice-task-20",
+          "from_day": 76,
+          "stage": "Panicle initiation",
+          "title": "Base check for planthoppers",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Part the plants at the base and count insects above the water line. Dense, heavily fed crops invite planthoppers. Drain a field temporarily if numbers are building, then confirm before any treatment.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "ppqs-rice-bph-ipm",
+            "icar-ncipm-rice-etl-2016"
+          ]
+        },
+        {
+          "id": "rice-task-21",
+          "from_day": 71,
+          "stage": "Tillering",
+          "title": "Scout leaf and sheath diseases",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Name the problem before treating: blast (eye-shaped spots), brown spot, bacterial blight (strips drying from tips), sheath blight (lesions on sheath above water), bakanae (tall pale plants). Record weather and nitrogen history.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "false-smut-pakistan-surveys",
+            "sheath-blight-review-2022"
+          ]
+        },
+        {
+          "id": "rice-task-22",
+          "from_day": 91,
+          "stage": "Panicle initiation",
+          "title": "Keep water on from booting through flowering",
+          "category": "Irrigation",
+          "assign_to": "Both",
+          "detail": "From about a week before flowering to a week after, keep the field ponded. Water stress at booting and flowering is the most damaging stress.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-awd-basmati-sja-2025",
+            "rri-ksk-rice-faq-2026"
+          ]
+        },
+        {
+          "id": "rice-task-23",
+          "from_day": 101,
+          "stage": "Booting",
+          "title": "Heat watch at flowering",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "If daytime highs reach 35-37 C during flowering, keep water on and do not stress the crop. Published thresholds range from 33 to 37 C; the app keeps 36 C as its warning.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "chakrabarti-basmati-heat-2010",
+            "rice-flowering-heat-threshold-synthesis-2023"
+          ]
+        },
+        {
+          "id": "rice-task-24",
+          "from_day": 93,
+          "stage": "Booting",
+          "title": "Neck blast, false smut and lodging check",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Look at panicle necks, grain balls and stem bases. Rotting stem bases lead to lodging; drain and manage water in short cycles if confirmed. Do not add nitrogen to a leaning crop.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "pau-false-smut-guidance",
+            "rri-ksk-rice-faq-2026",
+            "narc-combine-head-rice-punjab-2017"
+          ]
+        },
+        {
+          "id": "rice-task-25",
+          "from_day": 123,
+          "stage": "Grain filling",
+          "title": "Grain fill: moist, no hard drying",
+          "category": "Irrigation",
+          "assign_to": "Both",
+          "detail": "Keep soil moist through grain filling and do not let the field crack. Deeper drying (20-25 cm below the surface) cut yield and raised broken rice in a Punjab trial.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-awd-basmati-sja-2025"
+          ]
+        },
+        {
+          "id": "rice-task-26",
+          "from_day": 131,
+          "stage": "Grain filling",
+          "title": "Stop irrigation 10-18 days before harvest",
+          "category": "Irrigation",
+          "assign_to": "Both",
+          "detail": "Institute: 15 days before harvest; local sheets 15-18; an older plan said 10. Plan it from the expected harvest day. A Pakistani direct-seeding trial withheld water 25 days before harvest.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "growtech-urdu-rice-plan",
+            "uaf-dsr-urdu-article"
+          ]
+        },
+        {
+          "id": "rice-task-27",
+          "from_day": 131,
+          "stage": "Grain filling",
+          "title": "Check grain for harvest: moisture and colour",
+          "category": "Harvest",
+          "assign_to": "Both",
+          "detail": "Cut when about 80-85% of the panicle is golden and grain is 20-22% moisture (roughly 25-35 days after flowering). Sample the lowest grains. Do not wait until the whole panicle is dry.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "harvest-timing-head-rice-2019",
+            "growtech-urdu-rice-plan"
+          ]
+        },
+        {
+          "id": "rice-task-28",
+          "from_day": 139,
+          "stage": "Grain filling",
+          "title": "Harvest with the right machine",
+          "category": "Harvest",
+          "assign_to": "Both",
+          "detail": "Prefer a rice (head-feed) harvester, slow in lodged crop and clean the machine between varieties. Avoid machine harvest below about 18% grain moisture. Hand cutting gave the most whole rice in one Punjab survey.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "growtech-urdu-rice-plan",
+            "narc-combine-head-rice-punjab-2017"
+          ]
+        },
+        {
+          "id": "rice-task-29",
+          "from_day": 141,
+          "stage": "Harvest",
+          "title": "Dry the same day to 14% (12-13% for long storage)",
+          "category": "Harvest",
+          "assign_to": "Both",
+          "detail": "Spread thinly, stir often and dry in the morning sun where possible. Do not leave wet paddy heaped or bagged. Dry to 14% for short storage and 12-13% if holding longer.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "harvest-timing-head-rice-2019",
+            "growtech-urdu-rice-plan"
+          ]
+        },
+        {
+          "id": "rice-task-30",
+          "from_day": 131,
+          "stage": "Grain filling",
+          "title": "Plan straw and the wheat date",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Book the super seeder or baler before harvest. Do not burn straw. Count the days lost to puddled soil before wheat sowing.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "punjab-rice-residue-superseeder-2026",
+            "punjab-stubble-burning-warning-2026"
+          ]
+        },
+        {
+          "id": "rice-task-31",
+          "from_day": 149,
+          "stage": "Harvest",
+          "title": "Store clean and check by the calendar",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Clean and ventilate the store, keep bags off the floor and walls, separate damaged lots and inspect on set days. Any fumigation is for a trained operator.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026"
+          ]
+        }
+      ],
+      "budget_lines": [
+        {
+          "id": "rice-budget-01",
+          "stage": "Nursery",
+          "activity": "Seed",
+          "item": "Rice nursery seed — select variety (1509 / PB-1885 / 1847 / 1121)",
+          "unit": "kg",
+          "dosePerAc": 5,
+          "referenceDosePerAc": 8,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Verify current locally suitable variety, seed quality, germination, planting method and regional window. Archived quantity is a starting estimate only. Official nursery seed is 4-5 kg per acre for basmati and 6-7 kg for coarse or hybrid (Rice Research Institute); the archived 8 kg is above both.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": false,
+          "skipByDefault": false,
+          "knowledgePriceKey": "input.seed.rice",
+          "sourceStatus": "captured_historical_unverified"
+        },
+        {
+          "id": "rice-budget-02",
+          "stage": "Nursery",
+          "activity": "Land Prep",
+          "item": "Nursery bed prep — 5 marla per acre (puddled)",
+          "unit": "acre",
+          "dosePerAc": 0.05,
+          "referenceDosePerAc": 0.05,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Compare no/low-till where appropriate, manual or animal work, shared equipment and custom hire against ownership using total cost and field condition.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": false,
+          "skipByDefault": false,
+          "knowledgePriceKey": "input.custom_hire.operation",
+          "sourceStatus": "captured_historical_unverified"
+        },
+        {
+          "id": "rice-budget-03",
+          "stage": "Nursery",
+          "activity": "Irrigation",
+          "item": "Nursery water maintenance — 2–3 inches standing",
+          "unit": "acre",
+          "dosePerAc": 1,
+          "referenceDosePerAc": 1,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Budget placeholder from the archived plan. Base timing and amount on crop stage, root-zone moisture, soil texture, water quality and drainage; do not irrigate by calendar alone.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": false,
+          "skipByDefault": false,
+          "knowledgePriceKey": "input.water.irrigation",
+          "sourceStatus": "captured_historical_unverified"
+        },
+        {
+          "id": "rice-budget-04",
+          "stage": "Nursery",
+          "activity": "Fertilizer",
+          "item": "DAP — nursery top dress (500g per marla)",
+          "unit": "kg",
+          "dosePerAc": 3,
+          "referenceDosePerAc": 3,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Archived quantity is only a budget starting estimate, not an application recommendation. Verify crop, stage, soil texture/salinity, soil/water test, and current local advice before use. 5 marla is one thirty-second of an acre, so check the seed and fertilizer you buy against the nursery area, not the transplanted area.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": false,
+          "skipByDefault": false,
+          "knowledgePriceKey": "input.fertilizer.dap",
+          "sourceStatus": "captured_historical_unverified"
+        },
+        {
+          "id": "rice-budget-05",
+          "stage": "Land Prep",
+          "activity": "Labor",
+          "item": "Remove moong straw — field clear for paddy",
+          "unit": "acre",
+          "dosePerAc": 1,
+          "referenceDosePerAc": 1,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Compare no/low-till where appropriate, manual or animal work, shared equipment and custom hire against ownership using total cost and field condition.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": false,
+          "skipByDefault": false,
+          "knowledgePriceKey": "input.labour.day",
+          "sourceStatus": "captured_historical_unverified"
+        },
+        {
+          "id": "rice-budget-06",
+          "stage": "Land Prep",
+          "activity": "Land Prep",
+          "item": "First flood + puddling (2–3 tractor passes)",
+          "unit": "acre",
+          "dosePerAc": 1,
+          "referenceDosePerAc": 1,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Budget placeholder from the archived plan. Base timing and amount on crop stage, root-zone moisture, soil texture, water quality and drainage; do not irrigate by calendar alone.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": false,
+          "skipByDefault": false,
+          "knowledgePriceKey": "input.custom_hire.operation",
+          "sourceStatus": "captured_historical_unverified"
+        },
+        {
+          "id": "rice-budget-07",
+          "stage": "Land Prep",
+          "activity": "Fertilizer",
+          "item": "Zinc Sulphate — 5 kg/ac at puddling (MANDATORY)",
+          "unit": "kg",
+          "dosePerAc": 5,
+          "referenceDosePerAc": 5,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Archived quantity is only a budget starting estimate, not an application recommendation. Verify crop, stage, soil texture/salinity, soil/water test, and current local advice before use.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": false,
+          "skipByDefault": false,
+          "knowledgePriceKey": "",
+          "sourceStatus": "captured_historical_unverified"
+        },
+        {
+          "id": "rice-budget-08",
+          "stage": "Land Prep",
+          "activity": "Fertilizer",
+          "item": "DAP (basal — pre-transplant)",
+          "unit": "bag",
+          "dosePerAc": 1.5,
+          "referenceDosePerAc": 1,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Archived quantity is only a budget starting estimate, not an application recommendation. Verify crop, stage, soil texture/salinity, soil/water test, and current local advice before use. Official basmati rate is 1.5 bags DAP per acre (Rice Research Institute).",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": false,
+          "skipByDefault": false,
+          "knowledgePriceKey": "input.fertilizer.dap",
+          "sourceStatus": "captured_historical_unverified",
+          "legacy_dosePerAc": 1
+        },
+        {
+          "id": "rice-budget-09",
+          "stage": "Transplant",
+          "activity": "Labor",
+          "item": "Transplanting — evening preferred",
+          "unit": "acre",
+          "dosePerAc": 1,
+          "referenceDosePerAc": 1,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Verify current locally suitable variety, seed quality, germination, planting method and regional window. Archived quantity is a starting estimate only.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": false,
+          "skipByDefault": false,
+          "knowledgePriceKey": "input.labour.day",
+          "sourceStatus": "captured_historical_unverified"
+        },
+        {
+          "id": "rice-budget-10",
+          "stage": "Transplant",
+          "activity": "Irrigation",
+          "item": "Maintain 5 cm standing water (7 days post-transplant)",
+          "unit": "acre",
+          "dosePerAc": 1,
+          "referenceDosePerAc": 1,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Budget placeholder from the archived plan. Base timing and amount on crop stage, root-zone moisture, soil texture, water quality and drainage; do not irrigate by calendar alone.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": false,
+          "skipByDefault": false,
+          "knowledgePriceKey": "input.water.irrigation",
+          "sourceStatus": "captured_historical_unverified"
+        },
+        {
+          "id": "rice-budget-11",
+          "stage": "Tillering",
+          "activity": "Fertilizer",
+          "item": "Urea Split 1 — Day 25 post-transplant",
+          "unit": "bag",
+          "dosePerAc": 1,
+          "referenceDosePerAc": 1,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Archived quantity is only a budget starting estimate, not an application recommendation. Verify crop, stage, soil texture/salinity, soil/water test, and current local advice before use.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": false,
+          "skipByDefault": false,
+          "knowledgePriceKey": "input.fertilizer.urea",
+          "sourceStatus": "captured_historical_unverified"
+        },
+        {
+          "id": "rice-budget-12",
+          "stage": "Tillering",
+          "activity": "IPM",
+          "item": "Pest/disease scouting and threshold decision · stem borer",
+          "unit": "field visit",
+          "dosePerAc": 0,
+          "referenceDosePerAc": null,
+          "quantityBasis": "unpriced_conditional_operation",
+          "note": "Conditional planning line only. Scout, identify and record density/damage first; use non-chemical options where practical. No pesticide, product or dose is preselected. Add a product cost only if a locally valid threshold and current registered label justify it.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": true,
+          "skipByDefault": false,
+          "knowledgePriceKey": "input.labour.day",
+          "sourceStatus": "captured_historical_unverified"
+        },
+        {
+          "id": "rice-budget-13",
+          "stage": "Tillering",
+          "activity": "Weed Management",
+          "item": "Weed scouting and manual/mechanical control decision",
+          "unit": "field visit",
+          "dosePerAc": 0,
+          "referenceDosePerAc": null,
+          "quantityBasis": "unpriced_conditional_operation",
+          "note": "Conditional planning line only. Scout, identify and record density/damage first; use non-chemical options where practical. No pesticide, product or dose is preselected. Add a product cost only if a locally valid threshold and current registered label justify it.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": true,
+          "skipByDefault": false,
+          "knowledgePriceKey": "input.labour.day",
+          "sourceStatus": "captured_historical_unverified"
+        },
+        {
+          "id": "rice-budget-14",
+          "stage": "Tillering",
+          "activity": "Irrigation",
+          "item": "Flood irrigation cycle (tillering)",
+          "unit": "acre",
+          "dosePerAc": 1,
+          "referenceDosePerAc": 1,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Budget placeholder from the archived plan. Base timing and amount on crop stage, root-zone moisture, soil texture, water quality and drainage; do not irrigate by calendar alone.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": false,
+          "skipByDefault": false,
+          "knowledgePriceKey": "input.water.irrigation",
+          "sourceStatus": "captured_historical_unverified"
+        },
+        {
+          "id": "rice-budget-15",
+          "stage": "Panicle Init",
+          "activity": "Fertilizer",
+          "item": "Urea Split 2 — Day 55–60 (panicle stage)",
+          "unit": "bag",
+          "dosePerAc": 0.75,
+          "referenceDosePerAc": 1,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Archived quantity is only a budget starting estimate, not an application recommendation. Verify crop, stage, soil texture/salinity, soil/water test, and current local advice before use. Official basmati third split is 45-50 days after transplanting; day 55-60 can fall near flowering in short varieties. Official basmati urea is about 1.75 bags per acre in total; this split plus the first split makes 1.75.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": false,
+          "skipByDefault": false,
+          "knowledgePriceKey": "input.fertilizer.urea",
+          "sourceStatus": "captured_historical_unverified",
+          "legacy_dosePerAc": 1
+        },
+        {
+          "id": "rice-budget-16",
+          "stage": "Panicle Init",
+          "activity": "IPM",
+          "item": "Pest/disease scouting and threshold decision · stem borer",
+          "unit": "field visit",
+          "dosePerAc": 0,
+          "referenceDosePerAc": null,
+          "quantityBasis": "unpriced_conditional_operation",
+          "note": "Conditional planning line only. Scout, identify and record density/damage first; use non-chemical options where practical. No pesticide, product or dose is preselected. Add a product cost only if a locally valid threshold and current registered label justify it.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": true,
+          "skipByDefault": false,
+          "knowledgePriceKey": "input.labour.day",
+          "sourceStatus": "captured_historical_unverified"
+        },
+        {
+          "id": "rice-budget-17",
+          "stage": "Panicle Init",
+          "activity": "IPM",
+          "item": "Pest/disease scouting and threshold decision",
+          "unit": "field visit",
+          "dosePerAc": 0,
+          "referenceDosePerAc": null,
+          "quantityBasis": "unpriced_conditional_operation",
+          "note": "Conditional planning line only. Scout, identify and record density/damage first; use non-chemical options where practical. No pesticide, product or dose is preselected. Add a product cost only if a locally valid threshold and current registered label justify it.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": true,
+          "skipByDefault": false,
+          "knowledgePriceKey": "input.labour.day",
+          "sourceStatus": "captured_historical_unverified"
+        },
+        {
+          "id": "rice-budget-18",
+          "stage": "Heading",
+          "activity": "IPM",
+          "item": "Pest/disease scouting and threshold decision · blast",
+          "unit": "field visit",
+          "dosePerAc": 0,
+          "referenceDosePerAc": null,
+          "quantityBasis": "unpriced_conditional_operation",
+          "note": "Conditional planning line only. Scout, identify and record density/damage first; use non-chemical options where practical. No pesticide, product or dose is preselected. Add a product cost only if a locally valid threshold and current registered label justify it.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": true,
+          "skipByDefault": false,
+          "knowledgePriceKey": "input.labour.day",
+          "sourceStatus": "captured_historical_unverified"
+        },
+        {
+          "id": "rice-budget-19",
+          "stage": "Heading",
+          "activity": "Irrigation",
+          "item": "Booting water — mandatory (Day 55–65)",
+          "unit": "acre",
+          "dosePerAc": 1,
+          "referenceDosePerAc": 1,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Budget placeholder from the archived plan. Base timing and amount on crop stage, root-zone moisture, soil texture, water quality and drainage; do not irrigate by calendar alone.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": false,
+          "skipByDefault": false,
+          "knowledgePriceKey": "input.water.irrigation",
+          "sourceStatus": "captured_historical_unverified"
+        },
+        {
+          "id": "rice-budget-20",
+          "stage": "Flowering",
+          "activity": "Irrigation",
+          "item": "Flowering water — MUST NEVER RUN OUT",
+          "unit": "acre",
+          "dosePerAc": 1,
+          "referenceDosePerAc": 1,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Budget placeholder from the archived plan. Base timing and amount on crop stage, root-zone moisture, soil texture, water quality and drainage; do not irrigate by calendar alone.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": false,
+          "skipByDefault": false,
+          "knowledgePriceKey": "input.water.irrigation",
+          "sourceStatus": "captured_historical_unverified"
+        },
+        {
+          "id": "rice-budget-21",
+          "stage": "Grain Fill",
+          "activity": "Irrigation",
+          "item": "Alternate wetting-drying (AWD) grain fill",
+          "unit": "acre",
+          "dosePerAc": 1,
+          "referenceDosePerAc": 1,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Budget placeholder from the archived plan. Base timing and amount on crop stage, root-zone moisture, soil texture, water quality and drainage; do not irrigate by calendar alone.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": false,
+          "skipByDefault": false,
+          "knowledgePriceKey": "input.water.irrigation",
+          "sourceStatus": "captured_historical_unverified"
+        },
+        {
+          "id": "rice-budget-22",
+          "stage": "Maturity",
+          "activity": "Irrigation",
+          "item": "Stop irrigation — 10 days before harvest (Oct 1–3)",
+          "unit": "acre",
+          "dosePerAc": 1,
+          "referenceDosePerAc": 1,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Budget placeholder from the archived plan. Base timing and amount on crop stage, root-zone moisture, soil texture, water quality and drainage; do not irrigate by calendar alone. Official guidance is 15 days before harvest; local sheets say 10-18.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": false,
+          "skipByDefault": false,
+          "knowledgePriceKey": "input.water.irrigation",
+          "sourceStatus": "captured_historical_unverified"
+        },
+        {
+          "id": "rice-budget-23",
+          "stage": "Harvest",
+          "activity": "Labor",
+          "item": "Combine harvest — timing depends on variety + transplant date",
+          "unit": "acre",
+          "dosePerAc": 1,
+          "referenceDosePerAc": 1,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Replace with local labor/service quote and measured quantity. Record marketable output, losses, grade and useful by-products separately.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": false,
+          "skipByDefault": false,
+          "knowledgePriceKey": "input.labour.day",
+          "sourceStatus": "captured_historical_unverified"
+        },
+        {
+          "id": "rice-budget-24",
+          "stage": "Harvest",
+          "activity": "IPM",
+          "item": "Pest/disease scouting and threshold decision",
+          "unit": "field visit",
+          "dosePerAc": 0,
+          "referenceDosePerAc": null,
+          "quantityBasis": "unpriced_conditional_operation",
+          "note": "Conditional planning line only. Scout, identify and record density/damage first; use non-chemical options where practical. No pesticide, product or dose is preselected. Add a product cost only if a locally valid threshold and current registered label justify it.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": true,
+          "skipByDefault": false,
+          "knowledgePriceKey": "input.labour.day",
+          "sourceStatus": "captured_historical_unverified"
+        },
+        {
+          "id": "rice-budget-25",
+          "stage": "Land Prep",
+          "activity": "Fertilizer",
+          "item": "SOP (potash) — basal at puddling, 1 bag per acre",
+          "unit": "bag",
+          "dosePerAc": 1,
+          "referenceDosePerAc": 1,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Official basmati rate is about 1 bag SOP (25 kg K2O) per acre at the last puddling; the archived budget had no potash line.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": false,
+          "skipByDefault": false,
+          "knowledgePriceKey": null,
+          "sourceStatus": "captured_historical_unverified",
+          "legacy_dosePerAc": 1
+        },
+        {
+          "id": "rice-dsr-budget-01",
+          "stage": "Sowing",
+          "activity": "Seed",
+          "item": "Direct-seeded: Seed, 11 kg per acre (trial best); your practice is 22-26 kg",
+          "unit": "kg",
+          "dosePerAc": 11,
+          "referenceDosePerAc": 11,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Trial best is 11 kg per acre (PARC, NARC); government guidance 8-10. Your plan is 15-18 kg drilled, 7-8 kg scattered on ridge tops and places the drill cannot pass, and 1-2 kg buffer: change this line to what you actually buy.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": true,
+          "skipByDefault": true,
+          "knowledgePriceKey": "input.seed.rice",
+          "sourceStatus": "captured_historical_unverified",
+          "legacy_dosePerAc": 1
+        },
+        {
+          "id": "rice-dsr-budget-02",
+          "stage": "Sowing",
+          "activity": "Land Prep",
+          "item": "Direct-seeded: Laser levelling and drill sowing (hire)",
+          "unit": "acre",
+          "dosePerAc": 1,
+          "referenceDosePerAc": 1,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Levelling about a month before sowing; drill hire at sowing. Optional line for a direct-seeded crop; switch off the nursery, puddling and transplanting lines if you use these.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": true,
+          "skipByDefault": true,
+          "knowledgePriceKey": "input.custom_hire.operation",
+          "sourceStatus": "captured_historical_unverified",
+          "legacy_dosePerAc": 1
+        },
+        {
+          "id": "rice-dsr-budget-03",
+          "stage": "Sowing",
+          "activity": "Fertilizer",
+          "item": "Direct-seeded: DAP at sowing",
+          "unit": "bag",
+          "dosePerAc": 1.5,
+          "referenceDosePerAc": 1.5,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Official basmati rate; all P and K go on at sowing in the demonstrations. Optional line for a direct-seeded crop; switch off the nursery, puddling and transplanting lines if you use these.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": true,
+          "skipByDefault": true,
+          "knowledgePriceKey": "input.fertilizer.dap",
+          "sourceStatus": "captured_historical_unverified",
+          "legacy_dosePerAc": 1
+        },
+        {
+          "id": "rice-dsr-budget-04",
+          "stage": "Sowing",
+          "activity": "Fertilizer",
+          "item": "Direct-seeded: SOP (potash) at sowing",
+          "unit": "bag",
+          "dosePerAc": 1,
+          "referenceDosePerAc": 1,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Roughly 1 bag per acre; surveys found many farmers skipped potash. Optional line for a direct-seeded crop; switch off the nursery, puddling and transplanting lines if you use these.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": true,
+          "skipByDefault": true,
+          "knowledgePriceKey": null,
+          "sourceStatus": "captured_historical_unverified",
+          "legacy_dosePerAc": 1
+        },
+        {
+          "id": "rice-dsr-budget-05",
+          "stage": "Tillering",
+          "activity": "Fertilizer",
+          "item": "Direct-seeded: Urea top-dress 1 at 30-35 days after sowing (about 39 kg)",
+          "unit": "bag",
+          "dosePerAc": 0.78,
+          "referenceDosePerAc": 0.78,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Total urea about 1.75 bags per acre in two splits plus the small basal share in DAP. Optional line for a direct-seeded crop; switch off the nursery, puddling and transplanting lines if you use these.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": true,
+          "skipByDefault": true,
+          "knowledgePriceKey": "input.fertilizer.urea",
+          "sourceStatus": "captured_historical_unverified",
+          "legacy_dosePerAc": 1
+        },
+        {
+          "id": "rice-dsr-budget-06",
+          "stage": "Panicle Initiation",
+          "activity": "Fertilizer",
+          "item": "Direct-seeded: Urea top-dress 2 at about 55 days after sowing (about 39 kg)",
+          "unit": "bag",
+          "dosePerAc": 0.78,
+          "referenceDosePerAc": 0.78,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Second of two splits. Optional line for a direct-seeded crop; switch off the nursery, puddling and transplanting lines if you use these.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": true,
+          "skipByDefault": true,
+          "knowledgePriceKey": "input.fertilizer.urea",
+          "sourceStatus": "captured_historical_unverified",
+          "legacy_dosePerAc": 1
+        },
+        {
+          "id": "rice-dsr-budget-07",
+          "stage": "Establishment",
+          "activity": "Weed Management",
+          "item": "Direct-seeded: Pre- and post-emergence weed control (product from adviser)",
+          "unit": "acre",
+          "dosePerAc": 1,
+          "referenceDosePerAc": 1,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Products and rates are not stored; ask your adviser and read the label. Optional line for a direct-seeded crop; switch off the nursery, puddling and transplanting lines if you use these.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": true,
+          "skipByDefault": true,
+          "knowledgePriceKey": null,
+          "sourceStatus": "captured_historical_unverified",
+          "legacy_dosePerAc": 1
+        },
+        {
+          "id": "rice-dsr-budget-08",
+          "stage": "Establishment",
+          "activity": "Irrigation",
+          "item": "Direct-seeded: Irrigation: after sowing and every 3-5 days to tillering end",
+          "unit": "acre",
+          "dosePerAc": 1,
+          "referenceDosePerAc": 1,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Irrigation interval 3-5 days to the end of tillering, then 5-7 days. Optional line for a direct-seeded crop; switch off the nursery, puddling and transplanting lines if you use these.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": true,
+          "skipByDefault": true,
+          "knowledgePriceKey": "input.water.irrigation",
+          "sourceStatus": "captured_historical_unverified",
+          "legacy_dosePerAc": 1
+        },
+        {
+          "id": "rice-dsr-budget-09",
+          "stage": "Sowing",
+          "activity": "Fertilizer",
+          "item": "Direct-seeded: Starter urea after drilling, about 10 kg",
+          "unit": "bag",
+          "dosePerAc": 0.2,
+          "referenceDosePerAc": 0.2,
+          "quantityBasis": "archived_estimate_requires_review",
+          "note": "Optional starter nitrogen on the surface after drilling, never in the seed row. Total urea about 88 kg (1.75 bags) with the two top-dresses.",
+          "critical": false,
+          "requiresReview": true,
+          "conditional": true,
+          "skipByDefault": true,
+          "knowledgePriceKey": "input.fertilizer.urea",
+          "sourceStatus": "captured_historical_unverified",
+          "legacy_dosePerAc": 1
+        }
+      ],
+      "anchor_note": "Task days count from nursery sowing (about 30 days before transplanting) for transplanted rice. direct_seeded_tasks count from 46 days before sowing so the first day is positive; subtract 46 to get days from sowing.",
+      "review_flags": [
+        "Seed 8 kg per acre replaced by 5 (archived value kept as the reference amount).",
+        "Day counts are from sowing, not transplanting."
+      ],
+      "legacy_tasks": [
+        {
           "id": "rice-legacy-task-01",
           "from_day": 0,
           "stage": "Land Prep",
@@ -1471,414 +2508,725 @@
           "source_status": "captured_historical_unverified"
         }
       ],
-      "budget_lines": [
+      "legacy_tasks_0232": [
         {
-          "id": "rice-budget-01",
+          "id": "rice-task-01",
+          "from_day": 1,
           "stage": "Nursery",
-          "activity": "Seed",
-          "item": "Rice nursery seed — select variety (1509 / PB-1885 / 1847 / 1121)",
-          "unit": "kg",
-          "dosePerAc": 8,
-          "referenceDosePerAc": 8,
-          "quantityBasis": "archived_estimate_requires_review",
-          "note": "Verify current locally suitable variety, seed quality, germination, planting method and regional window. Archived quantity is a starting estimate only.",
-          "critical": false,
-          "requiresReview": true,
-          "conditional": false,
-          "skipByDefault": false,
-          "knowledgePriceKey": "input.seed.rice",
-          "sourceStatus": "captured_historical_unverified"
+          "title": "Plan the nursery: variety, area, date",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Approved variety only. Nursery sowing is not allowed before 20 May. 2026 department deadlines: coarse hybrids by 15 June, most varieties by 25 June, Kissan Basmati by 30 June. Nursery area is about 5 marla (1/32 acre) per acre to be transplanted. Seed: 4-5 kg per acre of basmati, 6-7 kg per acre of coarse or hybrid.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "punjab-nursery-date-ban-2026",
+            "punjab-approved-varieties-advisory-2026",
+            "punjab-pests-ordinance-nursery-ban"
+          ]
         },
         {
-          "id": "rice-budget-02",
+          "id": "rice-task-02",
+          "from_day": 1,
           "stage": "Nursery",
-          "activity": "Land Prep",
-          "item": "Nursery bed prep — 5 marla per acre (puddled)",
-          "unit": "acre",
-          "dosePerAc": 0.05,
-          "referenceDosePerAc": 0.05,
-          "quantityBasis": "archived_estimate_requires_review",
-          "note": "Compare no/low-till where appropriate, manual or animal work, shared equipment and custom hire against ownership using total cost and field condition.",
-          "critical": false,
-          "requiresReview": true,
-          "conditional": false,
-          "skipByDefault": false,
-          "knowledgePriceKey": "input.custom_hire.operation",
-          "sourceStatus": "captured_historical_unverified"
+          "title": "Sow the nursery (not before 20 May)",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Use a salt-free, level, well-drained seedbed. Seedlings are ready in 25-35 days for most varieties and up to 45 days at most; hybrids 25-30 days. Sow in batches if transplanting will take more than a few days. Do not use seed from an unknown or unapproved variety.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "growtech-urdu-rice-plan"
+          ]
         },
         {
-          "id": "rice-budget-03",
+          "id": "rice-task-03",
+          "from_day": 1,
           "stage": "Nursery",
-          "activity": "Irrigation",
-          "item": "Nursery water maintenance — 2–3 inches standing",
-          "unit": "acre",
-          "dosePerAc": 1,
-          "referenceDosePerAc": 1,
-          "quantityBasis": "archived_estimate_requires_review",
-          "note": "Budget placeholder from the archived plan. Base timing and amount on crop stage, root-zone moisture, soil texture, water quality and drainage; do not irrigate by calendar alone.",
-          "critical": false,
-          "requiresReview": true,
-          "conditional": false,
-          "skipByDefault": false,
-          "knowledgePriceKey": "input.water.irrigation",
-          "sourceStatus": "captured_historical_unverified"
+          "title": "Nursery water: moist, then shallow",
+          "category": "Irrigation",
+          "assign_to": "Both",
+          "detail": "Keep the seedbed moist until seedlings are established, then a thin layer of water. Never let a nursery crack-dry.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "growtech-urdu-rice-plan",
+            "rri-ksk-rice-faq-2026"
+          ]
         },
         {
-          "id": "rice-budget-04",
+          "id": "rice-task-04",
+          "from_day": 9,
           "stage": "Nursery",
-          "activity": "Fertilizer",
-          "item": "DAP — nursery top dress (500g per marla)",
-          "unit": "kg",
-          "dosePerAc": 3,
-          "referenceDosePerAc": 3,
-          "quantityBasis": "archived_estimate_requires_review",
-          "note": "Archived quantity is only a budget starting estimate, not an application recommendation. Verify crop, stage, soil texture/salinity, soil/water test, and current local advice before use.",
-          "critical": false,
-          "requiresReview": true,
-          "conditional": false,
-          "skipByDefault": false,
-          "knowledgePriceKey": "input.fertilizer.dap",
-          "sourceStatus": "captured_historical_unverified"
+          "title": "Nursery nutrition check (only if seedlings are weak or zinc is low)",
+          "category": "Fertilizer",
+          "assign_to": "Both",
+          "detail": "Local advisory: zinc about two weeks after sowing where zinc is low, and a small nitrogen top-up about ten days before pulling if seedlings are pale. Use a soil or leaf check first.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "growtech-urdu-rice-plan"
+          ]
         },
         {
-          "id": "rice-budget-05",
-          "stage": "Land Prep",
-          "activity": "Labor",
-          "item": "Remove moong straw — field clear for paddy",
-          "unit": "acre",
-          "dosePerAc": 1,
-          "referenceDosePerAc": 1,
-          "quantityBasis": "archived_estimate_requires_review",
-          "note": "Compare no/low-till where appropriate, manual or animal work, shared equipment and custom hire against ownership using total cost and field condition.",
-          "critical": false,
-          "requiresReview": true,
-          "conditional": false,
-          "skipByDefault": false,
-          "knowledgePriceKey": "input.labour.day",
-          "sourceStatus": "captured_historical_unverified"
+          "id": "rice-task-05",
+          "from_day": 6,
+          "stage": "Nursery",
+          "title": "Walk the nursery twice a week",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Count dead hearts (Punjab reference 0.5%) and grasshoppers in a sweep net (reference 3 per net). Pull and destroy tall pale seedlings (bakanae). Do not transplant visibly diseased seedlings.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "pwqcp-rice-nursery-scouting-2026"
+          ]
         },
         {
-          "id": "rice-budget-06",
-          "stage": "Land Prep",
-          "activity": "Land Prep",
-          "item": "First flood + puddling (2–3 tractor passes)",
-          "unit": "acre",
-          "dosePerAc": 1,
-          "referenceDosePerAc": 1,
-          "quantityBasis": "archived_estimate_requires_review",
-          "note": "Budget placeholder from the archived plan. Base timing and amount on crop stage, root-zone moisture, soil texture, water quality and drainage; do not irrigate by calendar alone.",
-          "critical": false,
-          "requiresReview": true,
-          "conditional": false,
-          "skipByDefault": false,
-          "knowledgePriceKey": "input.custom_hire.operation",
-          "sourceStatus": "captured_historical_unverified"
+          "id": "rice-task-06",
+          "from_day": 9,
+          "stage": "Nursery",
+          "title": "Land preparation: plough and level",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Plough and level well; uneven fields waste water and give uneven stands. Do not puddle salty soil.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "growtech-urdu-rice-plan",
+            "rri-ksk-rice-faq-2026"
+          ]
         },
         {
-          "id": "rice-budget-07",
-          "stage": "Land Prep",
-          "activity": "Fertilizer",
-          "item": "Zinc Sulphate — 5 kg/ac at puddling (MANDATORY)",
-          "unit": "kg",
-          "dosePerAc": 5,
-          "referenceDosePerAc": 5,
-          "quantityBasis": "archived_estimate_requires_review",
-          "note": "Archived quantity is only a budget starting estimate, not an application recommendation. Verify crop, stage, soil texture/salinity, soil/water test, and current local advice before use.",
-          "critical": false,
-          "requiresReview": true,
-          "conditional": false,
-          "skipByDefault": false,
-          "knowledgePriceKey": "",
-          "sourceStatus": "captured_historical_unverified"
+          "id": "rice-task-07",
+          "from_day": 16,
+          "stage": "Nursery",
+          "title": "Flood the field before puddling",
+          "category": "Irrigation",
+          "assign_to": "Both",
+          "detail": "Stand water 10-15 days before puddling (3-7 days where water is short). Check that water can leave the field before heavy rain.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "growtech-urdu-rice-plan"
+          ]
         },
         {
-          "id": "rice-budget-08",
-          "stage": "Land Prep",
-          "activity": "Fertilizer",
-          "item": "DAP (basal — pre-transplant)",
-          "unit": "bag",
-          "dosePerAc": 1,
-          "referenceDosePerAc": 1,
-          "quantityBasis": "archived_estimate_requires_review",
-          "note": "Archived quantity is only a budget starting estimate, not an application recommendation. Verify crop, stage, soil texture/salinity, soil/water test, and current local advice before use.",
-          "critical": false,
-          "requiresReview": true,
-          "conditional": false,
-          "skipByDefault": false,
-          "knowledgePriceKey": "input.fertilizer.dap",
-          "sourceStatus": "captured_historical_unverified"
+          "id": "rice-task-08",
+          "from_day": 29,
+          "stage": "Nursery",
+          "title": "Basal nutrients at the last puddling",
+          "category": "Fertilizer",
+          "assign_to": "Both",
+          "detail": "Phosphorus and potash go on at the last puddling. Total nutrient plan per acre: fine rice about 55 N, 35 P2O5, 25 K2O; coarse about 69 N, 40 P2O5, 25 K2O (about 1.5 bag DAP, 1 bag SOP and 1.75 bag urea for basmati; 1.75 DAP, 1 SOP and 2.25 urea for coarse). Basal share of nitrogen is a quarter to a third.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "growtech-urdu-rice-plan"
+          ]
         },
         {
-          "id": "rice-budget-09",
-          "stage": "Transplant",
-          "activity": "Labor",
-          "item": "Transplanting — evening preferred",
-          "unit": "acre",
-          "dosePerAc": 1,
-          "referenceDosePerAc": 1,
-          "quantityBasis": "archived_estimate_requires_review",
-          "note": "Verify current locally suitable variety, seed quality, germination, planting method and regional window. Archived quantity is a starting estimate only.",
-          "critical": false,
-          "requiresReview": true,
-          "conditional": false,
-          "skipByDefault": false,
-          "knowledgePriceKey": "input.labour.day",
-          "sourceStatus": "captured_historical_unverified"
+          "id": "rice-task-09",
+          "from_day": 29,
+          "stage": "Nursery",
+          "title": "Zinc at puddling where soil is low",
+          "category": "Fertilizer",
+          "assign_to": "Both",
+          "detail": "Zinc 5-10 kg per acre on zinc-deficient soil (confirm product or element on the bag and by soil test). Keep it separate from heavy phosphorus placement where possible.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "shah-multan-zinc-rice-plos-2023"
+          ]
         },
         {
-          "id": "rice-budget-10",
-          "stage": "Transplant",
-          "activity": "Irrigation",
-          "item": "Maintain 5 cm standing water (7 days post-transplant)",
-          "unit": "acre",
-          "dosePerAc": 1,
-          "referenceDosePerAc": 1,
-          "quantityBasis": "archived_estimate_requires_review",
-          "note": "Budget placeholder from the archived plan. Base timing and amount on crop stage, root-zone moisture, soil texture, water quality and drainage; do not irrigate by calendar alone.",
-          "critical": false,
-          "requiresReview": true,
-          "conditional": false,
-          "skipByDefault": false,
-          "knowledgePriceKey": "input.water.irrigation",
-          "sourceStatus": "captured_historical_unverified"
+          "id": "rice-task-10",
+          "from_day": 30,
+          "stage": "Establishment",
+          "title": "Pull seedlings and keep roots wet",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Water the nursery the day before. Pull carefully, discard weak or diseased seedlings and transplant the same day, preferably in the cool of the evening.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "growtech-urdu-rice-plan",
+            "rri-ksk-rice-faq-2026"
+          ]
         },
         {
-          "id": "rice-budget-11",
+          "id": "rice-task-11",
+          "from_day": 31,
+          "stage": "Establishment",
+          "title": "Transplant: 2 seedlings per hill at about 22.5 cm",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Spacing about 22.5 x 22.5 cm (9 in), two seedlings per hill, shallow planting (about 1.5 in), seedling age 25-45 days. Yield falls markedly beyond 45 days. On salty land use older seedlings and do not puddle.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "growtech-urdu-rice-plan"
+          ]
+        },
+        {
+          "id": "rice-task-12",
+          "from_day": 31,
+          "stage": "Establishment",
+          "title": "Shallow water after transplanting",
+          "category": "Irrigation",
+          "assign_to": "Both",
+          "detail": "Keep 1-1.5 in of water for the first days; deeper water on small seedlings and strong wind is a loss.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "growtech-urdu-rice-plan"
+          ]
+        },
+        {
+          "id": "rice-task-13",
+          "from_day": 41,
+          "stage": "Establishment",
+          "title": "Raise and hold 2-3 in of water",
+          "category": "Irrigation",
+          "assign_to": "Both",
+          "detail": "Raise water gradually to 2-3 in (maximum about 3 in) while the crop establishes and tillers. Where water is short, 15-20 days of standing water is a minimum, not a target.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "growtech-urdu-rice-plan"
+          ]
+        },
+        {
+          "id": "rice-task-14",
+          "from_day": 36,
+          "stage": "Establishment",
+          "title": "Weed control: first 30-40 days are critical",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Walk the field weekly. Weeds in the first 30-40 days cost the most yield. Hand weeding or a recommended herbicide chosen for the weed present, applied to the label. Keep an even water layer.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "irri-dsr-weeds-pakistan"
+          ]
+        },
+        {
+          "id": "rice-task-15",
+          "from_day": 56,
           "stage": "Tillering",
-          "activity": "Fertilizer",
-          "item": "Urea Split 1 — Day 25 post-transplant",
-          "unit": "bag",
-          "dosePerAc": 1,
-          "referenceDosePerAc": 1,
-          "quantityBasis": "archived_estimate_requires_review",
-          "note": "Archived quantity is only a budget starting estimate, not an application recommendation. Verify crop, stage, soil texture/salinity, soil/water test, and current local advice before use.",
-          "critical": false,
-          "requiresReview": true,
-          "conditional": false,
-          "skipByDefault": false,
-          "knowledgePriceKey": "input.fertilizer.urea",
-          "sourceStatus": "captured_historical_unverified"
+          "title": "First nitrogen top-dress",
+          "category": "Fertilizer",
+          "assign_to": "Both",
+          "detail": "Basmati: first split 25-30 days after transplanting; coarse: first of two splits about 30 days. Apply to a moist or shallow-water field, not a drained one. Source totals differ slightly (local advisory 15-20 days).",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "growtech-urdu-rice-plan"
+          ]
         },
         {
-          "id": "rice-budget-12",
+          "id": "rice-task-16",
+          "from_day": 49,
           "stage": "Tillering",
-          "activity": "IPM",
-          "item": "Pest/disease scouting and threshold decision · stem borer",
-          "unit": "field visit",
-          "dosePerAc": 0,
-          "referenceDosePerAc": null,
-          "quantityBasis": "unpriced_conditional_operation",
-          "note": "Conditional planning line only. Scout, identify and record density/damage first; use non-chemical options where practical. No pesticide, product or dose is preselected. Add a product cost only if a locally valid threshold and current registered label justify it.",
-          "critical": false,
-          "requiresReview": true,
-          "conditional": true,
-          "skipByDefault": false,
-          "knowledgePriceKey": "input.labour.day",
-          "sourceStatus": "captured_historical_unverified"
+          "title": "Zinc where leaves bronze",
+          "category": "Fertilizer",
+          "assign_to": "Both",
+          "detail": "If leaves bronze or stunt and soil is zinc-poor, apply soil zinc after a test. Local advisory places zinc about 18-20 days after sowing in direct-seeded rice.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "growtech-urdu-rice-plan",
+            "zinc-salt-affected-rice-pindi-bhattian"
+          ]
         },
         {
-          "id": "rice-budget-13",
+          "id": "rice-task-17",
+          "from_day": 56,
           "stage": "Tillering",
-          "activity": "Weed Management",
-          "item": "Weed scouting and manual/mechanical control decision",
-          "unit": "field visit",
-          "dosePerAc": 0,
-          "referenceDosePerAc": null,
-          "quantityBasis": "unpriced_conditional_operation",
-          "note": "Conditional planning line only. Scout, identify and record density/damage first; use non-chemical options where practical. No pesticide, product or dose is preselected. Add a product cost only if a locally valid threshold and current registered label justify it.",
-          "critical": false,
-          "requiresReview": true,
-          "conditional": true,
-          "skipByDefault": false,
-          "knowledgePriceKey": "input.labour.day",
-          "sourceStatus": "captured_historical_unverified"
+          "title": "Aerate 5-6 days, then moist cycles (or safe AWD)",
+          "category": "Irrigation",
+          "assign_to": "Both",
+          "detail": "After about 25-30 days of standing water, let the water go for 5-6 days, then re-flood. For safe AWD use a field tube and re-flood when water is 15 cm below the surface; 20-25 cm cut yield in a Punjab trial.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "growtech-urdu-rice-plan",
+            "rri-ksk-awd-basmati-sja-2025"
+          ]
         },
         {
-          "id": "rice-budget-14",
+          "id": "rice-task-18",
+          "from_day": 51,
           "stage": "Tillering",
-          "activity": "Irrigation",
-          "item": "Flood irrigation cycle (tillering)",
-          "unit": "acre",
-          "dosePerAc": 1,
-          "referenceDosePerAc": 1,
-          "quantityBasis": "archived_estimate_requires_review",
-          "note": "Budget placeholder from the archived plan. Base timing and amount on crop stage, root-zone moisture, soil texture, water quality and drainage; do not irrigate by calendar alone.",
-          "critical": false,
-          "requiresReview": true,
-          "conditional": false,
-          "skipByDefault": false,
-          "knowledgePriceKey": "input.water.irrigation",
-          "sourceStatus": "captured_historical_unverified"
+          "title": "Count stem borer and leaffolder damage",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Count dead hearts and damaged leaves in several places before deciding anything. Use the Punjab reference thresholds in this database and confirm the cause locally.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "pwqcp-rice-nursery-scouting-2026"
+          ]
         },
         {
-          "id": "rice-budget-15",
-          "stage": "Panicle Init",
-          "activity": "Fertilizer",
-          "item": "Urea Split 2 — Day 55–60 (panicle stage)",
-          "unit": "bag",
-          "dosePerAc": 1,
-          "referenceDosePerAc": 1,
-          "quantityBasis": "archived_estimate_requires_review",
-          "note": "Archived quantity is only a budget starting estimate, not an application recommendation. Verify crop, stage, soil texture/salinity, soil/water test, and current local advice before use.",
-          "critical": false,
-          "requiresReview": true,
-          "conditional": false,
-          "skipByDefault": false,
-          "knowledgePriceKey": "input.fertilizer.urea",
-          "sourceStatus": "captured_historical_unverified"
+          "id": "rice-task-19",
+          "from_day": 76,
+          "stage": "Panicle initiation",
+          "title": "Last nitrogen split (basmati): before the panicle shows",
+          "category": "Fertilizer",
+          "assign_to": "Both",
+          "detail": "Basmati third split at 45-50 days after transplanting; coarse crops have no third split. Skip or reduce it on a lush, lodged or diseased crop. Never apply once the panicle is emerging. For short varieties this day moves earlier and can overlap the first split; combine them into one dose about day 30.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "ksk-nitrogen-split-super-basmati",
+            "uaf-split-nitrogen-2025"
+          ]
         },
         {
-          "id": "rice-budget-16",
-          "stage": "Panicle Init",
-          "activity": "IPM",
-          "item": "Pest/disease scouting and threshold decision · stem borer",
-          "unit": "field visit",
-          "dosePerAc": 0,
-          "referenceDosePerAc": null,
-          "quantityBasis": "unpriced_conditional_operation",
-          "note": "Conditional planning line only. Scout, identify and record density/damage first; use non-chemical options where practical. No pesticide, product or dose is preselected. Add a product cost only if a locally valid threshold and current registered label justify it.",
-          "critical": false,
-          "requiresReview": true,
-          "conditional": true,
-          "skipByDefault": false,
-          "knowledgePriceKey": "input.labour.day",
-          "sourceStatus": "captured_historical_unverified"
+          "id": "rice-task-20",
+          "from_day": 76,
+          "stage": "Panicle initiation",
+          "title": "Base check for planthoppers",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Part the plants at the base and count insects above the water line. Dense, heavily fed crops invite planthoppers. Drain a field temporarily if numbers are building, then confirm before any treatment.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "ppqs-rice-bph-ipm",
+            "icar-ncipm-rice-etl-2016"
+          ]
         },
         {
-          "id": "rice-budget-17",
-          "stage": "Panicle Init",
-          "activity": "IPM",
-          "item": "Pest/disease scouting and threshold decision",
-          "unit": "field visit",
-          "dosePerAc": 0,
-          "referenceDosePerAc": null,
-          "quantityBasis": "unpriced_conditional_operation",
-          "note": "Conditional planning line only. Scout, identify and record density/damage first; use non-chemical options where practical. No pesticide, product or dose is preselected. Add a product cost only if a locally valid threshold and current registered label justify it.",
-          "critical": false,
-          "requiresReview": true,
-          "conditional": true,
-          "skipByDefault": false,
-          "knowledgePriceKey": "input.labour.day",
-          "sourceStatus": "captured_historical_unverified"
+          "id": "rice-task-21",
+          "from_day": 71,
+          "stage": "Tillering",
+          "title": "Scout leaf and sheath diseases",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Name the problem before treating: blast (eye-shaped spots), brown spot, bacterial blight (strips drying from tips), sheath blight (lesions on sheath above water), bakanae (tall pale plants). Record weather and nitrogen history.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "false-smut-pakistan-surveys",
+            "sheath-blight-review-2022"
+          ]
         },
         {
-          "id": "rice-budget-18",
-          "stage": "Heading",
-          "activity": "IPM",
-          "item": "Pest/disease scouting and threshold decision · blast",
-          "unit": "field visit",
-          "dosePerAc": 0,
-          "referenceDosePerAc": null,
-          "quantityBasis": "unpriced_conditional_operation",
-          "note": "Conditional planning line only. Scout, identify and record density/damage first; use non-chemical options where practical. No pesticide, product or dose is preselected. Add a product cost only if a locally valid threshold and current registered label justify it.",
-          "critical": false,
-          "requiresReview": true,
-          "conditional": true,
-          "skipByDefault": false,
-          "knowledgePriceKey": "input.labour.day",
-          "sourceStatus": "captured_historical_unverified"
+          "id": "rice-task-22",
+          "from_day": 91,
+          "stage": "Panicle initiation",
+          "title": "Keep water on from booting through flowering",
+          "category": "Irrigation",
+          "assign_to": "Both",
+          "detail": "From about a week before flowering to a week after, keep the field ponded. Water stress at booting and flowering is the most damaging stress.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-awd-basmati-sja-2025",
+            "rri-ksk-rice-faq-2026"
+          ]
         },
         {
-          "id": "rice-budget-19",
-          "stage": "Heading",
-          "activity": "Irrigation",
-          "item": "Booting water — mandatory (Day 55–65)",
-          "unit": "acre",
-          "dosePerAc": 1,
-          "referenceDosePerAc": 1,
-          "quantityBasis": "archived_estimate_requires_review",
-          "note": "Budget placeholder from the archived plan. Base timing and amount on crop stage, root-zone moisture, soil texture, water quality and drainage; do not irrigate by calendar alone.",
-          "critical": false,
-          "requiresReview": true,
-          "conditional": false,
-          "skipByDefault": false,
-          "knowledgePriceKey": "input.water.irrigation",
-          "sourceStatus": "captured_historical_unverified"
+          "id": "rice-task-23",
+          "from_day": 101,
+          "stage": "Booting",
+          "title": "Heat watch at flowering",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "If daytime highs reach 35-37 C during flowering, keep water on and do not stress the crop. Published thresholds range from 33 to 37 C; the app keeps 36 C as its warning.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "chakrabarti-basmati-heat-2010",
+            "rice-flowering-heat-threshold-synthesis-2023"
+          ]
         },
         {
-          "id": "rice-budget-20",
-          "stage": "Flowering",
-          "activity": "Irrigation",
-          "item": "Flowering water — MUST NEVER RUN OUT",
-          "unit": "acre",
-          "dosePerAc": 1,
-          "referenceDosePerAc": 1,
-          "quantityBasis": "archived_estimate_requires_review",
-          "note": "Budget placeholder from the archived plan. Base timing and amount on crop stage, root-zone moisture, soil texture, water quality and drainage; do not irrigate by calendar alone.",
-          "critical": false,
-          "requiresReview": true,
-          "conditional": false,
-          "skipByDefault": false,
-          "knowledgePriceKey": "input.water.irrigation",
-          "sourceStatus": "captured_historical_unverified"
+          "id": "rice-task-24",
+          "from_day": 93,
+          "stage": "Booting",
+          "title": "Neck blast, false smut and lodging check",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Look at panicle necks, grain balls and stem bases. Rotting stem bases lead to lodging; drain and manage water in short cycles if confirmed. Do not add nitrogen to a leaning crop.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "pau-false-smut-guidance",
+            "rri-ksk-rice-faq-2026",
+            "narc-combine-head-rice-punjab-2017"
+          ]
         },
         {
-          "id": "rice-budget-21",
-          "stage": "Grain Fill",
-          "activity": "Irrigation",
-          "item": "Alternate wetting-drying (AWD) grain fill",
-          "unit": "acre",
-          "dosePerAc": 1,
-          "referenceDosePerAc": 1,
-          "quantityBasis": "archived_estimate_requires_review",
-          "note": "Budget placeholder from the archived plan. Base timing and amount on crop stage, root-zone moisture, soil texture, water quality and drainage; do not irrigate by calendar alone.",
-          "critical": false,
-          "requiresReview": true,
-          "conditional": false,
-          "skipByDefault": false,
-          "knowledgePriceKey": "input.water.irrigation",
-          "sourceStatus": "captured_historical_unverified"
+          "id": "rice-task-25",
+          "from_day": 123,
+          "stage": "Grain filling",
+          "title": "Grain fill: moist, no hard drying",
+          "category": "Irrigation",
+          "assign_to": "Both",
+          "detail": "Keep soil moist through grain filling and do not let the field crack. Deeper drying (20-25 cm below the surface) cut yield and raised broken rice in a Punjab trial.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-awd-basmati-sja-2025"
+          ]
         },
         {
-          "id": "rice-budget-22",
-          "stage": "Maturity",
-          "activity": "Irrigation",
-          "item": "Stop irrigation — 10 days before harvest (Oct 1–3)",
-          "unit": "acre",
-          "dosePerAc": 1,
-          "referenceDosePerAc": 1,
-          "quantityBasis": "archived_estimate_requires_review",
-          "note": "Budget placeholder from the archived plan. Base timing and amount on crop stage, root-zone moisture, soil texture, water quality and drainage; do not irrigate by calendar alone.",
-          "critical": false,
-          "requiresReview": true,
-          "conditional": false,
-          "skipByDefault": false,
-          "knowledgePriceKey": "input.water.irrigation",
-          "sourceStatus": "captured_historical_unverified"
+          "id": "rice-task-26",
+          "from_day": 131,
+          "stage": "Grain filling",
+          "title": "Stop irrigation 10-18 days before harvest",
+          "category": "Irrigation",
+          "assign_to": "Both",
+          "detail": "Institute: 15 days before harvest; local sheets 15-18; an older plan said 10. Plan it from the expected harvest day.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "growtech-urdu-rice-plan",
+            "uaf-dsr-urdu-article"
+          ]
         },
         {
-          "id": "rice-budget-23",
+          "id": "rice-task-27",
+          "from_day": 131,
+          "stage": "Grain filling",
+          "title": "Check grain for harvest: moisture and colour",
+          "category": "Harvest",
+          "assign_to": "Both",
+          "detail": "Cut when about 80-85% of the panicle is golden and grain is 20-22% moisture (roughly 25-35 days after flowering). Sample the lowest grains. Do not wait until the whole panicle is dry.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "harvest-timing-head-rice-2019",
+            "growtech-urdu-rice-plan"
+          ]
+        },
+        {
+          "id": "rice-task-28",
+          "from_day": 139,
+          "stage": "Grain filling",
+          "title": "Harvest with the right machine",
+          "category": "Harvest",
+          "assign_to": "Both",
+          "detail": "Prefer a rice (head-feed) harvester, slow in lodged crop and clean the machine between varieties. Avoid machine harvest below about 18% grain moisture. Hand cutting gave the most whole rice in one Punjab survey.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "growtech-urdu-rice-plan",
+            "narc-combine-head-rice-punjab-2017"
+          ]
+        },
+        {
+          "id": "rice-task-29",
+          "from_day": 141,
           "stage": "Harvest",
-          "activity": "Labor",
-          "item": "Combine harvest — timing depends on variety + transplant date",
-          "unit": "acre",
-          "dosePerAc": 1,
-          "referenceDosePerAc": 1,
-          "quantityBasis": "archived_estimate_requires_review",
-          "note": "Replace with local labor/service quote and measured quantity. Record marketable output, losses, grade and useful by-products separately.",
-          "critical": false,
-          "requiresReview": true,
-          "conditional": false,
-          "skipByDefault": false,
-          "knowledgePriceKey": "input.labour.day",
-          "sourceStatus": "captured_historical_unverified"
+          "title": "Dry the same day to 14% (12-13% for long storage)",
+          "category": "Harvest",
+          "assign_to": "Both",
+          "detail": "Spread thinly, stir often and dry in the morning sun where possible. Do not leave wet paddy heaped or bagged. Dry to 14% for short storage and 12-13% if holding longer.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026",
+            "harvest-timing-head-rice-2019",
+            "growtech-urdu-rice-plan"
+          ]
         },
         {
-          "id": "rice-budget-24",
+          "id": "rice-task-30",
+          "from_day": 131,
+          "stage": "Grain filling",
+          "title": "Plan straw and the wheat date",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Book the super seeder or baler before harvest. Do not burn straw. Count the days lost to puddled soil before wheat sowing.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "punjab-rice-residue-superseeder-2026",
+            "punjab-stubble-burning-warning-2026"
+          ]
+        },
+        {
+          "id": "rice-task-31",
+          "from_day": 149,
           "stage": "Harvest",
-          "activity": "IPM",
-          "item": "Pest/disease scouting and threshold decision",
-          "unit": "field visit",
-          "dosePerAc": 0,
-          "referenceDosePerAc": null,
-          "quantityBasis": "unpriced_conditional_operation",
-          "note": "Conditional planning line only. Scout, identify and record density/damage first; use non-chemical options where practical. No pesticide, product or dose is preselected. Add a product cost only if a locally valid threshold and current registered label justify it.",
-          "critical": false,
-          "requiresReview": true,
-          "conditional": true,
-          "skipByDefault": false,
-          "knowledgePriceKey": "input.labour.day",
-          "sourceStatus": "captured_historical_unverified"
+          "title": "Store clean and check by the calendar",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Clean and ventilate the store, keep bags off the floor and walls, separate damaged lots and inspect on set days. Any fumigation is for a trained operator.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-ksk-rice-faq-2026"
+          ]
+        }
+      ],
+      "direct_seeded_tasks": [
+        {
+          "id": "rice-dsr-task-01",
+          "from_day": 1,
+          "stage": "Direct seeded",
+          "title": "Laser-level and check the field",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Level precisely about a month before sowing and irrigate once after levelling. Check soil texture and previous crop: medium and heavy soils suit direct seeding; light soils and fields lately under cotton, maize or cane risk iron chlorosis. Mark any weedy-rice or nematode patches.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-dsr-demonstrations-sja-2020",
+            "dsr-constraints-farmer-surveys"
+          ]
+        },
+        {
+          "id": "rice-dsr-task-02",
+          "from_day": 30,
+          "stage": "Direct seeded",
+          "title": "Pre-sowing irrigation so weeds germinate",
+          "category": "Irrigation",
+          "assign_to": "Both",
+          "detail": "One irrigation at least two weeks before sowing, keeping the surface moist so the weed flush comes up.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-production-technology-english"
+          ]
+        },
+        {
+          "id": "rice-dsr-task-03",
+          "from_day": 36,
+          "stage": "Direct seeded",
+          "title": "Clear the weed flush before sowing",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Kill the emerged weeds before the drill goes in (stale seedbed). Choose the method and any product from the label and your adviser.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-production-technology-english",
+            "rri-dsr-demonstrations-sja-2020"
+          ]
+        },
+        {
+          "id": "rice-dsr-task-04",
+          "from_day": 43,
+          "stage": "Direct seeded",
+          "title": "Prepare seed and drill; audit the seed rate",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Clean certified seed of the intended variety; soak 8-10 hours and shade-dry to speed germination; treat as advised locally. Seed depth 2-3 cm. Trial rates: 5-11 kg per acre (11 best, PARC and NARC), project guidance 8-10, Faisalabad trial up to 30 kg per acre with lower grain quality. Local practice of 15-18 kg drilled plus 7-8 kg scattered (22-26 kg per acre) is untested; compare it with an 11 kg strip.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "parc-dsr-seed-rate-2024",
+            "narc-dsr-seed-rate-2022",
+            "uaf-dsr-seeding-density-2013",
+            "ofwm-dsr-guidance-dawn"
+          ]
+        },
+        {
+          "id": "rice-dsr-task-05",
+          "from_day": 46,
+          "stage": "Direct seeded",
+          "title": "Irrigate straight after sowing",
+          "category": "Irrigation",
+          "assign_to": "Both",
+          "detail": "Pakistani demonstrations irrigated immediately after sowing. Indian summaries wait about 21 days, so confirm the local practice for your soil.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-dsr-demonstrations-sja-2020",
+            "pau-dsr-basmati-guidance-india"
+          ]
+        },
+        {
+          "id": "rice-dsr-task-06",
+          "from_day": 46,
+          "stage": "Direct seeded",
+          "title": "Sow: 1-25 June for premium basmati, with DAP and SOP at sowing",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Sow with a rice drill on dry, levelled soil (line or bed sowing out-yielded broadcasting in an Indian Punjab trial). At sowing: DAP 75 kg (1.5 bags: 13.5 kg N, 34.5 kg P2O5) and SOP 50 kg (1 bag: 25 kg K2O) per acre, placed at least 2.5 cm from the seed or broadcast before the last pass. Not before 20 May.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-dsr-demonstrations-sja-2020",
+            "tdap-basmati-specification-2023",
+            "rri-ksk-rice-faq-2026",
+            "dap-band-ammonia-toxicity-1999",
+            "pau-bed-vs-broadcast-dsr-basmati-2026"
+          ]
+        },
+        {
+          "id": "rice-dsr-task-07",
+          "from_day": 46,
+          "stage": "Direct seeded",
+          "title": "Optional starter urea after drilling (about 10 kg per acre)",
+          "category": "Fertilizer",
+          "assign_to": "Both",
+          "detail": "The Rice Research Institute demonstrations put about 18 kg N per acre at seeding; DAP gives 13.5 kg, so about 10 kg urea completes it. Broadcast on the surface after drilling and before the first irrigation, never in the seed row.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-dsr-demonstrations-sja-2020",
+            "dsr-urea-ammonia-germination-2012"
+          ]
+        },
+        {
+          "id": "rice-dsr-task-08",
+          "from_day": 47,
+          "stage": "Direct seeded",
+          "title": "Pre-emergence weed control within 24-48 hours of the first irrigation",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Apply on saturated soil with no standing water; skip if rain is forecast or has fallen (check again after the rain). Institute demonstrations used 24 hours; a PAU trial 48 hours; IRRI summaries within 3 days. Product and rate from the label and adviser only.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-dsr-demonstrations-sja-2020"
+          ]
+        },
+        {
+          "id": "rice-dsr-task-09",
+          "from_day": 50,
+          "stage": "Direct seeded",
+          "title": "Second irrigation 4-5 days later",
+          "category": "Irrigation",
+          "assign_to": "Both",
+          "detail": "About 4-5 days after weed control, then keep soil saturated.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-dsr-demonstrations-sja-2020"
+          ]
+        },
+        {
+          "id": "rice-dsr-task-10",
+          "from_day": 52,
+          "stage": "Direct seeded",
+          "title": "Irrigate every 3-5 days until tillering ends",
+          "category": "Irrigation",
+          "assign_to": "Both",
+          "detail": "Soil saturated, not flooded. Standing water on a crusting or treated seedbed hurts the stand.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-dsr-demonstrations-sja-2020",
+            "parc-dsr-seed-rate-2024"
+          ]
+        },
+        {
+          "id": "rice-dsr-task-11",
+          "from_day": 53,
+          "stage": "Direct seeded",
+          "title": "Stand count, then re-seed patches from the buffer",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Count plants per square metre in several places and mark patches from drill faults, soft soil, crusting or water collecting. Re-seed them from the 1-2 kg per acre buffer once the water has gone; re-seed early so the plants can catch up. Seed placed deeper than 3 cm is the commonest cause of a thin patch.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "dsr-constraints-farmer-surveys"
+          ]
+        },
+        {
+          "id": "rice-dsr-task-12",
+          "from_day": 56,
+          "stage": "Direct seeded",
+          "title": "Count weeds by group before the next pass",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Count grasses, sedges and broadleaf weeds separately in several spots; note bare patches and weedy rice. No single option controls all three groups, so the next pass depends on the group that dominates.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "pakistan-dsr-postemergence-weeds-2015",
+            "ddsr-weed-review-2020"
+          ]
+        },
+        {
+          "id": "rice-dsr-task-13",
+          "from_day": 60,
+          "stage": "Direct seeded",
+          "title": "Watch for iron chlorosis and uneven yellow patches",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Pale young leaves from about three weeks after sowing on light soils point to iron deficiency; uneven yellow patches with galled roots point to nematodes. Confirm before treating.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "dsr-constraints-farmer-surveys"
+          ]
+        },
+        {
+          "id": "rice-dsr-task-14",
+          "from_day": 64,
+          "stage": "Direct seeded",
+          "title": "Main post-emergence pass at 18-22 days",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Pick the pass by the weed group counted at 10-15 days. Apply on saturated soil, irrigate the next day and keep 2-3 days of standing water. Reviews also list an early pass at 10-12 days where flush is heavy. Product and rate from the label and adviser only.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-dsr-demonstrations-sja-2020"
+          ]
+        },
+        {
+          "id": "rice-dsr-task-15",
+          "from_day": 66,
+          "stage": "Direct seeded",
+          "title": "Leaf colour chart check before each top-dress",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Read the chart on several plants. For fine basmati the Pakistani guidance treats a reading under 3 as the trigger for nitrogen from 20-25 days to heading; use it to confirm the split rather than apply by date alone.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "ofwm-dsr-guidance-dawn"
+          ]
+        },
+        {
+          "id": "rice-dsr-task-16",
+          "from_day": 68,
+          "stage": "Direct seeded",
+          "title": "Keep clean to about 50 days: second pass or hand weeding at 25-30 and about 45 days",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Reviews put the critical period at up to about 41 days and the useful clean period to 70. A single hand weeding at 28-30 days left yields 68-72% below weed-free. Use a late pass or inter-row weeding (only possible in rows) at 25-30 days and again by about 45 days.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "weed-free-period-dsr-fine-rice-2021"
+          ]
+        },
+        {
+          "id": "rice-dsr-task-17",
+          "from_day": 76,
+          "stage": "Direct seeded",
+          "title": "First urea top-dress: about 39 kg per acre (0.8 bag), with zinc where low",
+          "category": "Fertilizer",
+          "assign_to": "Both",
+          "detail": "Institute demonstrations: first of two equal nitrogen splits at 30-35 days after sowing, with zinc where soil is low (5-10 kg per acre; confirm product basis). About 39 kg urea per acre = 17.9 kg N.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-dsr-demonstrations-sja-2020",
+            "rri-dsr-maturity-2007",
+            "parc-dsr-seed-rate-2024"
+          ]
+        },
+        {
+          "id": "rice-dsr-task-18",
+          "from_day": 91,
+          "stage": "Direct seeded",
+          "title": "Move to a 5-7 day interval; keep ponded at flowering later",
+          "category": "Irrigation",
+          "assign_to": "Both",
+          "detail": "After tillering ends irrigate every 5-7 days to maturity in the institute demonstrations; keep the field ponded from a week before to a week after flowering (shared water task).",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-dsr-demonstrations-sja-2020",
+            "rri-ksk-awd-basmati-sja-2025"
+          ]
+        },
+        {
+          "id": "rice-dsr-task-19",
+          "from_day": 98,
+          "stage": "Direct seeded",
+          "title": "Second urea top-dress: about 39 kg per acre at about 55 days",
+          "category": "Fertilizer",
+          "assign_to": "Both",
+          "detail": "Second split at about 55 days, before the panicle shows; about 39 kg urea per acre = 17.9 kg N. Skip or cut on a lush, lodged or diseased crop. Indian summaries use three equal splits at 3, 6 and 9 weeks.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "rri-dsr-maturity-2007",
+            "parc-dsr-seed-rate-2024",
+            "pau-dsr-basmati-guidance-india"
+          ]
+        },
+        {
+          "id": "rice-dsr-task-20",
+          "from_day": 116,
+          "stage": "Direct seeded",
+          "title": "Rogue escapes before they set seed",
+          "category": "Field",
+          "assign_to": "Both",
+          "detail": "Pull weedy rice and tall escapes before heading. Seed from escapes feeds next year and, from weedy rice, mixes with your premium grain.",
+          "source_status": "source_reviewed_reference",
+          "source_ids": [
+            "irri-dsr-weeds-pakistan",
+            "dsr-constraints-farmer-surveys"
+          ]
         }
       ]
     },

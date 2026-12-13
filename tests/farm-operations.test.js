@@ -33,7 +33,7 @@ function fieldGuideFor(id) {
 test('the crop operation library restores the detailed historical cost inventory without old prices', () => {
   assert.equal(Object.keys(library.crops).length, 10);
   const total = Object.values(library.crops).reduce((sum, crop) => sum + crop.budget_lines.length, 0);
-  assert.equal(total, 221);
+  assert.equal(total, 231);
   for (const crop of Object.values(library.crops)) {
     assert.ok(crop.budget_lines.length >= 17, `${crop.display_name} should retain its stage cost lines`);
     for (const line of crop.budget_lines) {

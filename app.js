@@ -5985,8 +5985,9 @@ function renderActivityGuidance() {
   if(!Number.isFinite(startTime)||!Number.isFinite(eventTime)){host.innerHTML='';host.classList.add('hidden');return;}
   const day=Math.floor((eventTime-startTime)/86400000);
   const guide=FARM_KB.fieldGuide(cropId);
-  const stages=(guide?.stages||[]).slice().sort((a,b)=>Number(a.start_day||0)-Number(b.start_day||0));
-  const stage=stages.filter(item=>Number(item.start_day||0)<=day).slice(-1)[0]||stages[0];
+  const timing=FARM_KB.cycleTiming?FARM_KB.cycleTiming(cycle):null,begins=item=>FARM_KB.timedDay?FARM_KB.timedDay(timing,Number(item.start_day||0)):Number(item.start_day||0);
+  const stages=(guide?.stages||[]).slice().sort((a,b)=>begins(a)-begins(b));
+  const stage=stages.filter(item=>begins(item)<=day).slice(-1)[0]||stages[0];
   if(!stage){host.innerHTML='';host.classList.add('hidden');return;}
   const region=FARM_KB.regionContext();
   const matched=[];
@@ -6574,6 +6575,7 @@ function openCycleModal(id) {
   document.getElementById('generic-modal-title').textContent = id ? 'Edit Cycle' : 'New Crop Cycle';
   document.getElementById('generic-modal-body').innerHTML = `
     <div class="fg"><label class="fl">Crop</label><select class="fsel" id="cy-crop" onchange="updateCycleDateLabel(this.value)">${cropOpts}</select></div>
+    <div id="cy-timing" data-crop="${esc(cycleCropName)}">${cycleTimingFieldsHtml(cycleCropName,c)}</div>
     <div class="fg"><label class="fl">Select Fields</label>${fieldChecks}</div>
     <div class="frow">
       <div class="fg"><label class="fl" id="cy-start-label">${esc(cycleStartLabel)}</label><input class="fi" type="date" id="cy-start" value="${c?.start||''}"></div>
@@ -6598,9 +6600,19 @@ function openCycleModal(id) {
   document.getElementById('generic-modal').classList.remove('hidden');
 }
 
+function cycleTimingFieldsHtml(cropName,cycle) {
+  const opts=FARM_KB.cycleOptions(cropName);
+  if(!opts) return '';
+  const variety=`<div class="fg"><label class="fl">Variety (shifts the stage and task dates)</label><select class="fsel" id="cy-variety"><option value="">Not chosen (reference calendar)</option>${opts.varieties.map(name=>`<option value="${esc(name)}" ${cycle?.variety===name?'selected':''}>${esc(name)}</option>`).join('')}</select></div>`;
+  const method=opts.direct?`<div class="fg"><label class="fl">How is it established?</label><select class="fsel" id="cy-establishment" onchange="updateCycleDateLabel(document.getElementById('cy-crop').value)"><option value="transplant" ${cycle?.establishment!=='direct'?'selected':''}>Transplanted from a nursery</option><option value="direct" ${cycle?.establishment==='direct'?'selected':''}>Direct seeded (date below is the sowing date)</option></select></div>`:'';
+  return variety+method;
+}
+
 function updateCycleDateLabel(cropName) {
-  const label=document.getElementById('cy-start-label');
-  if(label) label.textContent=FARM_KB.cropId(cropName)==='oilseed-unspecified'?'Choose the exact oilseed before starting':FARM_KB.cycleAnchor(cropName).label;
+  const label=document.getElementById('cy-start-label'),holder=document.getElementById('cy-timing'),current=document.getElementById('cy-crop');
+  if(holder&&current&&current.value===cropName&&holder.dataset.crop!==cropName){holder.dataset.crop=cropName;holder.innerHTML=cycleTimingFieldsHtml(cropName,editingId?S.cycles.find(x=>x.id===editingId):null);}
+  const direct=document.getElementById('cy-establishment')?.value==='direct';
+  if(label) label.textContent=FARM_KB.cropId(cropName)==='oilseed-unspecified'?'Choose the exact oilseed before starting':direct?'Direct sowing date':FARM_KB.cycleAnchor(cropName).label;
 }
 
 function cySyncShare(caller) {
@@ -6647,6 +6659,8 @@ function saveCycleModal() {
     totalCost: existing?.totalCost || 0,
     ownerProfit: existing?.ownerProfit || 0,
     status: document.getElementById('cy-status').value,
+    variety: document.getElementById('cy-variety')?.value||'',
+    establishment: document.getElementById('cy-establishment')?.value||'',
     ownerPct: shareOwner,
     partnerPct: 100 - shareOwner,
   };
@@ -8062,7 +8076,7 @@ function correctCycleObservedStage(cycleId) {
   const cropId=FARM_KB.cropId(cycle.crop), fieldGuide=cropId?FARM_KB.fieldGuide(cropId):null;
   const schedule=cropId?FARM_KB.scheduleFor(cropId):null;
   const dayOffset=Number(FARM_KB.cycleAnchor(cycle.crop).dayOffset)||0;
-  const stages=(fieldGuide?.stages||[]).map(stage=>({id:stage.id,name:stage.name,startDay:(Number(stage.start_day)||0)+dayOffset}));
+  const timing=FARM_KB.cycleTiming?FARM_KB.cycleTiming(cycle):null,stages=(fieldGuide?.stages||[]).map(stage=>({id:stage.id,name:stage.name,startDay:(FARM_KB.timedDay?FARM_KB.timedDay(timing,Number(stage.start_day)||0):(Number(stage.start_day)||0))+dayOffset}));
   const choices=stages.length?stages:(schedule?.engineStages||[]).map((stage,index)=>({id:`stage-${index+1}`,name:stage.label||`Stage ${index+1}`,startDay:Number(stage.start)||0}));
   if(!choices.length) { toast('No crop stages are available for this cycle yet'); return; }
   const list=choices.map((stage,index)=>`${index+1}. ${stage.name}`).join('\n');
