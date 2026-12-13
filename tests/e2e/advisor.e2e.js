@@ -112,6 +112,17 @@ JSDOM.fromFile(require('path').join(__dirname, '..', '..', process.argv[2] || ''
   ev(`showPage('engine')`);
   const html = d.getElementById('engine-page-content').textContent;
   check('Today tab renders the selected wheat cycle with currency-neutral price-book context', /Wheat/.test(html) && /PKR|price|Price|Market/i.test(html), html.slice(0, 200));
+  // rice is dated from transplanting: nursery cards must show weeks before the cycle start, other crops keep the 14-day rule
+  const daysAhead = ev(`(function(){const d=new Date();d.setDate(d.getDate()+30);return d.toISOString().slice(0,10)})()`);
+  const dueCard = (cycle) => ev(`(function(){const keep=S.cycles;S.cycles=[${cycle}];showPage('engine');FARM_ADVISOR.showTab('today');const t=[...document.querySelectorAll('.field-moment-card')].map(c=>c.textContent).join(' ');S.cycles=keep;return t})()`);
+  const riceEarly = dueCard(`{id:'rn1',cropId:'rice',crop:'Rice',fieldIds:['f1'],start:'${daysAhead}',status:'planned'}`);
+  check('rice planned 30 days before transplanting shows a nursery-stage card', /Seed, nursery and field readiness/.test(riceEarly), riceEarly.slice(0, 80));
+  check('wheat planned 30 days ahead still shows no field card', dueCard(`{id:'wn1',cropId:'wheat',crop:'Wheat',fieldIds:['f1'],start:'${daysAhead}',status:'planned'}`) === '');
+  check('cycle form offers variety and establishment for rice only', ev(`cycleTimingFieldsHtml('Rice', null)`).includes('cy-establishment') && ev(`cycleTimingFieldsHtml('Wheat', null)`) === '');
+  const daysBack = ev(`(function(){const d=new Date();d.setDate(d.getDate()-8);return d.toISOString().slice(0,10)})()`);
+  const directCard = dueCard(`{id:'rd1',cropId:'rice',crop:'Rice',fieldIds:['f1'],start:'${daysBack}',status:'sowed',establishment:'direct'}`);
+  check('direct-seeded rice 8 days after sowing shows a card that is not about nurseries or seedling age', directCard !== '' && !/Nursery|seedling age/i.test(directCard), directCard.slice(0, 80));
+
   ev(`FARM_ADVISOR.showTab('sow')`); check('Sow Now tab renders', /Open for sowing/.test(d.getElementById('engine-page-content').textContent));
   ev(`FARM_ADVISOR.showTab('guide')`); ev(`FARM_ADVISOR.guide('Rice')`); check('Crop Guide renders Rice with its evidence and region limits', /Rice/.test(d.getElementById('engine-page-content').textContent) && /reference|region|source/i.test(d.getElementById('engine-page-content').textContent));
   const riceId=ev(`FARM_KB.cropId('Rice')`), wheatId=ev(`FARM_KB.cropId('Wheat')`);
@@ -227,7 +238,7 @@ JSDOM.fromFile(require('path').join(__dirname, '..', '..', process.argv[2] || ''
 
 
   // ===== deeper data: varieties, pests with doses, live per-crop view =====
-  check('29 wheat and 31 rice varieties loaded', ev(`FARM_KB.CROPS.Wheat.varietyTable.length`) === 29 && ev(`FARM_KB.CROPS.Rice.varietyTable.length`) === 31);
+  check('29 wheat and 34 rice varieties loaded', ev(`FARM_KB.CROPS.Wheat.varietyTable.length`) === 29 && ev(`FARM_KB.CROPS.Rice.varietyTable.length`) === 34);
   check('wheat variety list remains date-scoped and backed by the selected window', JSON.parse(ev(`JSON.stringify(FARM_KB.varietiesFor('Wheat','2026-11-25').map(v=>v.name))`)).includes('Soorya-24'));
   check('late wheat (5 Dec) excludes November-only varieties', !JSON.parse(ev(`JSON.stringify(FARM_KB.varietiesFor('Wheat','2026-12-05').map(v=>v.name))`)).includes('Soorya-24'));
   check('mustard has no fabricated operational aphid threshold or spray dose', ev(`(()=>{const t=FARM_KB.getThresholds('Mustard');return t.length>0&&t.every(x=>x.region&&x.status==='reference_only_local_validation_required'&&x.sources?.length&&/(Scouting|Monitoring) reference only/.test(x.action_policy)&&!/\\d+\\s*(ml|l|g|kg)\\b/i.test(x.action_policy))})()`));

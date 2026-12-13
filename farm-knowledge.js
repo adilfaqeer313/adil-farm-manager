@@ -85,7 +85,7 @@
       anchor: tpl.anchor || 'sowing', sowing: tpl.sowing || {}, soilNote: tpl.soil_note || '',
       varietyTable: tpl.variety_table || [], varietyNote: tpl.variety_note || '', npk: tpl.npk || null,
       npkDefault: tpl.npk_default || null, fertNote: tpl.fert_note || '', duration: tpl.duration || null,
-      stages: tpl.stages || [], engineStages: tpl.engine_stages || [], tasks: tpl.tasks || [],
+      stages: tpl.stages || [], engineStages: tpl.engine_stages || [], tasks: tpl.tasks || [], directTasks: tpl.direct_seeded_tasks || [],
       irrigationProfiles: tpl.irrigation_profiles || [], harvest: tpl.harvest || {},
       noGo: tpl.no_go || [], stopWater: tpl.stop_water || '', calendarTemplate: tpl,
       databaseCrop: c, emojiOnly: EMOJI[c.id] || '🌱'
@@ -114,6 +114,37 @@
     const key=guide?.cycle_anchor || (templateAnchor.includes('transplant')?'transplant':templateAnchor.includes('plant')?'planting':'sowing');
     const labels={sowing:'Sowing date',nursery_sowing:'Nursery sowing date',transplant:'Transplant date',planting:'Planting date',orchard_season:'Orchard season start'};
     return {key,label:labels[key]||'Crop cycle start date',dayOffset:Number(guide?.cycle_day_offset)||0};
+  }
+
+  // Variety maturity and establishment method shift a crop's reference calendar. The model lives in the field guide (timing_model).
+  function cycleTiming(cycle) {
+    const none={method:'default',maturity:null,shift:0,offset:0,fromDay:Infinity,active:false};
+    const id=cropId((cycle&&(cycle.cropId||cycle.crop))||''),guide=id?fieldGuide(id):null,model=guide&&guide.timing_model;
+    if(!model||!cycle)return none;
+    const table=(CROP_BY_ID.get(id)?.calendar_template?.variety_table)||[],variety=table.find(row=>row.name===cycle.variety);
+    const range=variety&&String(variety.daysToRipen||'').match(/(\d+)\D+(\d+)/);
+    const maturity=variety?(Number(variety.official_table&&variety.official_table.daysToRipen)||(range?(Number(range[1])+Number(range[2]))/2:null)):null;
+    const shift=maturity?Math.max(Number(model.min_shift_days),Math.min(Number(model.max_shift_days),Math.round(maturity-Number(model.reference_maturity_days)))):0;
+    const direct=!!(model.direct_seeded&&cycle.establishment==='direct');
+    return {method:direct?'direct':'default',maturity,shift,offset:direct?Number(model.direct_seeded.offset_days)||0:0,fromDay:Number(model.shift_from_day),active:true};
+  }
+  function timedDay(timing,day) {
+    let value=Number(day);
+    if(!timing||!timing.active||!Number.isFinite(value))return value;
+    if(value>=timing.fromDay)value+=timing.shift;
+    if(value>0)value+=timing.offset;
+    return value;
+  }
+  function cycleTasks(cycle,kb) {
+    const timing=cycleTiming(cycle),base=(kb&&kb.tasks)||[];
+    if(!timing.active)return base;
+    const kept=timing.method==='direct'?base.filter(task=>!task.transplant_only&&(Number(task.from)>=timing.fromDay||task.direct_ok)):base,own=timing.method==='direct'?(kb.directTasks||[]):[];
+    return own.concat(kept.map(task=>Object.assign({},task,{from:timedDay(timing,task.from),to:timedDay(timing,task.to)})));
+  }
+  function cycleOptions(value) {
+    const id=cropId(value),guide=id?fieldGuide(id):null,model=guide&&guide.timing_model;
+    if(!model)return null;
+    return {varieties:((CROP_BY_ID.get(id)?.calendar_template?.variety_table)||[]).map(row=>row.name),direct:!!model.direct_seeded};
   }
 
   function settings() { try { return global.FARM_SETTINGS ? global.FARM_SETTINGS.get() : {}; } catch (_) { return {}; } }
@@ -251,6 +282,7 @@
       if(moment.scope==='production_domain'?(moment.domain_id!==domainId&&!(moment.related_domain_ids||[]).includes(domainId)):moment.crop_id!==cropId)return false;
       if(!(moment.stage_ids||[]).includes('*')&&stageId&&!(moment.stage_ids||[]).includes(stageId))return false;
       if(!(moment.stage_ids||[]).includes('*')&&!stageId)return false;
+      if((moment.establishment_methods||[]).length&&!moment.establishment_methods.includes(String(ctx.establishment||'transplant')))return false;
       if((moment.region_ids||[]).length&&!moment.region_ids.includes('*')&&!(moment.region_ids||[]).some(id=>regionMatches(id,region)))return false;
       if((moment.soil_texture_ids||[]).length&&!moment.soil_texture_ids.includes('*')&&!(moment.soil_texture_ids||[]).some(value=>value===profile.texture||value===profile.textureGroup))return false;
       if((moment.salinity_class_ids||[]).length&&!moment.salinity_class_ids.includes('*')&&!(moment.salinity_class_ids||[]).includes(profile.salinityClass||'unknown'))return false;
@@ -401,7 +433,7 @@
 
   const API={
     DATA,CROPS,SOIL,MONTH_FOCUS,LOCAL_RULES:EMPTY_LOCAL_RULES,canonical,get,crop,getCropRecord:crop,cropId,cropCatalog:()=>CROP_LIST.map(x=>({...x})),
-    operationTemplate,operationLibrary:()=>DATA.operationLibrary||null,fieldGuide,fieldGuideForDomain,cycleAnchor,getClimateProfiles,
+    operationTemplate,operationLibrary:()=>DATA.operationLibrary||null,fieldGuide,fieldGuideForDomain,cycleAnchor,cycleTiming,timedDay,cycleTasks,cycleOptions,getClimateProfiles,
     getGuide:guideForCrop,getGuidesForCrop:guidesForCrop,getGuideForDomain:guideForDomain,getGuidesForDomain:guidesForDomain,
     getSources,sourceFor,getPlaybooks,getThresholds,getPractices,getEntries,getPriceKey,getPriceKeys,getCalendarRules,regionContext,regionMatches,soilProfile,matchFieldMoments,storyForMoment,
     scheduleFor,isCalendarLocal,engineStagesFor,irrigationIntervalsFor,fertilizerTimelineFor,sowingStatus,nextWindow,monthDay,inWindow,
