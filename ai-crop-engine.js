@@ -1466,10 +1466,12 @@
     else if (fieldValue) chosenFields = availableFields.filter(field => String(field.id) === String(fieldValue));
     const settings = settingsApi.get();
     const region = knowledge.regionContext(settings);
-    const guide = knowledge.fieldGuide(cropId);
+    // A recorded crop cycle carries its own variety and establishment method; shift the reference calendar to match.
+    const timed = selectedCycle && typeof knowledge.timedGuide === 'function';
+    const guide = timed ? knowledge.timedGuide(selectedCycle, knowledge.fieldGuide(cropId)) : knowledge.fieldGuide(cropId);
     const farmGuide = knowledge.getGuide(cropId);
-    const calendar = knowledge.scheduleFor(cropId, region);
-    const engineStages = knowledge.engineStagesFor(cropId) || [];
+    const calendar = timed ? knowledge.timedSchedule(selectedCycle, knowledge.scheduleFor(cropId, region)) : knowledge.scheduleFor(cropId, region);
+    const engineStages = (timed ? knowledge.timedEngineStages(selectedCycle, knowledge.engineStagesFor(cropId)) : knowledge.engineStagesFor(cropId)) || [];
     const anchor = knowledge.cycleAnchor(cropId) || {};
     const observedStageId = root.document.getElementById('ai-observed-stage')?.value || selectedCycle?.observedStageId || '';
     const waterAccess = root.document.getElementById('ai-water-access')?.value || 'not recorded';

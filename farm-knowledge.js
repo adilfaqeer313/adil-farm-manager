@@ -138,9 +138,36 @@
   function cycleTasks(cycle,kb) {
     const timing=cycleTiming(cycle),base=(kb&&kb.tasks)||[];
     if(!timing.active)return base;
-    const kept=timing.method==='direct'?base.filter(task=>!task.transplant_only&&(Number(task.from)>=timing.fromDay||task.direct_ok)):base,own=timing.method==='direct'?(kb.directTasks||[]):[];
+    const kept=timing.method==='direct'?base.filter(task=>!task.transplant_only&&(Number(task.from)>=timing.fromDay||task.direct_ok)):base,own=timing.method==='direct'?(kb.directTasks||kb.direct_seeded_tasks||[]):[];
     return own.concat(kept.map(task=>Object.assign({},task,{from:timedDay(timing,task.from),to:timedDay(timing,task.to)})));
   }
+  function timedEngineStages(cycle,stages) {
+    const timing=cycleTiming(cycle),list=Array.isArray(stages)?stages:[];
+    if(!timing.active||(!timing.shift&&!timing.offset))return list;
+    const id=cropId((cycle&&(cycle.cropId||cycle.crop))||''),model=(fieldGuide(id)||{}).timing_model||{},direct=timing.method==='direct';
+    const drop=direct?((model.direct_seeded&&model.direct_seeded.engine_drop)||[]):[],rename=direct?((model.direct_seeded&&model.direct_seeded.engine_rename)||{}):{};
+    return list.filter(stage=>!drop.includes(stage.label)).map(stage=>Object.assign({},stage,{label:rename[stage.label]||stage.label,start:timedDay(timing,stage.start),end:timedDay(timing,stage.end)}));
+  }
+  function timedGuide(cycle,guide) {
+    const timing=cycleTiming(cycle);
+    if(!timing.active||(!timing.shift&&!timing.offset)||!guide||!Array.isArray(guide.stages))return guide;
+    return Object.assign({},guide,{stages:guide.stages.map(stage=>Object.assign({},stage,{start_day:timedDay(timing,stage.start_day)}))});
+  }
+  function timedSchedule(cycle,schedule) {
+    const timing=cycleTiming(cycle);
+    if(!timing.active||(!timing.shift&&!timing.offset)||!schedule)return schedule;
+    const out=Object.assign({},schedule);
+    out.tasks=cycleTasks(cycle,schedule);
+    if(Array.isArray(schedule.engineStages))out.engineStages=timedEngineStages(cycle,schedule.engineStages);
+    if(Array.isArray(schedule.engine_stages))out.engine_stages=timedEngineStages(cycle,schedule.engine_stages);
+    if(Array.isArray(schedule.stages))out.stages=schedule.stages.map(stage=>Object.assign({},stage,{from:timedDay(timing,stage.from),to:timedDay(timing,stage.to)}));
+    if(schedule.duration&&Number.isFinite(Number(schedule.duration.min))){
+      const from=timing.maturity?timing.maturity+timing.offset:timedDay(timing,schedule.duration.min),to=timing.maturity?from+10:timedDay(timing,schedule.duration.max);
+      out.duration=Object.assign({},schedule.duration,{min:from,max:to});
+    }
+    return out;
+  }
+
   function cycleOptions(value) {
     const id=cropId(value),guide=id?fieldGuide(id):null,model=guide&&guide.timing_model;
     if(!model)return null;
@@ -433,7 +460,7 @@
 
   const API={
     DATA,CROPS,SOIL,MONTH_FOCUS,LOCAL_RULES:EMPTY_LOCAL_RULES,canonical,get,crop,getCropRecord:crop,cropId,cropCatalog:()=>CROP_LIST.map(x=>({...x})),
-    operationTemplate,operationLibrary:()=>DATA.operationLibrary||null,fieldGuide,fieldGuideForDomain,cycleAnchor,cycleTiming,timedDay,cycleTasks,cycleOptions,getClimateProfiles,
+    operationTemplate,operationLibrary:()=>DATA.operationLibrary||null,fieldGuide,fieldGuideForDomain,cycleAnchor,cycleTiming,timedDay,cycleTasks,cycleOptions,timedEngineStages,timedGuide,timedSchedule,getClimateProfiles,
     getGuide:guideForCrop,getGuidesForCrop:guidesForCrop,getGuideForDomain:guideForDomain,getGuidesForDomain:guidesForDomain,
     getSources,sourceFor,getPlaybooks,getThresholds,getPractices,getEntries,getPriceKey,getPriceKeys,getCalendarRules,regionContext,regionMatches,soilProfile,matchFieldMoments,storyForMoment,
     scheduleFor,isCalendarLocal,engineStagesFor,irrigationIntervalsFor,fertilizerTimelineFor,sowingStatus,nextWindow,monthDay,inWindow,

@@ -8004,7 +8004,7 @@ function generateTasksForCycle(cycle) {
   if(!cycle.start) return [];
   const sowDate = new Date(cycle.start+'T00:00:00');
   const cropId = FARM_KB.cropId(cycle.crop);
-  const schedule = cropId ? FARM_KB.scheduleFor(cropId) : null;
+  const schedule = cropId ? (FARM_KB.timedSchedule ? FARM_KB.timedSchedule(cycle, FARM_KB.scheduleFor(cropId)) : FARM_KB.scheduleFor(cropId)) : null;
   const operationRecord = cropId ? FARM_KB.operationTemplate(cropId) : null;
   const guide = cropId ? FARM_KB.getGuide(cropId) : null;
   const fieldGuide = cropId ? FARM_KB.fieldGuide(cropId) : null;
@@ -8073,8 +8073,8 @@ function generateTasksForCycle(cycle) {
 function correctCycleObservedStage(cycleId) {
   const cycle=(S.cycles||[]).find(row=>row.id===cycleId);
   if(!cycle || !cycle.start) { toast('Set the cycle planting date before correcting its stage'); return; }
-  const cropId=FARM_KB.cropId(cycle.crop), fieldGuide=cropId?FARM_KB.fieldGuide(cropId):null;
-  const schedule=cropId?FARM_KB.scheduleFor(cropId):null;
+  const cropId=FARM_KB.cropId(cycle.crop), fieldGuide=cropId?(FARM_KB.timedGuide?FARM_KB.timedGuide(cycle,FARM_KB.fieldGuide(cropId)):FARM_KB.fieldGuide(cropId)):null;
+  const schedule=cropId?(FARM_KB.timedSchedule?FARM_KB.timedSchedule(cycle,FARM_KB.scheduleFor(cropId)):FARM_KB.scheduleFor(cropId)):null;
   const dayOffset=Number(FARM_KB.cycleAnchor(cycle.crop).dayOffset)||0;
   const timing=FARM_KB.cycleTiming?FARM_KB.cycleTiming(cycle):null,stages=(fieldGuide?.stages||[]).map(stage=>({id:stage.id,name:stage.name,startDay:(FARM_KB.timedDay?FARM_KB.timedDay(timing,Number(stage.start_day)||0):(Number(stage.start_day)||0))+dayOffset}));
   const choices=stages.length?stages:(schedule?.engineStages||[]).map((stage,index)=>({id:`stage-${index+1}`,name:stage.label||`Stage ${index+1}`,startDay:Number(stage.start)||0}));

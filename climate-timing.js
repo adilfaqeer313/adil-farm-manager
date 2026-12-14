@@ -175,6 +175,13 @@
     if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
     return isoDate(date);
   }
+  // The selected crop cycle (if any) carries its variety and establishment method, which shift stage days.
+  function cycleGuide(crop) {
+    const kb = global.FARM_KB;
+    const guide = crop && kb && kb.fieldGuide ? kb.fieldGuide(crop.id) : null;
+    const cycle = selectedCycle();
+    return guide && cycle && kb.timedGuide ? kb.timedGuide(cycle, guide) : guide;
+  }
   function stageBands(guide) {
     const rows = (guide && Array.isArray(guide.stages) ? guide.stages : [])
       .filter(row => Number.isInteger(Number(row.start_day)) && row.id && row.name)
@@ -443,7 +450,7 @@
   function stageResultsHtml(archive) {
     const crop = selectedCrop(), date = state.sowDate || todayDate();
     if (!crop) return `<div class="hf-card"><b>Select a crop and cycle date to scope the climate timing overlay.</b><div class="sub">No crop is picked automatically. Stage weather bands use only that crop's in-house field-guide start days and the selected sowing or crop-cycle anchor.</div></div>`;
-    const guide = global.FARM_KB && global.FARM_KB.fieldGuide ? global.FARM_KB.fieldGuide(crop.id) : null;
+    const guide = cycleGuide(crop);
     const bands = stageBands(guide);
     const profiles = profilesFor(crop.id, selectedRegion());
     let html = sowingEvidenceHtml(profiles[0]);
@@ -516,7 +523,7 @@
     if (node) { node.textContent = String(message || ''); node.style.color = isError ? 'var(--rd)' : 'var(--g4)'; }
   }
   async function analyzeSowingWindow() {
-    const crop = selectedCrop(), coords = selectedCoordinates(), profile = profilesFor(crop?.id, selectedRegion()).find(row => row.sowing_windows?.length), guide = crop && global.FARM_KB?.fieldGuide ? global.FARM_KB.fieldGuide(crop.id) : null;
+    const crop = selectedCrop(), coords = selectedCoordinates(), profile = profilesFor(crop?.id, selectedRegion()).find(row => row.sowing_windows?.length), guide = cycleGuide(crop);
     if (!crop || !profile || !guide) { setStatus('A staged guide and a region-matched, source-backed sowing-window profile are required.', true); return; }
     if (!validCoordinates(coords.latitude, coords.longitude)) { setStatus('Set valid farm coordinates in Settings first.', true); return; }
     const button = global.document?.getElementById('climate-window-analyze');

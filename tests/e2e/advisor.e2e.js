@@ -217,6 +217,16 @@ JSDOM.fromFile(require('path').join(__dirname, '..', '..', process.argv[2] || ''
   check('mung plan displays only schedule entries supported by the available calendar template', /Reference calendar|Reference-only|reference/i.test(cal));
   ev(`FARM_PLAN.setPlan('date','2027-06-01')`);
   check('mung on 1 June is flagged outside the cited window with the source limitation preserved', /outside.*window/i.test(d.getElementById('cal-body').textContent)&&/reference|review/i.test(d.getElementById('cal-body').textContent));
+  // planner, climate timing and AI engine follow the cycle's variety and establishment method
+  ev(`FARM_PLAN.openPlan('Rice')`); ev(`FARM_PLAN.setPlan('date','2026-06-05')`);
+  const planRef = d.getElementById('cal-body').innerHTML;
+  check('planner offers variety and establishment for rice', /Establishment/.test(planRef) && /Not chosen \(reference calendar\)/.test(planRef));
+  ev(`FARM_PLAN.setPlan('method','direct')`); ev(`FARM_PLAN.setPlan('variety','PK-1121 Aromatic')`);
+  const planDsr = d.getElementById('cal-body').innerHTML;
+  check('planner shows the direct-seeded SOP for a direct-seeded PK-1121 plan', /Pre-emergence weed control/.test(planDsr) && !/Pull seedlings and keep roots wet/.test(planDsr));
+  check('planner reference rice plan still shows the transplanted nursery tasks', /Pull seedlings and keep roots wet/.test(planRef));
+  check('climate timing guide shifts stages for a direct-seeded cycle', ev(`(function(){const c={cropId:'rice',crop:'Rice',establishment:'direct'};return FARM_KB.timedGuide(c,FARM_KB.fieldGuide('rice')).stages.find(s=>s.id==='tillering').start_day})()`)+'' === '38');
+  check('AI engine inputs shift engine stages for a direct-seeded cycle', ev(`(function(){const c={cropId:'rice',crop:'Rice',establishment:'direct'};return FARM_KB.timedEngineStages(c,FARM_KB.engineStagesFor('rice')).map(s=>s.label).join()})()`).includes('Sowing and establishment'));
   ev(`FARM_PLAN.setPlan('crop','Carrot')`); ev(`FARM_PLAN.setPlan('date','2026-11-25')`);
   check('carrot plan renders its crop-specific calendar record and evidence status', /Carrot/.test(d.getElementById('cal-body').textContent)&&/reference|source|review/i.test(d.getElementById('cal-body').textContent));
   // a real cycle fills My Farm with dated, matched tasks
