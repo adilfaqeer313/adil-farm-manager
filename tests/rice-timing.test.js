@@ -8,6 +8,8 @@ const vm = require('node:vm');
 const { load } = require('./helpers');
 
 const root = path.join(__dirname, '..');
+// farm-knowledge-data.js is generated and git-ignored, so a clean checkout (and CI) has no copy when `npm test` runs: build it here.
+require('../scripts/build-knowledge-runtime.js')();
 const sandbox = { console, setTimeout: () => 0, addEventListener() {}, navigator: { onLine: false } };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
