@@ -176,6 +176,7 @@ JSDOM.fromFile(require('path').join(__dirname, '..', '..', process.argv[2] || ''
   check('Farm Intelligence shows one coherent four-tab navigation, with no duplicate legacy engine tabs',d.querySelectorAll('#engine-tabs .section-tab').length===4&&!/Operations.*Crop Stages.*Calendars.*Resistance/.test(d.getElementById('engine-tabs').textContent));
   check('Farm Intelligence displays region and water defaults without duplicating configuration controls',!d.getElementById('engine-page-content').querySelector('select[onchange*="mode"],#st-agronomy-region,#st-water-mode')&&!/Open Farm Intelligence Settings/.test(d.getElementById('engine-page-content').textContent)&&/Farm defaults from Admin/.test(d.getElementById('engine-page-content').textContent));
   check('Today renders vegetable cycles without error', /Cabbage/.test(d.getElementById('engine-page-content').textContent));
+  check('Farm Intelligence shows stage guidance and field actions without a separate crop-cycle status list',/For the crop stages in your fields|What to do on your fields/.test(d.getElementById('engine-page-content').textContent)&&!/Crop status and inputs|Edit crop dates/.test(d.getElementById('engine-page-content').textContent));
   ev(`FARM_ADVISOR.showTab('guide'); FARM_ADVISOR.guide('Chilli')`);
   const gt = d.getElementById('engine-page-content').textContent;
   check('Chilli guide shows scoped crop evidence and local-validation limits', /Chilli pepper/i.test(gt)&&/reference|region|source/i.test(gt));

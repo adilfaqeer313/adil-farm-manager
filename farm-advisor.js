@@ -68,12 +68,6 @@ const FARM_ADVISOR = (() => {
       return overlap(a.fields,cycle.fields);
     });
   }
-  function acresOf(cycle) {
-    const ids=typeof afmFieldIdsFor==='function'?afmFieldIdsFor(cycle):[];
-    if(ids.length) return (S.fields||[]).filter(f=>ids.includes(String(f.id))).reduce((n,f)=>n+(Number(f.acres)||0),0);
-    const names = cycle.fields || [];
-    return (S.fields || []).filter(f => names.includes(f.name)).reduce((n, f) => n + (Number(f.acres) || 0), 0);
-  }
   const KIND_TYPE = {irrigation: 'Irrigation', fertilizer: 'Fertilizer', spray: 'Spray'};
 
   // ---------------------------------------------------------- task evaluation for one cycle
@@ -138,7 +132,7 @@ const FARM_ADVISOR = (() => {
     const today = todayStr();
     const wx = weather();
     const cycles = activeCycles(cropIds);
-    const items = [], watch = [], rules = [], notes = [], cards = [], alerts = [];
+    const items = [], watch = [], rules = [], notes = [], alerts = [];
     cycles.forEach(c => {
       const kb = FARM_KB.get(c.cropId||c.crop);
       if(!kb) { notes.push(`${c.crop}: no matching crop record is in the knowledge catalog.`); return; }
@@ -146,7 +140,6 @@ const FARM_ADVISOR = (() => {
       if(!schedule || !schedule.locallyApplicable) { notes.push(`${c.crop}: the available dated template is not validated for ${FARM_KB.regionContext().label}. Review the regional guide; no dated tasks were generated.`); return; }
       if(!c.start) { notes.push(`${c.crop} (${(c.fields || []).join(', ')}): add the sowing date to get a day-by-day plan.`); return; }
       const das = diffDays(c.start, today);
-      const stage = (kb.stages || []).find(s => das >= s.from && das < s.to);
       const dur = kb.duration;
       const tasks = evalTasks(c, Object.assign({}, kb, {tasks: FARM_KB.cycleTasks ? FARM_KB.cycleTasks(c, kb) : kb.tasks}), wx, today);
       tasks.forEach(t => items.push(t));
@@ -168,7 +161,6 @@ const FARM_ADVISOR = (() => {
         const actions=(entry.actions||[]).map(x=>typeof x==='string'?x:x.action||x.title||'').filter(Boolean).join(' ');
         rules.push({title:entry.title,text:[actions,entry.why,entry.if_missed].filter(Boolean).join(' '),src:(entry.sources||[]).join(', '),cropId:kb.id});
       });
-      cards.push({cycle: c, kb, das, stage, harvest, acres: acresOf(c)});
     });
     // weather-only alerts
     if(wx.ok) {
@@ -179,7 +171,7 @@ const FARM_ADVISOR = (() => {
     }
     const order = {overdue: 0, due: 1, hold: 2, soon: 3, info: 4, ok: 5};
     items.sort((a, b) => (order[a.status] - order[b.status]) || ((a.critical ? 0 : 1) - (b.critical ? 0 : 1)));
-    return {today, wx, items, watch, rules, notes, cards, alerts};
+    return {today, wx, items, watch, rules, notes, alerts};
   }
 
   // ---------------------------------------------------------- sow now
@@ -247,16 +239,6 @@ const FARM_ADVISOR = (() => {
       html += '<div class="hf-sect">Weather-driven watch list</div>' + r.watch.map(w => `<div class="hf-card" style="border-left-color:#f9a825"><h4>🐛 ${ESC(w.name)} <span style="font-weight:500;font-size:12px;color:var(--g4)">(${ESC(w.crop)}, ${ESC((w.cycle.fields || []).join(', '))})</span></h4><div class="sub">Conditions now: ${ESC(w.why)}.<br>Look for: ${ESC(w.signs)}<br>If found: ${ESC(w.action)}<br><span style="opacity:.6">Source: ${ESC(w.src)}</span></div></div>`).join('');
     }
     if(r.notes.length) html += '<div class="hf-sect">Needs your input</div>' + r.notes.map(n => `<div class="hf-owe">${ESC(n)}</div>`).join('');
-    // Per-cycle status stays crop-scoped; price decisions live in Market Prices and Season Planning.
-    if(r.cards.length) {
-      html += '<div class="hf-sect">Crop status and inputs</div>' + r.cards.map(cd => {
-        const guide=FARM_KB.getGuide(cd.kb.id);
-        return `<div class="hf-card"><h4>${cd.kb.emoji} ${ESC(cd.kb.name)} - ${ESC((cd.cycle.fields || []).join(', '))}</h4>
-          <div class="sub">Day ${cd.das} after ${cd.kb.anchor === 'transplant' ? 'transplanting' : 'sowing'}${cd.stage ? ' - <b>' + ESC(cd.stage.label) + '</b>' : ''}${cd.harvest ? `<br>Expected harvest ${short(cd.harvest.from)} to ${short(cd.harvest.to)}${cd.harvest.planned ? ' (your plan ' + ESC(fmtDate(cd.harvest.planned)) + ')' : ''}` : ''}
-          <br>${ESC(guide?.decision_focus||'Use the crop guide with this field’s actual soil and water records.')}
-          <br><button class="btn-s" onclick="openCycleModal(${jsq(cd.cycle.id)})">Edit crop dates</button> <button class="btn-s" onclick="FARM_ADVISOR.showTab('guide');FARM_ADVISOR.guide(${jsq('crop:' + cd.kb.id)})">Open sourced crop guide</button></div></div>`;
-      }).join('');
-    }
     el.innerHTML = html + '</div>';
   }
 
