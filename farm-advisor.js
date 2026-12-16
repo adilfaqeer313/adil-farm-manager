@@ -10,7 +10,11 @@
 const FARM_ADVISOR = (() => {
 
   const ESC = s => (typeof esc === 'function' ? esc(s) : String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])));
-  const cfg = () => { if(!S.advisor) S.advisor = {mode: 'irrigated'}; return S.advisor; };
+  const cfg = () => {
+    if(!S.advisor) S.advisor = {};
+    const savedMode=typeof FARM_SETTINGS!=='undefined'?FARM_SETTINGS.get('waterMode'):'';
+    return {mode:savedMode||(['irrigated','barani'].includes(S.advisor.mode)?S.advisor.mode:'irrigated')};
+  };
   let _tab = 'today', _selectedCropIds = [], _guideDomainId = '', _guideFieldIds = [], _guideSearchQuery = '', _guideSearchResults = [];
   const _cropGuideStageIds = {};
   const _domainGuideStageIds={};
@@ -211,8 +215,7 @@ const FARM_ADVISOR = (() => {
   }
   function settingsBar() {
     const c=cfg(), region=FARM_KB.regionContext();
-    return `<div class="hf-split" style="margin:6px 0"><div class="hf-split-row" style="grid-template-columns:1fr"><label class="fl" style="margin:0">Water access for the current plan
-      <select class="fsel" onchange="FARM_ADVISOR.set('mode',this.value)"><option value="irrigated" ${c.mode === 'irrigated' ? 'selected' : ''}>Irrigated</option><option value="barani" ${c.mode === 'barani' ? 'selected' : ''}>Rain-fed</option></select></label></div><div style="font-size:12px;color:var(--g4);margin-top:5px">Region: ${ESC(region.label)} · soil details are read from your field records. Change the region and manage knowledge data in Settings.</div><button type="button" class="btn-s" style="margin-top:8px" onclick="showPage('settings')">Open Farm Intelligence Settings</button></div>`;
+    return `<div class="hf-calc" style="margin:6px 0">Farm defaults from Admin · ${ESC(region.label)} · ${c.mode==='barani'?'Rain-fed':'Irrigated'} · soil details come from your field records.</div>`;
   }
 
   // Rice cycles are dated from transplanting, so the nursery is sown weeks before the cycle start.
@@ -679,7 +682,11 @@ const FARM_ADVISOR = (() => {
     seedCrops, compute, sowNow, renderToday, renderIntelligencePage, renderDashStrip, showTab, setCropGuideStage,
     weatherSnapshot: weather,
     invalidateCache() {},                       // nothing is cached: rules run on live data
-    set(k, v) { cfg()[k] = v; save(); renderIntelligencePage(); },
+    set(k, v) {
+      if(k==='mode'&&typeof FARM_SETTINGS!=='undefined') FARM_SETTINGS.set('waterMode',v==='barani'?'barani':'irrigated');
+      else { if(!S.advisor) S.advisor={}; S.advisor[k]=v; save(); }
+      renderIntelligencePage();
+    },
     guide(n) {
       const value=String(n||'');
       if(value.startsWith('domain:')) { _guideDomainId=value.slice(7); _selectedCropIds=[]; }

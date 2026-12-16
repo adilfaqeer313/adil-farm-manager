@@ -195,8 +195,8 @@ function buildKnowledgeRuntime() {
     externalSources: db.external_sources,
     knownGaps: db.known_gaps,
     fullTextUrl: 'knowledge/crop-intelligence-database/villicus-crop-knowledge.json',
-    knowledgeUpdateUrl: 'https://raw.githubusercontent.com/adildasti/adil-farm-manager/main/knowledge/crop-intelligence-database/villicus-crop-knowledge.json',
-    operationLibraryUpdateUrl: 'https://raw.githubusercontent.com/adildasti/adil-farm-manager/main/knowledge/crop-intelligence-database/crop-operation-library.json',
+    knowledgeUpdateUrl: 'https://raw.githubusercontent.com/adilfaqeer313/adil-farm-manager/main/knowledge/crop-intelligence-database/villicus-crop-knowledge.json',
+    operationLibraryUpdateUrl: 'https://raw.githubusercontent.com/adilfaqeer313/adil-farm-manager/main/knowledge/crop-intelligence-database/crop-operation-library.json',
   };
 
   const json = JSON.stringify(payload).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');

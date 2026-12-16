@@ -20,6 +20,7 @@ const FARM_SETTINGS = (() => {
     currency:        'PKR',
     agronomyRegion:  'south-punjab',
     knowledgeRegionId:'PK-PB-SP',
+    waterMode:       '',
     marketCountry:   'Pakistan',
     marketRegion:    '',
     yieldUnit:       'Maund',
@@ -48,6 +49,13 @@ const FARM_SETTINGS = (() => {
     return rows.sort((a,b)=>Number(b.id==='PK-PB-SP')-Number(a.id==='PK-PB-SP'));
   }
 
+  function removeLegacyAiKeys(value) {
+    const clean=Object.assign({}, value||{});
+    delete clean.aiApiKey;
+    delete clean.anthropicKey;
+    return clean;
+  }
+
   function countryNameForCode(code) {
     return ({PK:'Pakistan',IN:'India',US:'United States',CA:'Canada',AU:'Australia',AE:'United Arab Emirates',GB:'United Kingdom'})[code]||'';
   }
@@ -67,9 +75,13 @@ const FARM_SETTINGS = (() => {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const stored = JSON.parse(raw);
-        const merged = Object.assign({}, DEFAULTS, stored);
+        const safeStored = removeLegacyAiKeys(stored);
+        const merged = Object.assign({}, DEFAULTS, safeStored);
         if (merged.currency === 'Rs') merged.currency = 'PKR'; // Same stored values; update only the display label.
-        if(!stored.knowledgeRegionId) merged.knowledgeRegionId=inferKnowledgeRegion(merged);
+        if(!safeStored.knowledgeRegionId) merged.knowledgeRegionId=inferKnowledgeRegion(merged);
+        if(Object.prototype.hasOwnProperty.call(stored,'aiApiKey')||Object.prototype.hasOwnProperty.call(stored,'anthropicKey')) {
+          try { localStorage.setItem(STORAGE_KEY,JSON.stringify(merged)); } catch(e) { typeof afmLogHandled === 'function' && afmLogHandled('settings:remove-legacy-ai-keys', e); }
+        }
         return merged;
       }
     } catch(e) { typeof afmLogHandled === 'function' && afmLogHandled('settings:load', e); }
@@ -78,7 +90,7 @@ const FARM_SETTINGS = (() => {
 
   function save(settings) {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(removeLegacyAiKeys(settings)));
     } catch(e) {
       console.warn('[settings] save failed:', e);
     }
@@ -158,6 +170,11 @@ const FARM_SETTINGS = (() => {
     return key ? _settings[key] : Object.assign({}, _settings);
   }
 
+  function defaultWaterMode() {
+    if(['irrigated','barani'].includes(_settings.waterMode)) return _settings.waterMode;
+    return typeof S!=='undefined'&&S.advisor?.mode==='barani'?'barani':'irrigated';
+  }
+
   function set(key, value) {
     _settings[key] = value;
     save(_settings);
@@ -173,10 +190,10 @@ const FARM_SETTINGS = (() => {
   }
 
   function notifySettingsChanged(keys) {
-    const relevant = ['farmName','farmSubtitle','ownerName','locationName','latitude','longitude','currency','season','agronomyRegion','knowledgeRegionId','marketCountry','marketRegion'];
+    const relevant = ['farmName','farmSubtitle','ownerName','locationName','latitude','longitude','currency','season','agronomyRegion','knowledgeRegionId','marketCountry','marketRegion','waterMode'];
     if(!keys.some(k => relevant.includes(k))) return;
     if(typeof AFM_CLOUD !== 'undefined' && typeof S !== 'undefined') AFM_CLOUD.scheduleSync();
-    if(keys.some(k => ['currency','marketCountry','marketRegion','agronomyRegion','knowledgeRegionId','locationName'].includes(k))) {
+    if(keys.some(k => ['currency','marketCountry','marketRegion','agronomyRegion','knowledgeRegionId','locationName','waterMode'].includes(k))) {
       if(typeof MARKET_INTEL !== 'undefined') {
         MARKET_INTEL.invalidateCache();
         if(typeof renderDash === 'function') MARKET_INTEL.renderDashStrip();
@@ -365,11 +382,12 @@ const FARM_SETTINGS = (() => {
     const s = _settings;
     const appearance = _appearance;
     const hasCoords = hasCoordinates(s);
+    const waterMode = defaultWaterMode();
 
     el.innerHTML = `
       <div class="settings-card settings-navigation-card">
         <div class="settings-card-title">⚙️ All settings</div>
-        <div style="font-size:12px;color:var(--g4);line-height:1.5;margin-bottom:10px">Farm profile, location, appearance, AI and cloud configuration are here. Related data tools remain grouped in their work areas.</div>
+        <div style="font-size:12px;color:var(--g4);line-height:1.5;margin-bottom:10px">Farm profile, location, appearance and cloud configuration are here. Related data tools remain grouped in their work areas.</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn-s" onclick="showPage('datasync')">Backup &amp; Data Sync</button>
           <button class="btn-s" onclick="showPage('mgmt')">Farm Data &amp; Units</button>
@@ -427,6 +445,11 @@ const FARM_SETTINGS = (() => {
           <label class="fl">Agronomy Region</label>
           <select class="fsel" id="st-agronomy-region" onchange="FARM_SETTINGS.onKnowledgeRegionChange()">${regionChoices().map(r=>`<option value="${esc(r.id)}" ${s.knowledgeRegionId===r.id?'selected':''}>${esc(r.name)} · ${esc(String(r.status||'reference_only').replace(/_/g,' '))}</option>`).join('')}</select>
           <div id="st-region-evidence-note" style="font-size:12px;color:var(--g4);margin-top:4px">Guidance is filtered to this region; evidence status and transfer limits remain visible on each advisory.</div>
+        </div>
+        <div class="fg">
+          <label class="fl" for="st-water-mode">Default water access for crop planning</label>
+          <select class="fsel" id="st-water-mode"><option value="irrigated" ${waterMode==='irrigated'?'selected':''}>Irrigated · canal / tubewell</option><option value="barani" ${waterMode==='barani'?'selected':''}>Rain-fed</option></select>
+          <div style="font-size:12px;color:var(--g4);margin-top:4px">Used by Farm Intelligence and crop planning. A crop plan still needs checking against this field’s actual water access.</div>
         </div>
         <div class="fg">
           <label class="fl">Market Country</label>
@@ -492,6 +515,21 @@ const FARM_SETTINGS = (() => {
         <div class="settings-card-title">📚 Farm Intelligence knowledge data</div>
         <div style="font-size:12px;color:var(--g4);line-height:1.5;margin-bottom:10px">Check for a newer reference database or import a trusted JSON update. Your farm records are stored separately from this shared agronomy knowledge.</div>
         <div id="farm-knowledge-update-settings"></div>
+        <div class="settings-card" style="margin:10px 0 0;padding:11px;background:var(--glass)">
+          <div style="font-size:13px;font-weight:700;margin-bottom:5px">Priority-region source desk</div>
+          <div style="font-size:12px;color:var(--g4);line-height:1.55;margin-bottom:9px">For South Punjab, look first for the crop, district, growth stage and publication date. The Department's province-wide feed and social channels can include advice for other districts. Video and social posts are discovery leads; confirm consequential decisions against a current official bulletin, research source or local extension officer.</div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap">
+            <a class="btn-s" href="https://agripunjab.gov.pk/crop_advisory" target="_blank" rel="noopener">Punjab crop advisories</a>
+            <a class="btn-s" href="https://agripunjab.gov.pk/pw_alerts" target="_blank" rel="noopener">Pest alerts</a>
+            <a class="btn-s" href="https://agripunjab.gov.pk/pw_forecast" target="_blank" rel="noopener">Weekly pest forecasts</a>
+            <a class="btn-s" href="https://agripunjab.gov.pk/press-releases" target="_blank" rel="noopener">Latest department releases</a>
+            <a class="btn-s" href="https://agripunjab.gov.pk/agri-feature" target="_blank" rel="noopener">Dated crop features</a>
+            <a class="btn-s" href="https://agriculturesouthpunjab.gop.pk/" target="_blank" rel="noopener">South Punjab Agriculture</a>
+            <a class="btn-s" href="https://agripunjab.gov.pk/node/9347" target="_blank" rel="noopener">District pest-warning offices</a>
+            <a class="btn-s" href="https://www.youtube.com/channel/UCC7bbbeK2lKUvhp8tGVU9MQ" target="_blank" rel="noopener">Zaratnama Punjab · YouTube</a>
+            <a class="btn-s" href="https://agripunjab.punjab.gov.pk/dgai-services" target="_blank" rel="noopener">Official social &amp; WhatsApp channels</a>
+          </div>
+        </div>
       </div>
 
       <!-- Accounts and Cloud Sync -->
@@ -613,7 +651,8 @@ const FARM_SETTINGS = (() => {
     if (!farmName) { if (typeof toast === 'function') toast('⚠️ Enter farm name'); return; }
 
     // A blank season clears any manual override, so the label follows the calendar again
-    setAll({ farmName, farmSubtitle: sub, ownerName, season, currency, agronomyRegion, knowledgeRegionId, marketCountry, marketRegion });
+    const waterMode = document.getElementById('st-water-mode')?.value === 'barani' ? 'barani' : 'irrigated';
+    setAll({ farmName, farmSubtitle: sub, ownerName, season, currency, agronomyRegion, knowledgeRegionId, marketCountry, marketRegion, waterMode });
 
     if (typeof S !== 'undefined') S.season = season || (typeof afmDefaultSeason === 'function' ? afmDefaultSeason() : S.season);
 

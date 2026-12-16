@@ -1,6 +1,6 @@
 # Farm ERP Re-Architecture
 
-The app has five workspace hubs and a local, source-grounded Farm Advisor. Specialist pages remain separate routes, so the consolidation is partial: this document tracks the remaining work rather than describing a completed ERP redesign.
+The app has five workspace hubs and a local, source-grounded Farm Advisor. Crop cycles, planning, execution, calendar and intelligence now share the Crop Season Workspace; legacy route names open the corresponding workspace tab. This is a workflow consolidation, not a claim that every module has been rebuilt as one data model.
 
 ## Product Backbone
 
@@ -30,11 +30,10 @@ Farm -> Fields -> Seasons -> Crop Cycles -> Operations -> Costs -> Yield -> Sett
 - Low-frequency setup belongs in Administration, not Dashboard.
 - Intelligence should surface recommendations and risk, not become another dashboard.
 
-## Remaining Work
+## Status and Remaining Work
 
-1. Merge Crop Cycles, Crop Execution, Season Planning, and Crop Calendar into one crop-season workspace without breaking existing data or specialist tools.
-2. Continue moving operational writes into the activity ledger and add explicit validation when a field, crop, date, or cycle link conflicts.
-3. Extract repeated inline layout into shared CSS components and verify the result on Android-sized screens.
-4. Reduce information density across Dashboard, Finance, and Farm Intelligence; retain drill-down access to specialist workflows.
-5. Validate stage guidance, regional coverage, source freshness, and high-consequence advice with farmers and qualified local agronomists before making efficacy claims.
-6. Evolve the JSON snapshot architecture only with a tested migration and recovery plan; avoid a risky schema rewrite as a visual cleanup task.
+1. Continue moving operational writes into the activity ledger and add validation to every route that can attach a cost, activity, or observation to a crop cycle.
+2. Extract repeated inline layout into shared CSS components and verify the result on Android-sized screens.
+3. Reduce information density across Finance and Farm Intelligence; retain drill-down access to specialist workflows.
+4. Validate stage guidance, regional coverage, source freshness and high-consequence advice with farmers and qualified local agronomists before making efficacy claims. The Admin source desk links to live Punjab bulletins and official extension media, while the in-app library remains source- and region-scoped.
+5. Evolve the JSON snapshot architecture only with a tested migration and recovery plan; avoid a risky schema rewrite as a visual cleanup task.

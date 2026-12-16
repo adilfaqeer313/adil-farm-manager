@@ -367,6 +367,10 @@ body{font-family:var(--fn);background:var(--bg);color:var(--g7);min-height:100%;
 #page-dash .dash-tools-disclosure[open] .tools-grid{display:grid}
 .dash-tools-disclosure{margin:10px 16px 4px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--glass)}
 .dash-tools-disclosure>summary{padding:12px 2px;color:var(--g7);font-size:13px;font-weight:700;cursor:pointer}
+.crop-workspace-nav{display:flex;gap:6px;overflow-x:auto;padding:0 12px 10px;scrollbar-width:none}
+.crop-workspace-nav button{flex:0 0 auto;border:1px solid var(--line);border-radius:999px;background:var(--glass);color:var(--g6);padding:8px 13px;font:600 12px var(--fn);cursor:pointer;white-space:nowrap}
+.crop-workspace-nav button.active{background:var(--gm);border-color:var(--gm);color:#fff}
+.crop-workspace-panel{padding-bottom:8px}
 
 .erp-subtitle{font-size:12px;color:var(--g4);margin-top:3px;line-height:1.35;font-weight:500}
 .erp-primary-btn{

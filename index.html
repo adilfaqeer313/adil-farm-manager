@@ -54,9 +54,6 @@
   <div class="hdr-top">
     <div class="header-brand"><div class="brand-lockup"><img class="brand-mark" src="icons/villicus-mark-light.svg" alt=""><div class="app-name">Villi<span>cus</span></div></div><div class="hdr-sub">My Farm</div></div>
     <div class="hdr-actions">
-      <button class="theme-toggle" id="theme-toggle" onclick="FARM_SETTINGS.toggleTheme()" aria-label="Switch to light appearance" title="Switch appearance">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
-      </button>
       <div class="wx-pill" onclick="showPage('weather')" id="hdr-wx-pill">⛅ —°C</div>
       <div class="net-pill" id="net-status">Online</div>
     </div>
@@ -544,16 +541,15 @@
 <!-- ===== CYCLES ===== -->
 <div class="page" id="page-cycles">
   <div class="ph"><div class="pt">Crop Cycles</div><button style="background:var(--gm);color:#fff;border:none;padding:8px 16px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--fn)" onclick="openCycleModal()">+ New Cycle</button></div>
-  <details class="crop-workspace-tools" style="margin:0 12px 8px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--glass)">
-    <summary style="padding:10px 2px;font-size:13px;font-weight:700;cursor:pointer">Planning and tracking tools</summary>
-    <div style="display:flex;gap:7px;flex-wrap:wrap;padding:0 0 10px">
-      <button class="btn-s" onclick="showPage('plans')">Season planning</button>
-      <button class="btn-s" onclick="showPage('tracker')">Crop execution</button>
-      <button class="btn-s" onclick="showPage('crop-calendar')">Crop calendar</button>
-      <button class="btn-s" onclick="showPage('engine')">Farm Intelligence</button>
-    </div>
-  </details>
+  <div class="crop-workspace-nav" role="tablist" aria-label="Crop season workspace">
+    <button type="button" role="tab" aria-selected="true" data-crop-route="cycles" onclick="showPage('cycles')">Cycles</button>
+    <button type="button" role="tab" aria-selected="false" data-crop-route="plans" onclick="showPage('plans')">Plan</button>
+    <button type="button" role="tab" aria-selected="false" data-crop-route="tracker" onclick="showPage('tracker')">Field work</button>
+    <button type="button" role="tab" aria-selected="false" data-crop-route="crop-calendar" onclick="showPage('crop-calendar')">Calendar</button>
+    <button type="button" role="tab" aria-selected="false" data-crop-route="engine" onclick="showPage('engine')">Intelligence</button>
+  </div>
   <div style="padding:0 12px 16px" id="cycles-list"></div>
+  <div id="crop-workspace-panels"></div>
 </div>
 
 <!-- ===== NOTEBOOK ===== -->

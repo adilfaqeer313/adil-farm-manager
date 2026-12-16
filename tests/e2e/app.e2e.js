@@ -25,9 +25,16 @@ JSDOM.fromFile(require('path').join(__dirname, '..', '..', process.argv[2] || ''
   ev(`showPage('operations')`);
   check('Operations hub uses one crop-season entry point instead of separate tracker and planning cards',/Crop Season Workspace/.test(w.document.getElementById('page-operations').textContent)&&!w.document.getElementById('page-operations').textContent.includes('Crop Execution')&&!w.document.getElementById('page-operations').textContent.includes('Season Planning'));
   ev(`showPage('cycles')`);
-  check('crop cycle workspace exposes planning, execution, calendar and intelligence tools in one grouped menu',!!w.document.querySelector('#page-cycles .crop-workspace-tools')&&['plans','tracker','crop-calendar','engine'].every(route=>w.document.querySelector(`#page-cycles [onclick="showPage('${route}')"]`)));
+  check('crop cycles, planning, field tracking, calendar and intelligence share one tabbed workspace',['cycles','plans','tracker','crop-calendar','engine'].every(route=>w.document.querySelector(`#page-cycles .crop-workspace-nav [data-crop-route="${route}"]`))&&['plans','tracker','crop-calendar','engine'].every(route=>w.document.getElementById(`page-${route}`)?.parentElement?.id==='crop-workspace-panels'&&!w.document.getElementById(`page-${route}`).classList.contains('page')));
+  for(const route of ['plans','tracker','crop-calendar','engine']){
+    ev(`showPage('${route}')`);
+    check(`${route} opens as a panel inside the crop-season workspace`,w.document.getElementById('page-cycles').classList.contains('active')&&!w.document.getElementById(`page-${route}`).classList.contains('hidden')&&w.document.querySelector(`#page-cycles .crop-workspace-nav [data-crop-route="${route}"]`)?.getAttribute('aria-selected')==='true');
+  }
 
   ev(`showPage('settings')`);
+  check('agronomy region and default water access are configured in Admin settings',!!w.document.getElementById('st-agronomy-region')&&!!w.document.getElementById('st-water-mode')&&w.document.getElementById('nav-admin').classList.contains('active'));
+  check('appearance controls are in Admin settings with no global header settings shortcut',!w.document.getElementById('theme-toggle')&&!!w.document.querySelector('#page-settings [data-appearance-theme="dark"]')&&!!w.document.querySelector('#page-settings [data-appearance-accent="field"]'));
+  check('region-priority dated advisories, pest forecasts, South Punjab offices, YouTube and social sources are grouped under Admin knowledge settings',w.document.querySelectorAll('#st-knowledge a[href]').length>=9&&w.document.querySelector('#st-knowledge a[href*="pw_forecast"]')&&w.document.querySelector('#st-knowledge a[href*="press-releases"]')&&/South Punjab/.test(w.document.getElementById('st-knowledge').textContent)&&w.document.querySelector('#st-knowledge a[href*="youtube.com"]')&&!w.document.querySelector('#page-engine #st-knowledge'));
   check('cloud sign-in settings show only relevant account actions', !w.document.getElementById('afm-cloud-auth-fields')?.hidden && !w.document.getElementById('afm-cloud-sign-in')?.hidden && w.document.getElementById('afm-cloud-sign-out')?.hidden);
   ev(`showPage('datasync')`);
   check('Data Sync reset action is visible and the floating add button does not cover it',
@@ -281,6 +288,9 @@ JSDOM.fromFile(require('path').join(__dirname, '..', '..', process.argv[2] || ''
   // 6. backup: includes crop tracker + settings WITHOUT API keys; round-trips validation
   w.localStorage.setItem('afm_crop_tracker_v1', JSON.stringify({ plots: [{ id: 'p1' }] }));
   w.localStorage.setItem('afm_settings', JSON.stringify({ farmName: 'T', currency: 'AED', aiApiKey: 'SECRET-KEY', anthropicKey: 'SECRET2' }));
+  const loadedLegacySettings = ev(`FARM_SETTINGS.load()`);
+  const migratedSettings = JSON.parse(w.localStorage.getItem('afm_settings'));
+  check('loading old settings deletes retired AI credentials', !loadedLegacySettings.aiApiKey && !loadedLegacySettings.anthropicKey && !migratedSettings.aiApiKey && !migratedSettings.anthropicKey);
   const backupArtifact = await ev(`buildBackupBlob()`);
   const blobJson = await new Promise(r => { const fr = new w.FileReader(); fr.onload = () => r(fr.result); fr.readAsText(backupArtifact.blob); });
   const bk = JSON.parse(blobJson);

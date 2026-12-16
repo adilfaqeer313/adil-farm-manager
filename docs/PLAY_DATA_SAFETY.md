@@ -21,7 +21,7 @@ Prepared from the current Villicus app source. Re-check it whenever a feature, S
 
 | Question | Suggested answer |
 |---|---|
-| Does the app collect or share required user data types? | **Yes** if users enable cloud sync, use external location services, or request/enable AI guidance. Explain that these features are optional, identify the configured recipient, and describe the data each receives. |
+| Does the app collect or share required user data types? | **Yes** if users enable cloud sync or use external location services. Explain that these features are optional, identify the configured recipient, and describe the data each receives. The app has no external AI guidance service. |
 | Is data encrypted in transit? | **Yes** for app requests, which use HTTPS. Local backups are not encrypted. |
 | Can users request deletion? | **Yes only after you publish and operate a contact/deletion process for the configured cloud project.** Fill in the policy contact details first. Local-only records can be removed by deleting them or clearing/uninstalling app data; exported backup files must be deleted separately. |
 
@@ -29,17 +29,17 @@ Prepared from the current Villicus app source. Re-check it whenever a feature, S
 
 | Play data type | Declare? | Why / purpose |
 |---|---|---|
-| Location – precise and approximate | Yes if declaring external services | Coordinates are sent to Open-Meteo for weather. AI receives rounded coordinates when available. GeoMeasure map and place-search requests reveal the map area or place query to the selected map/geocoding service. App functionality. |
+| Location – precise and approximate | Yes if declaring external services | Coordinates are sent to Open-Meteo for weather. GeoMeasure map and place-search requests reveal the map area or place query to the selected map/geocoding service. App functionality. |
 | Personal info – name | Yes if cloud sync is available | Farm, partner, party, and owner names can be in the farm snapshot. App functionality. |
 | Personal info – email address | Yes if cloud sign-in is available | Supabase Auth account. Account management. |
 | Financial info – other financial info | Yes if cloud sync is available | Khata/ledger, settlement, and other financial records may be in the farm snapshot. App functionality. |
-| App activity / user-generated content | Yes if cloud sync is available or AI guidance is used | The cloud snapshot may include farm, field, cycle, harvest, activity, and price-book records. AI requests include structured crop/livestock context and any follow-up question the farmer enters. The AI context excludes names, tags, notes, finances and medical treatment details. App functionality. |
+| App activity / user-generated content | Yes if cloud sync is available | The cloud snapshot may include farm, field, cycle, harvest, activity, and price-book records. Farm Intelligence evaluates local farm records against the bundled, source-referenced knowledge library on the device; it does not send those records to an AI provider. App functionality. |
 | Photos and videos | Yes if cloud sync is available and users attach photos | Photos included in farm records may be uploaded as part of the snapshot. App functionality. |
 | Device IDs, browsing history, contacts, health, messages | No | Not collected by the app. |
 
 ### Sharing
 
-Supabase receives the farm snapshot only when a user signs in and creates or selects a farm. Farm owners can invite partners with one-time codes; an email-restricted invite opens the device's email app for the owner to send. Owners and editors can read and edit the entire farm snapshot; viewers can read it but cannot edit. All roles can see the full snapshot, including financial records. Open-Meteo receives weather coordinates. Nominatim receives place-search text or reverse-geocoding coordinates; map tile providers receive tile requests for the viewed area. The configured Gemini, Groq or OpenRouter provider receives the bounded AI context only after the user sends a reviewed request or enables automatic updates. AI API keys are sent in HTTPS authorization headers and remain outside farm backups/snapshots. These are feature providers, not advertising or analytics. Check each provider's current privacy, retention, model and quota terms before recommending it to users.
+Supabase receives the farm snapshot only when a user signs in and creates or selects a farm. Farm owners can invite partners with one-time codes; an email-restricted invite opens the device's email app for the owner to send. Owners and editors can read and edit the entire farm snapshot; viewers can read it but cannot edit. All roles can see the full snapshot, including financial records. Open-Meteo receives weather coordinates. Nominatim receives place-search text or reverse-geocoding coordinates; map tile providers receive tile requests for the viewed area. Farm Intelligence uses the bundled knowledge library and farm records locally. Knowledge update checks may retrieve versioned JSON files from the configured GitHub repository; they do not upload farm records. The app has no Gemini, Groq, OpenRouter, or other external AI request path, and legacy AI key fields are discarded when settings load or save. These are feature providers, not advertising or analytics.
 
 ## 3. Other Play Console items to verify
 

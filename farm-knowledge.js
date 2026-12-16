@@ -4,8 +4,8 @@
 (function (global) {
   'use strict';
   const DATA_CACHE_KEY = 'villicus_knowledge_cache_v1';
-  const DATA_UPDATE_URL = 'https://raw.githubusercontent.com/adildasti/adil-farm-manager/main/knowledge/crop-intelligence-database/villicus-crop-knowledge.json';
-  const OPERATION_UPDATE_URL = 'https://raw.githubusercontent.com/adildasti/adil-farm-manager/main/knowledge/crop-intelligence-database/crop-operation-library.json';
+  const DATA_UPDATE_URL = 'https://raw.githubusercontent.com/adilfaqeer313/adil-farm-manager/main/knowledge/crop-intelligence-database/villicus-crop-knowledge.json';
+  const OPERATION_UPDATE_URL = 'https://raw.githubusercontent.com/adilfaqeer313/adil-farm-manager/main/knowledge/crop-intelligence-database/crop-operation-library.json';
   const updateState = {origin:'packaged',lastChecked:'',lastUpdated:'',error:'',cacheSaved:false};
 
   function createKnowledgeApi(DATA) {

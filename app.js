@@ -1479,13 +1479,15 @@ function importData() {
 
         // Strip backup-only metadata keys before loading into S
         const { _geoMeasureSaved, _cropTracker, _settings, _backupVersion, _backupDate, _appVersion, _storageEngine, ...farmData } = parsed;
-        // Crop tracker + settings live outside the main store; restore them too (API keys are never in a backup, current ones are kept)
+        // Crop tracker + settings live outside the main store; restore them too.
         let needsReload = false;
         if(_cropTracker && typeof _cropTracker === 'object') { try { localStorage.setItem('afm_crop_tracker_v1', JSON.stringify(_cropTracker)); needsReload = true; } catch(_) { typeof afmLogHandled === 'function' && afmLogHandled('app:importData', _); } }
         if(_settings && typeof _settings === 'object') {
           try {
-            const cur = JSON.parse(localStorage.getItem('afm_settings') || '{}');
-            localStorage.setItem('afm_settings', JSON.stringify(Object.assign({}, _settings, { aiApiKey: cur.aiApiKey || '', anthropicKey: cur.anthropicKey || '' })));
+            const restoredSettings = Object.assign({}, _settings);
+            delete restoredSettings.aiApiKey;
+            delete restoredSettings.anthropicKey;
+            localStorage.setItem('afm_settings', JSON.stringify(restoredSettings));
             needsReload = true;
           } catch(_) { typeof afmLogHandled === 'function' && afmLogHandled('app:importData', _); }
         }
@@ -2227,6 +2229,31 @@ function renderDashIfActive() {
   if(document.getElementById('page-dash')?.classList.contains('active')) renderDash();
 }
 
+const CROP_WORKSPACE_ROUTES = new Set(['cycles','plans','tracker','crop-calendar','engine']);
+function ensureCropWorkspacePanels() {
+  const host=document.getElementById('crop-workspace-panels');
+  if(!host) return;
+  for(const route of ['plans','tracker','crop-calendar','engine']) {
+    const panel=document.getElementById('page-'+route);
+    if(!panel||panel.parentElement===host) continue;
+    panel.classList.remove('page','active');
+    panel.classList.add('crop-workspace-panel');
+    host.appendChild(panel);
+  }
+}
+
+function setCropWorkspaceTab(route) {
+  const selected=CROP_WORKSPACE_ROUTES.has(route)?route:'cycles';
+  document.querySelectorAll('#crop-workspace-panels .crop-workspace-panel').forEach(panel=>{
+    panel.classList.toggle('hidden',panel.id!==`page-${selected}`);
+  });
+  document.querySelectorAll('.crop-workspace-nav [data-crop-route]').forEach(tab=>{
+    const active=tab.dataset.cropRoute===selected;
+    tab.classList.toggle('active',active);
+    tab.setAttribute('aria-selected',String(active));
+  });
+}
+
 function showPage(p) {
   afmPushRouteHistory(p);
   // Perf: startViewTransition snapshots the entire page and lags in Android WebView; a plain switch is instant.
@@ -2242,17 +2269,21 @@ function showPageNow(p) {
     p = 'finance';
     if(typeof toast === 'function') toast('Join this farm to open your private financial records.');
   }
-  _afmCurrentRoute=String(p||'dash');
-  const wasAlreadyOpen = !!document.getElementById('page-'+p)?.classList.contains('active');   // closing a popup re-enters the same page
+  const route=String(p||'dash');
+  const isCropWorkspaceRoute=CROP_WORKSPACE_ROUTES.has(route);
+  if(isCropWorkspaceRoute) { ensureCropWorkspacePanels(); setCropWorkspaceTab(route); }
+  _afmCurrentRoute=route;
+  const displayPage=isCropWorkspaceRoute?'cycles':route;
+  const wasAlreadyOpen = !!document.getElementById('page-'+displayPage)?.classList.contains('active');   // closing a popup re-enters the same page
   document.querySelectorAll('.page').forEach(e => e.classList.remove('active'));
   document.querySelectorAll('.nb').forEach(e => e.classList.remove('active'));
-  const pg = document.getElementById('page-'+p);
+  const pg = document.getElementById('page-'+displayPage);
   if(pg) pg.classList.add('active');
   const navParent = {
     ledger:'operations', cycles:'operations', tasks:'operations', plans:'operations',
-    tracker:'operations', livestock:'operations', 'harvest-register':'operations', 'harvest-ledger':'operations', inventory:'admin',
+    tracker:'operations', engine:'operations', 'crop-calendar':'operations', livestock:'operations', 'harvest-register':'operations', 'harvest-ledger':'operations', inventory:'admin',
     analytics:'intelligence', weather:'intelligence', market:'intelligence',
-    engine:'intelligence', 'crop-calendar':'intelligence', 'wx-action-log':'intelligence',
+    'wx-action-log':'intelligence',
     cashflow:'finance', receivables:'finance', liab:'finance', khata:'finance', 'khata-party':'finance', settlement:'finance',
     'cycle-analytics':'finance', 'cycle-cost-log':'finance', 'bank-statement':'finance',
     'personal-expenses':'finance',
@@ -2260,7 +2291,7 @@ function showPageNow(p) {
     datasync:'admin', settings:'admin', nb:'admin'
   };
   const _fab = document.querySelector('.fab'); if(_fab) _fab.style.display = (p === 'khata' || p === 'khata-party' || p === 'livestock' || p === 'inventory' || p === 'settings' || p === 'datasync') ? 'none' : '';
-  const nb = document.getElementById('nav-'+(navParent[p] || p));
+  const nb = document.getElementById('nav-'+(navParent[route] || route));
   if(nb) nb.classList.add('active');
   window.scrollTo(0,0);
   if(p==='dash') renderDash();
@@ -2270,7 +2301,7 @@ function showPageNow(p) {
   if(p==='intelligence') renderIntelligenceHub();
   if(p==='admin') renderAdminHub();
   if(p==='ledger') renderLedger();
-  if(p==='cycles') renderCycles();
+  if(isCropWorkspaceRoute) renderCycles();
   if(p==='tasks') renderTasksPage();
   if(p==='analytics') { renderAnalytics(); renderAnalyticsEnhanced(); }
   if(p==='mgmt') renderMgmt(wasAlreadyOpen ? mgmtSection : 'fields');   // keep the Units / Partners / Crops tab you were on
@@ -2283,6 +2314,8 @@ function showPageNow(p) {
       renderFertPage(); renderSavedFertPlans();
     }
   }
+  if(p==='tracker' && typeof CROP_TRACKER!=='undefined') CROP_TRACKER.renderTrackerPage();
+  if(p==='engine' && typeof FARM_ADVISOR!=='undefined') FARM_ADVISOR.renderIntelligencePage();
   if(p==='nb') { renderNotes(); renderReminders(); }
   if(p==='cycle-analytics') renderCycleAnalyticsPage();
   if(p==='inventory') renderInventory();
