@@ -416,7 +416,7 @@ const FARM_SETTINGS = (() => {
           <input class="fi" id="st-farmname" value="${esc(s.farmName)}" placeholder="e.g. Khan Farms, Green Valley">
         </div>
         <div class="fg">
-          <label class="fl">Location Label <span style="font-size:12px;color:var(--g4)">(shown in header)</span></label>
+          <label class="fl">Location Label <span  class="u-meta">(shown in header)</span></label>
           <input class="fi" id="st-subtitle" value="${esc(s.farmSubtitle || s.locationName)}" placeholder="e.g. Town, region">
         </div>
         <div class="fg">
@@ -424,7 +424,7 @@ const FARM_SETTINGS = (() => {
           <input class="fi" id="st-ownername" value="${esc(s.ownerName)}" placeholder="Your name">
         </div>
         <div class="fg">
-          <label class="fl">Season Label <span style="font-size:12px;color:var(--g4)">(leave blank = automatic)</span></label>
+          <label class="fl">Season Label <span  class="u-meta">(leave blank = automatic)</span></label>
           <input class="fi" id="st-season" value="${esc(s.season || '')}" placeholder="Automatic: ${esc(typeof afmDefaultSeason === 'function' ? afmDefaultSeason() : 'Kharif / Rabi')}">
         </div>
         <div class="fg">
@@ -474,21 +474,21 @@ const FARM_SETTINGS = (() => {
         <div style="font-size:12px;color:var(--g4);text-align:center;margin-bottom:8px">— or search manually —</div>
 
         <div style="display:flex;gap:8px;margin-bottom:8px">
-          <input class="fi" id="st-location-search" placeholder="Type city / village name..." style="flex:1">
+          <input class="fi u-flex-1" id="st-location-search" placeholder="Type city / village name..." >
           <button class="btn-s" style="white-space:nowrap" onclick="FARM_SETTINGS.searchLocation()">Search</button>
         </div>
         <div id="st-location-results"></div>
 
-        <div class="frow" style="margin-top:8px">
+        <div class="frow u-mt-8" >
           <div class="fg"><label class="fl">Latitude</label><input class="fi" id="st-lat" type="number" step="0.0001" value="${s.latitude??''}" placeholder="e.g. 30.1234"></div>
           <div class="fg"><label class="fl">Longitude</label><input class="fi" id="st-lon" type="number" step="0.0001" value="${s.longitude??''}" placeholder="e.g. 71.1234"></div>
         </div>
-        <div class="fg"><label class="fl">Location Name <span style="font-size:12px;color:var(--g4)">(for weather display)</span></label><input class="fi" id="st-locname" value="${esc(s.locationName)}" placeholder="e.g. Town, region"></div>
+        <div class="fg"><label class="fl">Location Name <span  class="u-meta">(for weather display)</span></label><input class="fi" id="st-locname" value="${esc(s.locationName)}" placeholder="e.g. Town, region"></div>
 
-        <div class="fg" style="margin-top:6px">
+        <div class="fg u-mt-6" >
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px">
             <input type="checkbox" id="st-saline" ${s.salineWaterMode?'checked':''} style="width:16px;height:16px;accent-color:var(--bl)">
-            <span><strong>Flag irrigation-water quality for review</strong><br><span style="font-size:12px;color:var(--g4)">Shows a reminder to review current water tests and local guidance on rice cycles; it does not calculate a blending rate</span></span>
+            <span><strong>Flag irrigation-water quality for review</strong><br><span  class="u-meta">Shows a reminder to review current water tests and local guidance on rice cycles; it does not calculate a blending rate</span></span>
           </label>
         </div>
 
@@ -517,8 +517,8 @@ const FARM_SETTINGS = (() => {
           <button class="btn-s" id="afm-cloud-sync-now" onclick="AFM_CLOUD.syncNow()">Sync now</button>
           <button class="btn-s" id="afm-cloud-sign-out" onclick="AFM_CLOUD.signOut()">Sign out</button>
         </div>
-        <div id="afm-cloud-farms" style="margin-top:10px"></div>
-        <div id="afm-cloud-conflict" style="margin-top:8px"></div>
+        <div id="afm-cloud-farms"  class="u-mt-10"></div>
+        <div id="afm-cloud-conflict"  class="u-mt-8"></div>
       </div>
 
       <!-- Setup Status -->
@@ -586,8 +586,8 @@ const FARM_SETTINGS = (() => {
       <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--g1);cursor:pointer" onclick="FARM_SETTINGS.selectGeoResult(${Number(r.lat) || 0}, ${Number(r.lon) || 0}, ${jsq(r.displayName)})">
         <div style="font-size:20px">📍</div>
         <div>
-          <div style="font-size:13px;font-weight:600">${esc(r.displayName)}</div>
-          <div style="font-size:12px;color:var(--g4)">${r.lat.toFixed(4)}°N, ${r.lon.toFixed(4)}°E</div>
+          <div  class="u-label-strong">${esc(r.displayName)}</div>
+          <div  class="u-meta">${r.lat.toFixed(4)}°N, ${r.lon.toFixed(4)}°E</div>
         </div>
       </div>`).join('');
   }

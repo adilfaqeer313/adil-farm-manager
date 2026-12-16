@@ -1,11 +1,7 @@
-/* Villicus - accessible names for icon-only buttons.
- *
- * Most of the UI is generated from JavaScript templates, so instead of hand-editing every button this
- * file watches the page and gives any button that has NO readable text (just an icon such as "x", a plus
- * sign, an arrow or an emoji) an aria-label. Screen readers (TalkBack) then announce "Delete" instead of
- * "button". Buttons that already have text, a title, or an aria-label are never touched.
- *
- * To control a specific button's name, add aria-label="..." to it yourself - that always wins.
+/* Villicus accessibility support for generated controls.
+ * Adds keyboard behavior and semantics to click-only cards, gives icon-only actions
+ * readable names, keeps toggle state in sync, and names generated form fields when
+ * their template omitted a visible label. Explicit author-provided names win.
  */
 (function () {
   'use strict';
@@ -90,17 +86,142 @@
     if (label) el.setAttribute('aria-label', label);
   }
 
+  function nativeControl(el) {
+    if (!el) return false;
+    if (el.tagName === 'A') return el.hasAttribute('href');
+    return /^(BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(el.tagName);
+  }
+
+  function isModalBackdrop(el) {
+    return !!(el && ((el.classList && el.classList.contains('modal-overlay')) || el.hasAttribute('data-modal-backdrop')));
+  }
+
+  function enhanceInteractive(el) {
+    if (!el || !el.matches || !el.matches('[onclick]') || nativeControl(el)) return;
+    // Backdrop clicks dismiss an open sheet, but the close button inside the sheet
+    // is the keyboard-accessible action. A dialog backdrop is not itself a button.
+    if (isModalBackdrop(el)) return;
+    // Do not create an interactive parent around nested controls.
+    if (el.querySelector('button,a[href],input,select,textarea,[tabindex],[role="button"]')) return;
+    if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+    if (/^(button|checkbox)$/.test(el.getAttribute('role')) && !el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+    if (el.getAttribute('role') === 'checkbox' && !el.hasAttribute('aria-checked')) {
+      el.setAttribute('aria-checked', el.classList.contains('active') || el.classList.contains('selected') ? 'true' : 'false');
+    }
+    if (el.getAttribute('role') === 'button' || el.getAttribute('role') === 'checkbox') {
+      enhanceElement(el);
+      syncToggleState(el);
+    }
+  }
+
+  function syncToggleState(el) {
+    if (!el || !el.matches || !el.matches('.fp, .section-tab, .stab, .ls-frac, .atb, .fchip') || el.getAttribute('role') === 'checkbox') return;
+    var selected = el.classList.contains('active') || el.classList.contains('selected');
+    el.setAttribute('aria-pressed', selected ? 'true' : 'false');
+  }
+
+  function hasFieldName(el) {
+    if (el.hasAttribute('aria-label') || el.hasAttribute('aria-labelledby') || el.hasAttribute('title')) return true;
+    if (el.labels && el.labels.length) return true;
+    if (!el.id) return false;
+    var labels = document.getElementsByTagName('label');
+    for (var i = 0; i < labels.length; i++) if (labels[i].htmlFor === el.id) return true;
+    return false;
+  }
+
+  function fieldName(el) {
+    var group = el.closest && el.closest('.fg, .field-group, .form-group, .filter-group');
+    var label = group && group.querySelector('label, .fl, .so-label');
+    var text = label && visibleText(label);
+    if (text) return text;
+    if (el.getAttribute('placeholder')) return el.getAttribute('placeholder').replace(/[🔍🔎]/g, '').trim();
+    if (el.id) return words(el.id);
+    if (el.name) return words(el.name);
+    return el.tagName === 'SELECT' ? 'Choose an option' : 'Enter a value';
+  }
+
+  function enhanceFormControl(el) {
+    if (!el || !/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) || el.type === 'hidden' || hasFieldName(el)) return;
+    var name = fieldName(el);
+    if (name) el.setAttribute('aria-label', name);
+  }
+
   function enhance(root) {
     if (!root || root.nodeType !== 1) return;
+    enhanceInteractive(root);
+    enhanceFormControl(root);
     if (root.matches && root.matches('button, [role="button"]')) enhanceElement(root);
-    var list = root.querySelectorAll ? root.querySelectorAll('button, [role="button"]') : [];
-    for (var i = 0; i < list.length; i++) enhanceElement(list[i]);
+    var list = root.querySelectorAll ? root.querySelectorAll('[onclick], button, [role="button"], input, select, textarea') : [];
+    for (var i = 0; i < list.length; i++) {
+      enhanceInteractive(list[i]);
+      enhanceFormControl(list[i]);
+      syncToggleState(list[i]);
+      if (list[i].matches('button, [role="button"]')) enhanceElement(list[i]);
+    }
   }
+
+  function keyboardTarget(event) {
+    var el = event.target && event.target.closest ? event.target.closest('[role="button"][onclick][tabindex="0"], [role="tab"][onclick][tabindex="0"], [role="link"][onclick][tabindex="0"], [role="checkbox"][onclick][tabindex="0"]') : null;
+    // A child control or inline key handler owns activation when present.
+    return el && event.target === el && !el.hasAttribute('onkeydown') ? el : null;
+  }
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    var el = keyboardTarget(event);
+    if (!el || el.getAttribute('aria-disabled') === 'true') return;
+    if (event.key === ' ' && el.getAttribute('role') === 'link') return;
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      if (!event.repeat) el.click();
+    } else {
+      event.preventDefault();
+      el.__afmSpaceKeyDown = true;
+    }
+  });
+
+  document.addEventListener('keyup', function (event) {
+    if (event.key !== ' ') return;
+    var el = keyboardTarget(event);
+    if (!el || !el.__afmSpaceKeyDown) return;
+    event.preventDefault();
+    el.__afmSpaceKeyDown = false;
+    if (el.getAttribute('aria-disabled') !== 'true') el.click();
+  });
 
   // Count of buttons that still have no accessible name (used by tests).
   window.afmUnlabelledButtons = function () {
     var out = [], list = document.querySelectorAll('button, [role="button"]');
     for (var i = 0; i < list.length; i++) if (needsLabel(list[i])) out.push(list[i]);
+    return out.length;
+  };
+
+  function unkeyboardableClickControlList() {
+    var out = [], list = document.querySelectorAll('[onclick]');
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      enhanceInteractive(el);
+      if (nativeControl(el) || isModalBackdrop(el)) continue;
+      if (!['button', 'link', 'tab', 'checkbox'].includes(el.getAttribute('role')) || el.getAttribute('tabindex') !== '0') out.push(el);
+    }
+    return out;
+  }
+
+  window.afmUnkeyboardableClickControls = function () {
+    return unkeyboardableClickControlList().length;
+  };
+
+  window.afmUnkeyboardableClickControlDetails = function () {
+    return unkeyboardableClickControlList().map(function (el) {
+      return { tag: el.tagName, id: el.id || '', className: typeof el.className === 'string' ? el.className : '', role: el.getAttribute('role'), tabindex: el.getAttribute('tabindex'), onclick: (el.getAttribute('onclick') || '').slice(0, 100) };
+    });
+  };
+
+  window.afmUnlabelledFormControls = function () {
+    var out = [], list = document.querySelectorAll('input, select, textarea');
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].type !== 'hidden' && !hasFieldName(list[i])) out.push(list[i]);
+    }
     return out.length;
   };
 
@@ -116,6 +237,7 @@
     if (typeof MutationObserver === 'undefined') return;
     new MutationObserver(function (mutations) {
       for (var i = 0; i < mutations.length; i++) {
+        if (mutations[i].type === 'attributes' && mutations[i].target.nodeType === 1) queue.push(mutations[i].target);
         var added = mutations[i].addedNodes;
         for (var j = 0; j < added.length; j++) if (added[j].nodeType === 1) queue.push(added[j]);
       }
@@ -123,7 +245,7 @@
         scheduled = true;
         (window.requestAnimationFrame || setTimeout)(flush, 16);
       }
-    }).observe(document.body, { childList: true, subtree: true });
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

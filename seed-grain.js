@@ -121,7 +121,7 @@ function sgOpenEntry(kind, id) {
   _sg = {id: editing ? editing.id : '', kind};
   const seed = kind === 'seed';
   const cropOpts = (S.crops || []).map(c => `<option value="${esc(c.id)}" ${String(e.cropId) === String(c.id) ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
-  const fieldChecks = (S.fields || []).map(f => `<label style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--g1);cursor:pointer"><input type="checkbox" class="sg-fchk" value="${esc(f.id)}" ${(e.fieldIds || []).some(x => String(x) === String(f.id)) ? 'checked' : ''} onchange="sgFillCycles()" style="width:18px;height:18px;accent-color:var(--gm)"><span style="font-size:13px">${esc(f.name)} <span style="color:var(--g4)">${esc(f.acres)} ac</span></span></label>`).join('');
+  const fieldChecks = (S.fields || []).map(f => `<label style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--g1);cursor:pointer"><input type="checkbox" class="sg-fchk u-check" value="${esc(f.id)}" ${(e.fieldIds || []).some(x => String(x) === String(f.id)) ? 'checked' : ''} onchange="sgFillCycles()" ><span style="font-size:13px">${esc(f.name)} <span  class="u-muted">${esc(f.acres)} ac</span></span></label>`).join('');
   document.getElementById('generic-modal-title').textContent = (editing ? 'Edit ' : 'Add ') + (seed ? 'seed (kg)' : 'grain expense (kg)');
   document.getElementById('generic-modal-body').innerHTML = `
     <div style="font-size:12px;color:var(--g4);margin-bottom:8px">${seed
@@ -138,7 +138,7 @@ function sgOpenEntry(kind, id) {
     <div class="fg"><label class="fl">Note</label><input class="fi" id="sg-note" value="${esc(e.note || '')}" placeholder="optional"></div>
     <div id="sg-err" class="hf-calc hf-err hidden"></div>
     <button class="btn-p mt8" onclick="sgSaveEntry()">${editing ? 'Save' : 'Add'}</button>
-    ${editing ? `<button class="btn-s" style="color:var(--rd)" onclick="sgDeleteEntry(${jsq(editing.id)})">Delete this record</button>` : ''}
+    ${editing ? `<button class="btn-s u-danger"  onclick="sgDeleteEntry(${jsq(editing.id)})">Delete this record</button>` : ''}
     <button class="btn-s" onclick="closeGenericModal()">Cancel</button>`;
   document.getElementById('generic-modal').classList.remove('hidden');
   sgFillCycles(e.cycleId);
@@ -297,7 +297,7 @@ function sgRenderLedgerSection() {
   const el = document.getElementById('sg-ledger-section');
   if(!el) return;
   const list = sgEntries().sort((a, b) => (a.kind === b.kind ? (b.date || '').localeCompare(a.date || '') : a.kind === 'seed' ? -1 : 1));
-  const head = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><div style="font-weight:800;font-size:14px">🌱 Seed &amp; Grain (kg)</div><div style="font-size:12px;color:var(--g4)">Not money. Take seed back first, then grain expenses, before dividing the remainder.</div></div>
+  const head = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><div style="font-weight:800;font-size:14px">🌱 Seed &amp; Grain (kg)</div><div  class="u-meta">Not money. Take seed back first, then grain expenses, before dividing the remainder.</div></div>
       <div style="display:flex;gap:6px"><button class="mini-action" onclick="sgOpenEntry('seed')">＋ Seed</button><button class="mini-action" onclick="sgOpenEntry('expense')">＋ Grain expense</button></div></div>`;
   if(!list.length) { el.innerHTML = `<div class="card-sm" style="margin:8px 12px">${head}</div>`; return; }
   const t = sgTotals();
@@ -312,7 +312,7 @@ function sgRenderLedgerSection() {
       const state = st.complete ? '<span style="color:#2e7d32;font-weight:700">taken from the harvest ✓</span>'
         : `${sgKg(st.taken)} of ${sgKg(e.kg)} kg taken${e.settleInMoney ? ` · <b style="color:#856404">${sgKg(st.left)} kg to be paid in money</b>` : ` · <b style="color:#856404">${sgKg(st.left)} kg still to take</b>`}`;
       return `<div style="border-top:1px solid var(--g1);padding:8px 0">
-        <div style="display:flex;justify-content:space-between;gap:8px"><div><b>${e.kind === 'seed' ? '🌱 ' + esc(hfPartyName(e.partnerId || 'owner')) + ' gave seed' : '🌾 Grain expense: ' + esc(e.payee)}</b><div style="font-size:12px;color:var(--g4)">${fmtDate(e.date)} · ${esc(e.crop)} · ${esc((e.fields || []).join(', '))}${e.note ? ' · ' + esc(e.note) : ''}</div></div><b style="white-space:nowrap">${sgKg(e.kg)} kg</b></div>
+        <div  class="u-row-between"><div><b>${e.kind === 'seed' ? '🌱 ' + esc(hfPartyName(e.partnerId || 'owner')) + ' gave seed' : '🌾 Grain expense: ' + esc(e.payee)}</b><div  class="u-meta">${fmtDate(e.date)} · ${esc(e.crop)} · ${esc((e.fields || []).join(', '))}${e.note ? ' · ' + esc(e.note) : ''}</div></div><b style="white-space:nowrap">${sgKg(e.kg)} kg</b></div>
         <div style="font-size:12px;margin-top:3px">${state}</div>
         <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="mini-action" ${seedFirst ? 'disabled' : ''} onclick="sgOpenTake(${jsq(e.id)})">${seedFirst ? 'Take seed first' : st.taken > 0 ? 'Change what is taken' : 'Take from harvest'}</button>${e.kind === 'seed' && (e.settleInMoney || !st.complete) ? `<button class="mini-action" onclick="sgToggleMoney(${jsq(e.id)})">${e.settleInMoney ? 'Take in grain again' : 'Pay the rest in money'}</button>` : ''}<button class="mini-action" onclick="sgOpenEntry('', ${jsq(e.id)})">Edit</button></div></div>`;
     }).join('')}</div>`;
@@ -323,7 +323,7 @@ function sgAccountsHtml() {
   const accs = sgAccounts();
   if(!accs.length) return '';
   return '<div class="hf-sect">Seed &amp; grain account (kg)</div>' + accs.map(a => {
-    const line = (label, kg, extra, strong) => `<tr><td>${label}</td><td style="text-align:right">${strong ? '<b>' : ''}${kg}${strong ? '</b>' : ''}</td><td style="color:var(--g4);font-size:12px">${extra || ''}</td></tr>`;
+    const line = (label, kg, extra, strong) => `<tr><td>${label}</td><td  class="u-text-right">${strong ? '<b>' : ''}${kg}${strong ? '</b>' : ''}</td><td style="color:var(--g4);font-size:12px">${extra || ''}</td></tr>`;
     const seedRows = a.seed.map(x => line(`− Seed back to ${esc(hfPartyName(x.entry.partnerId || 'owner'))}`, sgKg(x.status.taken) + ' kg',
       `${sgKg(x.status.taken)} of ${sgKg(x.entry.kg)} kg taken${x.status.left > 0.0005 ? ` · ${sgKg(x.status.left)} kg ${x.entry.settleInMoney ? 'to pay in money' : 'still to take'}` : ''}`)).join('');
     const expRows = a.expenses.map(x => line(`− ${esc(x.entry.payee || 'Grain expense')}`, sgKg(x.status.taken) + ' kg',

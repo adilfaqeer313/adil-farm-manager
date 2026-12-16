@@ -563,7 +563,7 @@ const ENGINE = {};
     const s = getStateV2();
     const items = s.dailyTimeline.filter(e => !e.logged).slice(0, 4);
     if(!items.length) {
-      el.innerHTML = '<div style="font-size:12px;color:var(--g4);padding:8px 0">No region-validated automatic field actions are available for these records yet. Review source-linked guidance and log field observations.</div>';
+      el.innerHTML = '<div  class="u-meta-block">No region-validated automatic field actions are available for these records yet. Review source-linked guidance and log field observations.</div>';
       return;
     }
     el.innerHTML = items.map(e => {
@@ -670,9 +670,9 @@ const ENGINE = {};
     const urgentFiltered = pending.filter(e => e.severity === 'HIGH').length;
     const cycleCount = activeOpsCycles(s).length;
     let html = filterHtml + `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 12px">
-      <div style="background:#fff;border:1px solid var(--g2);border-radius:9px;padding:8px;text-align:center"><div style="font-size:16px;font-weight:800;color:var(--rd)">${urgentFiltered}</div><div style="font-size:12px;color:var(--g4)">Urgent</div></div>
-      <div style="background:#fff;border:1px solid var(--g2);border-radius:9px;padding:8px;text-align:center"><div style="font-size:16px;font-weight:800;color:var(--gm)">${cycleCount}</div><div style="font-size:12px;color:var(--g4)">Cycles</div></div>
-      <div style="background:#fff;border:1px solid var(--g2);border-radius:9px;padding:8px;text-align:center"><div style="font-size:16px;font-weight:800;color:var(--bl)">${filteredObservationCount()}</div><div style="font-size:12px;color:var(--g4)">Field Logs</div></div>
+      <div style="background:#fff;border:1px solid var(--g2);border-radius:9px;padding:8px;text-align:center"><div style="font-size:16px;font-weight:800;color:var(--rd)">${urgentFiltered}</div><div  class="u-meta">Urgent</div></div>
+      <div style="background:#fff;border:1px solid var(--g2);border-radius:9px;padding:8px;text-align:center"><div style="font-size:16px;font-weight:800;color:var(--gm)">${cycleCount}</div><div  class="u-meta">Cycles</div></div>
+      <div style="background:#fff;border:1px solid var(--g2);border-radius:9px;padding:8px;text-align:center"><div style="font-size:16px;font-weight:800;color:var(--bl)">${filteredObservationCount()}</div><div  class="u-meta">Field Logs</div></div>
     </div>`;
     if(todayItems.length) html += '<div style="font-size:12px;font-weight:800;color:var(--rd);text-transform:uppercase;padding:10px 16px 6px">Today / Overdue</div>' + todayItems.map(renderEventCard).join('');
     if(upcoming.length) html += '<div style="font-size:12px;font-weight:800;color:var(--g4);text-transform:uppercase;padding:10px 16px 6px">Upcoming</div>' + upcoming.slice(0, 20).map(renderEventCard).join('');
@@ -684,11 +684,11 @@ const ENGINE = {};
     const meta = TYPE_META[e.type] || {icon:'•', label:e.type};
     return `<div style="background:${st.bg};border-left:3px solid ${st.border};border-radius:10px;padding:11px 12px;margin:0 12px 7px">
       <div style="display:flex;gap:8px;align-items:flex-start">
-        <div style="flex:1;min-width:0">
+        <div  class="u-flex-1-min-0">
           <div style="font-size:12px;font-weight:800;color:${st.text}">${meta.icon} ${escHtml(e.title)}</div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px">
             ${e.crop ? `<span style="font-size:12px;background:var(--gp);color:var(--gm);border-radius:9px;padding:2px 7px">${escHtml(e.crop)}</span>` : ''}
-            ${e.fields.length ? `<span style="font-size:12px;color:var(--g4)">${escHtml(e.fields.join(', '))}</span>` : ''}
+            ${e.fields.length ? `<span  class="u-meta">${escHtml(e.fields.join(', '))}</span>` : ''}
             ${e.logged ? '<span style="font-size:12px;background:var(--gp);color:var(--gm);border-radius:9px;padding:2px 7px">logged</span>' : ''}
           </div>
           <div style="font-size:12px;color:var(--g7);margin-top:4px;line-height:1.5">${escHtml(e.detail)}</div>
@@ -725,21 +725,21 @@ const ENGINE = {};
     el.innerHTML = sections.map(([key, title, color]) => {
       const list = s.multiCalendar[key] || [];
       if(!list.length) {
-        return `<div style="margin-bottom:8px">
+        return `<div  class="u-mb-8">
           <div style="font-size:12px;font-weight:800;text-transform:uppercase;padding:12px 16px 6px;color:var(--g4)">${title}</div>
           <div style="background:#fff;border-left:3px solid ${color};border-radius:8px;padding:9px 12px;margin:0 12px 5px">
             <div style="font-size:12px;font-weight:700;color:var(--g4)">No active events</div>
-            <div style="font-size:12px;color:var(--g4);margin-top:2px">This calendar will populate from crop cycles, field logs, weather, and ledger activity.</div>
+            <div  class="u-meta-mt-2">This calendar will populate from crop cycles, field logs, weather, and ledger activity.</div>
           </div>
         </div>`;
       }
-      return `<div style="margin-bottom:8px">
+      return `<div  class="u-mb-8">
         <div style="font-size:12px;font-weight:800;text-transform:uppercase;padding:12px 16px 6px;color:var(--g4)">${title}</div>
         ${list.slice(0, 8).map(item => `<div style="background:#fff;border-left:3px solid ${color};border-radius:8px;padding:9px 12px;margin:0 12px 5px">
-          <div style="display:flex;justify-content:space-between;gap:8px">
-            <div style="flex:1;min-width:0">
+          <div  class="u-row-between">
+            <div  class="u-flex-1-min-0">
               <div style="font-size:12px;font-weight:800;color:var(--g7)">${escHtml(item.label)}${item.logged ? ' <span style="font-size:12px;color:var(--gm)">logged</span>' : ''}</div>
-              <div style="font-size:12px;color:var(--g4);margin-top:2px">${escHtml(item.detail || '')}</div>
+              <div  class="u-meta-mt-2">${escHtml(item.detail || '')}</div>
               ${item.fields?.length ? `<div style="font-size:12px;color:var(--gl);margin-top:2px">${escHtml(item.fields.join(', '))}</div>` : ''}
             </div>
             <div style="font-size:12px;font-weight:800;color:${color};white-space:nowrap">${fmtDateShort(item.date)}</div>
@@ -758,8 +758,8 @@ const ENGINE = {};
       const c = cc.cycle, st = cc.stages, prof = profile(c.crop), obs = cc.actual.lastObservation;
       return `<div class="card" style="margin:0 12px 10px">
         <div style="display:flex;justify-content:space-between;gap:10px">
-          <div><div style="font-size:15px;font-weight:800">${cropEmoji(c.crop)} ${escHtml(c.crop)}</div><div style="font-size:12px;color:var(--g4)">${escHtml(c.fields.join(', '))}</div></div>
-          <div style="text-align:right"><div style="font-size:12px;font-weight:800;color:var(--bl)">${escHtml(st.currentStage)}</div><div style="font-size:12px;color:var(--g4)">${st.referenceOnly?'Reference stage · verify in field<br>':''}Day ${st.daysSinceSow ?? '-'}</div></div>
+          <div><div style="font-size:15px;font-weight:800">${cropEmoji(c.crop)} ${escHtml(c.crop)}</div><div  class="u-meta">${escHtml(c.fields.join(', '))}</div></div>
+          <div  class="u-text-right"><div style="font-size:12px;font-weight:800;color:var(--bl)">${escHtml(st.currentStage)}</div><div  class="u-meta">${st.referenceOnly?'Reference stage · verify in field<br>':''}Day ${st.daysSinceSow ?? '-'}</div></div>
         </div>
         <div style="height:6px;background:var(--g2);border-radius:4px;margin:9px 0 4px;overflow:hidden"><div style="height:100%;width:${st.stageProgress}%;background:var(--gl)"></div></div>
         <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--g4)"><span>${st.stageProgress}% complete</span><span>${st.daysToHarvest !== null ? st.daysToHarvest + 'd to harvest' : 'Harvest not set'}</span></div>
@@ -780,7 +780,7 @@ const ENGINE = {};
       return;
     }
     const warnHtml = s.resistanceData.warnings.length ? '<div style="font-size:12px;font-weight:800;color:var(--rd);text-transform:uppercase;padding:12px 16px 6px">Warnings</div>' + s.resistanceData.warnings.map(w => `<div style="background:var(--rl);border-left:3px solid var(--rd);border-radius:8px;padding:10px 12px;margin:0 12px 6px"><div style="font-size:12px;font-weight:800;color:var(--rd)">${escHtml(w.group)} x${w.count}</div><div style="font-size:12px;color:var(--g7)">${escHtml(w.message)}</div></div>`).join('') : '';
-    el.innerHTML = warnHtml + '<div style="font-size:12px;font-weight:800;color:var(--g4);text-transform:uppercase;padding:12px 16px 6px">Chemistry Memory</div>' + recs.map(r => `<div class="card-sm" style="margin:0 12px 6px"><div style="font-size:12px;font-weight:800">${escHtml(r.field)} · ${escHtml(r.crop)}</div><div style="font-size:12px;color:var(--g4);margin-top:2px">${r.sprayCount} sprays · Last ${r.lastSprayDate ? fmtDateShort(r.lastSprayDate) : '-'}</div><div style="font-size:12px;color:var(--g7);margin-top:4px">${escHtml(r.chemicals.join(', ') || 'No chemical parsed')}</div><div style="font-size:12px;color:var(--g4);margin-top:2px">${escHtml(Object.entries(r.groups).map(([g,c]) => `${g} x${c}`).join(', '))}</div></div>`).join('');
+    el.innerHTML = warnHtml + '<div style="font-size:12px;font-weight:800;color:var(--g4);text-transform:uppercase;padding:12px 16px 6px">Chemistry Memory</div>' + recs.map(r => `<div class="card-sm" style="margin:0 12px 6px"><div style="font-size:12px;font-weight:800">${escHtml(r.field)} · ${escHtml(r.crop)}</div><div  class="u-meta-mt-2">${r.sprayCount} sprays · Last ${r.lastSprayDate ? fmtDateShort(r.lastSprayDate) : '-'}</div><div style="font-size:12px;color:var(--g7);margin-top:4px">${escHtml(r.chemicals.join(', ') || 'No chemical parsed')}</div><div  class="u-meta-mt-2">${escHtml(Object.entries(r.groups).map(([g,c]) => `${g} x${c}`).join(', '))}</div></div>`).join('');
   }
 
   function renderFieldLog(el, s) {
@@ -790,10 +790,10 @@ const ENGINE = {};
       return;
     }
     el.innerHTML = logs.map(o => `<div class="card-sm" style="margin:0 12px 6px;border-left:3px solid ${o.thresholdExceeded ? 'var(--rd)' : 'var(--gl)'}">
-      <div style="display:flex;justify-content:space-between;gap:8px">
-        <div style="flex:1;min-width:0">
+      <div  class="u-row-between">
+        <div  class="u-flex-1-min-0">
           <div style="font-size:12px;font-weight:800">${escHtml(o.kind || 'Field Log')}${o.pest ? ' · ' + escHtml(o.pest) : ''}</div>
-          <div style="font-size:12px;color:var(--g4);margin-top:2px">${escHtml(o.crop || '')}${o.fields?.length ? ' · ' + escHtml(o.fields.join(', ')) : ''}</div>
+          <div  class="u-meta-mt-2">${escHtml(o.crop || '')}${o.fields?.length ? ' · ' + escHtml(o.fields.join(', ')) : ''}</div>
           ${o.note ? `<div style="font-size:12px;color:var(--g7);line-height:1.45;margin-top:4px">${escHtml(o.note)}</div>` : ''}
           <div style="font-size:12px;color:${o.thresholdExceeded ? 'var(--rd)' : 'var(--gm)'};font-weight:800;margin-top:3px">${o.thresholdExceeded ? 'Threshold exceeded' : 'Below threshold / checked'}</div>
         </div>

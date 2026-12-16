@@ -206,7 +206,7 @@ function bankOpenAccount(accountId) {
     <div class="fg"><label class="fl">Opening balance date</label><input class="fi" type="date" id="bank-account-opening-date" value="${esc(openingDate)}" ${openingLocked ? 'disabled' : ''}></div>
     <div class="settlement-detail-muted">Enter a negative balance if the account is overdrawn. Opening balances are locked after the account has been reconciled.</div>
     <button class="btn-p" onclick="bankSaveAccount(${jsq(account?.id || '')})">Save account</button>
-    ${account ? `<button class="btn-s" style="color:var(--rd)" onclick="bankDeleteAccount(${jsq(account.id)})">Delete empty account</button>` : ''}
+    ${account ? `<button class="btn-s u-danger"  onclick="bankDeleteAccount(${jsq(account.id)})">Delete empty account</button>` : ''}
     <button class="btn-s" onclick="closeGenericModal()">Cancel</button>`;
   document.getElementById('generic-modal').classList.remove('hidden');
 }
@@ -286,7 +286,7 @@ function bankOpenTransaction(transactionId) {
   }
   if(tx && tx.transferId) {
     document.getElementById('generic-modal-title').textContent = 'Own-account transfer';
-    document.getElementById('generic-modal-body').innerHTML = `<div class="settlement-detail-card"><div class="settlement-detail-heading">${fmtRs(tx.amount)} · ${esc(fmtDate(tx.date))}</div><div class="settlement-detail-muted">${esc(tx.description || 'Transfer between your accounts')} · Paired transfer entries are kept together.</div></div><button class="btn-s" style="color:var(--rd)" onclick="bankDeleteTransaction(${jsq(tx.id)})">Delete both transfer entries</button><button class="btn-s" onclick="closeGenericModal()">Close</button>`;
+    document.getElementById('generic-modal-body').innerHTML = `<div class="settlement-detail-card"><div class="settlement-detail-heading">${fmtRs(tx.amount)} · ${esc(fmtDate(tx.date))}</div><div class="settlement-detail-muted">${esc(tx.description || 'Transfer between your accounts')} · Paired transfer entries are kept together.</div></div><button class="btn-s u-danger"  onclick="bankDeleteTransaction(${jsq(tx.id)})">Delete both transfer entries</button><button class="btn-s" onclick="closeGenericModal()">Close</button>`;
     document.getElementById('generic-modal').classList.remove('hidden');
     return;
   }
@@ -312,7 +312,7 @@ function bankOpenTransaction(transactionId) {
   }
   if(tx) {
     document.getElementById('generic-modal-title').textContent = 'Bank transaction details';
-    document.getElementById('generic-modal-body').innerHTML = `<div class="settlement-detail-card"><div class="settlement-detail-heading">${esc(tx.description || bankKindLabel(tx))}</div><div class="settlement-detail-muted">${esc(fmtDate(tx.date))} · ${esc(bankAccount(tx.accountId)?.name || 'Bank account')} · ${esc(bankCategoryLabel(tx))}</div><div style="font-weight:700;margin-top:8px">${bankTransactionEffect(tx) < 0 ? 'Money out' : 'Money in'} ${fmtRs(Math.abs(bankTransactionEffect(tx)))}</div></div>${tx.reconciled ? '<div class="settlement-detail-muted">This row is reconciled and cannot be changed.</div>' : `<button class="btn-s" onclick="bankOpenTransactionEdit(${jsq(tx.id)})">Edit transaction</button><button class="btn-s" style="color:var(--rd)" onclick="bankDeleteTransaction(${jsq(tx.id)})">Delete transaction</button>`}<button class="btn-s" onclick="closeGenericModal()">Close</button>`;
+    document.getElementById('generic-modal-body').innerHTML = `<div class="settlement-detail-card"><div class="settlement-detail-heading">${esc(tx.description || bankKindLabel(tx))}</div><div class="settlement-detail-muted">${esc(fmtDate(tx.date))} · ${esc(bankAccount(tx.accountId)?.name || 'Bank account')} · ${esc(bankCategoryLabel(tx))}</div><div style="font-weight:700;margin-top:8px">${bankTransactionEffect(tx) < 0 ? 'Money out' : 'Money in'} ${fmtRs(Math.abs(bankTransactionEffect(tx)))}</div></div>${tx.reconciled ? '<div class="settlement-detail-muted">This row is reconciled and cannot be changed.</div>' : `<button class="btn-s" onclick="bankOpenTransactionEdit(${jsq(tx.id)})">Edit transaction</button><button class="btn-s u-danger"  onclick="bankDeleteTransaction(${jsq(tx.id)})">Delete transaction</button>`}<button class="btn-s" onclick="closeGenericModal()">Close</button>`;
     document.getElementById('generic-modal').classList.remove('hidden');
     return;
   }
@@ -346,7 +346,7 @@ function bankOpenTransactionForm(existing) {
     <div class="fg" id="bank-tx-amount-wrap"><label class="fl">Amount</label><input class="fi" type="number" min="0.01" step="0.01" id="bank-tx-amount" value="${tx ? esc(tx.amount) : ''}" oninput="bankRefreshDuplicateHint()"></div>
     <div class="fg"><label class="fl">Description / reference</label><input class="fi" id="bank-tx-description" value="${esc(tx?.description || '')}" placeholder="Cheque no., transfer reference, payee"></div>
     <div id="bank-tx-classification"></div>
-    <div id="bank-tx-error" class="settlement-detail-muted" style="color:var(--rd)"></div>
+    <div id="bank-tx-error" class="settlement-detail-muted u-danger" ></div>
     <button class="btn-p" id="bank-tx-save" onclick="bankSaveTransaction(${jsq(tx?.id || '')})">Save transaction</button><button class="btn-s" onclick="closeGenericModal()">Cancel</button>`;
   document.getElementById('generic-modal').classList.remove('hidden');
   if(tx) bankRenderEditClassification(tx);
@@ -412,7 +412,7 @@ function bankRefreshTransactionLink() {
   const selector = bankExistingSelector(existing, targetKind === 'activity' ? 'farm ledger transaction' : 'Khata entry');
   if(targetKind === 'khata') {
     const parties = (S.khataParties || []).filter(p => !p.archived);
-    box.innerHTML = `${selector}<div id="bank-tx-new-link"><div class="fg"><label class="fl">${direction === 'out' ? 'Post payment to Khata party' : 'Post receipt to Khata party'}</label><select class="fsel" id="bank-tx-khata-party" onchange="bankRefreshDuplicateHint()"><option value="">Choose party ledger</option>${parties.map(p => `<option value="${esc(p.id)}">${esc(p.name)} · ${esc(p.type || 'Party')}</option>`).join('')}</select></div><div class="settlement-detail-muted">Saving creates a matching money entry in this party’s Khata ledger and links it to this bank movement.</div></div><div id="bank-tx-dup-hint" class="settlement-detail-muted" style="color:var(--rd)"></div>`;
+    box.innerHTML = `${selector}<div id="bank-tx-new-link"><div class="fg"><label class="fl">${direction === 'out' ? 'Post payment to Khata party' : 'Post receipt to Khata party'}</label><select class="fsel" id="bank-tx-khata-party" onchange="bankRefreshDuplicateHint()"><option value="">Choose party ledger</option>${parties.map(p => `<option value="${esc(p.id)}">${esc(p.name)} · ${esc(p.type || 'Party')}</option>`).join('')}</select></div><div class="settlement-detail-muted">Saving creates a matching money entry in this party’s Khata ledger and links it to this bank movement.</div></div><div id="bank-tx-dup-hint" class="settlement-detail-muted u-danger" ></div>`;
     const khataSelect = document.getElementById('bank-tx-existing');
     if(khataSelect) khataSelect.onchange = bankOnExistingChosen;
     bankRefreshDuplicateHint();
@@ -522,7 +522,7 @@ function bankRenderPartnerTransactionFields(kind, box) {
     : 'The bank payment is recorded in the partner settlement account. Leave it unallocated or choose open items to apply it now.';
   box.innerHTML = `${selector}<div id="bank-tx-new-link"><div class="fg"><label class="fl">${heading}</label><select class="fsel" id="bank-tx-partner" onchange="bankRenderPartnerTransactionFields(${jsq(kind)},document.getElementById('bank-tx-link-fields'))"><option value="">Choose farm partner</option>${options}</select></div>
     <div class="settlement-detail-muted">${explanation}</div>
-    ${kind === 'expense' ? `<label class="kh-chk" style="margin-top:8px"><input type="checkbox" id="bank-tx-allocate-partner" onchange="bankRenderPartnerAllocationChoices()">Apply to selected open settlement items now</label><div id="bank-tx-partner-items"></div>` : ''}</div><div id="bank-tx-dup-hint" class="settlement-detail-muted" style="color:var(--rd)"></div>`;
+    ${kind === 'expense' ? `<label class="kh-chk u-mt-8" ><input type="checkbox" id="bank-tx-allocate-partner" onchange="bankRenderPartnerAllocationChoices()">Apply to selected open settlement items now</label><div id="bank-tx-partner-items"></div>` : ''}</div><div id="bank-tx-dup-hint" class="settlement-detail-muted u-danger" ></div>`;
   const existingSelect = document.getElementById('bank-tx-existing');
   if(existingSelect) {
     existingSelect.value = keepExisting;

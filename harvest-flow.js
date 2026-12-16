@@ -417,9 +417,9 @@ function renderSacRegister() {
     const cycle = l.cycleId ? (S.cycles || []).find(c => c.id === l.cycleId) : null;
     const canWithdraw = l.pushed !== false && a && !hfLocked(a) && hfStatus(a) === 'open';
     return `<div class="hr-card hr-card-sac">
-      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+      <div  class="u-row-between-start">
         <div style="min-width:0"><div class="hr-code">${esc(l.seq || sacCode(l.seqPrefixA, l.seqPrefixB, l.seqNo))}</div>
-          <div style="font-size:12px;color:var(--g4);margin-top:2px">${fmtDate(l.date)} - ${esc(l.crop || '')} - ${esc((l.fields || []).join(', '))}</div></div>
+          <div  class="u-meta-mt-2">${fmtDate(l.date)} - ${esc(l.crop || '')} - ${esc((l.fields || []).join(', '))}</div></div>
         <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${hfLogBadge(l)}</div>
       </div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px">
@@ -477,8 +477,8 @@ function renderCottonRegister() {
 
   const paymentRows = payments.slice(0, 12).map(p => `
     <div class="hr-card hr-card-pay">
-      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
-        <div><div style="font-size:14px;font-weight:800;color:#856404">${esc(p.picker)} paid ${fmtRs(p.amount || 0)}</div><div style="font-size:12px;color:var(--g4);margin-top:2px">${fmtDate(p.date)} - ${fmtDate(p.fromDate)} to ${fmtDate(p.toDate)}</div></div>
+      <div  class="u-row-between-start">
+        <div><div style="font-size:14px;font-weight:800;color:#856404">${esc(p.picker)} paid ${fmtRs(p.amount || 0)}</div><div  class="u-meta-mt-2">${fmtDate(p.date)} - ${fmtDate(p.fromDate)} to ${fmtDate(p.toDate)}</div></div>
         <span class="hr-badge hr-badge-paid">Paid</span>
       </div>
       <div style="font-size:12px;color:var(--g7);margin-top:6px">${round1(p.totalKg)} kg${p.rateKg ? ' @ ' + esc(afmCurrencyLabel()) + ' ' + p.rateKg + '/kg' : ' mixed rates'} - ${(p.records || []).length} entries</div>
@@ -488,8 +488,8 @@ function renderCottonRegister() {
 
   const logRows = logs.map(l => `
     <div class="hr-card hr-card-cotton">
-      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
-        <div><div style="font-size:14px;font-weight:800;color:var(--g7)">${esc(l.picker || 'Picker')} - ${round1(l.weightKg)} kg</div><div style="font-size:12px;color:var(--g4);margin-top:2px">${fmtDate(l.date)} - ${esc((l.fields || []).join(', '))}</div></div>
+      <div  class="u-row-between-start">
+        <div><div style="font-size:14px;font-weight:800;color:var(--g7)">${esc(l.picker || 'Picker')} - ${round1(l.weightKg)} kg</div><div  class="u-meta-mt-2">${fmtDate(l.date)} - ${esc((l.fields || []).join(', '))}</div></div>
         <span class="hr-badge ${l.paid ? 'hr-badge-paid' : 'hr-badge-unpaid'}">${l.paid ? 'Paid' : 'Unpaid'}</span>
       </div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px">
@@ -549,7 +549,7 @@ function openSacHarvestModal(id) {
       <div class="fg"><label class="fl">Date</label><input class="fi" type="date" id="hs-date" value="${l?.date || todayStr()}"></div>
     </div>
     <label class="fl">Field(s) - tap</label>
-    <div class="hf-chips" id="hs-field-chips">${hfFieldChips(pickedFields) || '<span style="font-size:12px;color:var(--g4)">Add a field in Master Data first.</span>'}</div>
+    <div class="hf-chips" id="hs-field-chips">${hfFieldChips(pickedFields) || '<span  class="u-meta">Add a field in Master Data first.</span>'}</div>
     <div class="hf-code" id="hs-code-preview"></div>
     <input class="fi hf-weight" type="number" inputmode="decimal" id="hs-weight" value="${l?.weightKg || ''}" placeholder="Scale kg" oninput="hsPreviewSac()" onkeydown="if(event.key==='Enter'){event.preventDefault();saveSacHarvest(true)}">
     <div id="hs-weight-preview" style="font-size:12px;color:var(--gm);margin:4px 0 8px;text-align:center"></div>
@@ -693,10 +693,10 @@ function openCottonPickingModal(id) {
       <div class="fg"><label class="fl">Date</label><input class="fi" type="date" id="cp-date" value="${l?.date || todayStr()}"></div>
     </div>
     <label class="fl">Field(s) - tap</label>
-    <div class="hf-chips" id="cp-field-chips">${hfFieldChips(pickedFields) || '<span style="font-size:12px;color:var(--g4)">Add a field in Master Data first.</span>'}</div>
+    <div class="hf-chips" id="cp-field-chips">${hfFieldChips(pickedFields) || '<span  class="u-meta">Add a field in Master Data first.</span>'}</div>
     <label class="fl">Picker - tap or type</label>
     <div class="hf-chips" id="cp-picker-chips">${chips}</div>
-    <input class="fi" id="cp-picker" value="${esc(l?.picker || '')}" placeholder="Picker name" style="margin-bottom:8px">
+    <input class="fi u-mb-8" id="cp-picker" value="${esc(l?.picker || '')}" placeholder="Picker name" >
     <div class="frow">
       <div class="fg"><label class="fl">Weight (kg)</label><input class="fi hf-weight" type="number" inputmode="decimal" id="cp-weight" value="${l?.weightKg || ''}" placeholder="kg" onkeydown="if(event.key==='Enter'){event.preventDefault();saveCottonPicking(true)}"></div>
       <div class="fg"><label class="fl">Rate Rs/kg</label><input class="fi" type="number" inputmode="decimal" id="cp-rate" value="${lastRate}" placeholder="pay rate"></div>
@@ -877,7 +877,7 @@ function renderHarvestLedger() {
   }).join('');
   const brkHtml = brkRows ? `<div style="font-size:12px;font-weight:700;color:var(--g7);margin:6px 0">🧭 Where is the grain? (tap a row to filter)</div>
     <div style="overflow-x:auto;border:1px solid var(--g2);border-radius:10px;margin-bottom:10px"><table style="width:100%;border-collapse:collapse;font-size:12px">
-      <thead><tr style="background:var(--g1);color:var(--g4)"><th style="padding:6px 8px;text-align:left">Status</th><th style="padding:6px 5px;text-align:right">Entries</th><th style="padding:6px 5px;text-align:right">Kg</th><th style="padding:6px 5px;text-align:right">Maund</th><th style="padding:6px 8px;text-align:right">Share</th></tr></thead>
+      <thead><tr style="background:var(--g1);color:var(--g4)"><th style="padding:6px 8px;text-align:left">Status</th><th  class="u-cell-right">Entries</th><th  class="u-cell-right">Kg</th><th  class="u-cell-right">Maund</th><th style="padding:6px 8px;text-align:right">Share</th></tr></thead>
       <tbody>${brkRows}<tr style="border-top:2px solid var(--g2);font-weight:800"><td style="padding:7px 8px">Total</td><td style="padding:7px 5px;text-align:right">${base.length}</td><td style="padding:7px 5px;text-align:right">${Math.round(totKg).toLocaleString()}</td><td style="padding:7px 5px;text-align:right">${round1(totKg / HF_KG_PER_MND)}</td><td style="padding:7px 8px;text-align:right">100%</td></tr></tbody>
     </table></div>` : '';
 
@@ -904,7 +904,7 @@ function renderHarvestLedger() {
   const cotMap = new Map((S.cottonPickings || []).map(l => [l.id, l]));
   _hlRowsByDate = {};
   if(!rows.length) {
-    feed.innerHTML = '<div style="text-align:center;padding:40px 20px;color:var(--g4)"><div style="font-size:40px">🌾</div><div style="font-size:14px;margin-top:8px">Nothing here. Weigh sacs or pickings in the Harvest Register and push them to this ledger.</div></div>';
+    feed.innerHTML = '<div style="text-align:center;padding:40px 20px;color:var(--g4)"><div style="font-size:40px">🌾</div><div  class="u-text-14-mt-8">Nothing here. Weigh sacs or pickings in the Harvest Register and push them to this ledger.</div></div>';
   } else {
     const shown = rows.slice(0, hlShown);
     shown.forEach(a => { (_hlRowsByDate[a.date] = _hlRowsByDate[a.date] || []).push(a); });
@@ -983,7 +983,7 @@ function hsfOpen() {
       <div class="fg"><label class="fl">&nbsp;</label><button class="btn-s" type="button" style="margin:0" onclick="hsfAutoPick()">Auto-pick sacs</button></div>
     </div>
     <div id="hsf-calc" class="hf-calc"></div>
-    <div class="fl" style="margin-top:8px">Entries to sell (tap to tick or untick)</div>
+    <div class="fl u-mt-8" >Entries to sell (tap to tick or untick)</div>
     <div id="hsf-list" style="max-height:34vh;overflow-y:auto"></div>
     <button class="btn-p mt8" type="button" onclick="hsfContinue()">Continue to sale details</button>
     <button class="btn-s" type="button" onclick="closeGenericModal()">Cancel</button>`;
@@ -1068,7 +1068,7 @@ function hlOpenAssign() {
   const kg = acts.reduce((n, a) => n + hfKgOf(a), 0);
   document.getElementById('generic-modal-title').textContent = `Assign ${acts.length} entries (${Math.round(kg * 10) / 10} kg)`;
   document.getElementById('generic-modal-body').innerHTML = `
-    <div style="font-size:12px;color:var(--g4)">Who takes this grain? Store means the combined store that nobody has taken yet.</div>
+    <div  class="u-meta">Who takes this grain? Store means the combined store that nobody has taken yet.</div>
     <div class="hf-bigbtns">
       ${hfParties().map(p => `<button onclick="hlAssign(${jsq(p.id)})">${p.id === 'owner' ? 'You' : esc(p.name)}</button>`).join('')}
       <button onclick="hlAssign('store')">Combined store</button>
@@ -1336,7 +1336,7 @@ function hlOpenLot(lotId) {
     <div class="fg"><label class="fl">Agreed rate Rs / maund (values the fixed weight)</label><input class="fi" type="number" inputmode="decimal" id="hlot-rate" value="${rate || ''}" oninput="hlotCalc()"></div>
     <div id="hlot-calc" class="hf-calc"></div>
     <button class="btn-p mt8" onclick="hlotSave()">${editing ? 'Save lot' : 'Create lot'}</button>
-    ${editing ? `<button class="btn-s" style="color:var(--rd)" onclick="hlotDissolve(${jsq(editing.id)})">Dissolve lot (entries go back to Unassigned)</button>` : ''}
+    ${editing ? `<button class="btn-s u-danger"  onclick="hlotDissolve(${jsq(editing.id)})">Dissolve lot (entries go back to Unassigned)</button>` : ''}
     <button class="btn-s" onclick="closeGenericModal()">Cancel</button>`;
   document.getElementById('generic-modal').classList.remove('hidden');
   hlotRows();
@@ -1347,7 +1347,7 @@ function hlotRows() {
   _hlot.parties.forEach((p, i) => { const k = document.getElementById('hlot-k-' + i), d = document.getElementById('hlot-d-' + i); if(k) _hlot.vals[p.id] = {kg: k.value, del: d ? d.value : ''}; });
   const taker = _v('hlot-taker') || 'owner';
   document.getElementById('hlot-rows').innerHTML = `<div class="hf-split">
-    <div class="hf-split-row" style="font-size:12px;color:var(--g4)"><span>Gets a fixed weight</span><span>Fixed kg</span><span>Already handed (kg)</span></div>
+    <div class="hf-split-row u-meta" ><span>Gets a fixed weight</span><span>Fixed kg</span><span>Already handed (kg)</span></div>
     ${_hlot.parties.map((p, i) => {
       if(p.id === taker) return '';
       const v = _hlot.vals[p.id] || {};
@@ -1463,8 +1463,8 @@ function renderSettlementGrain() {
   const saleTransfers = hfSaleTransfers();
   const grainOwed = grainTransfers.map(t => `<div class="hf-owe"><b>${esc(hfPartyName(t.from))}</b> owes <b>${esc(hfPartyName(t.to))}</b> ${round1(t.kg)} kg <span style="opacity:.7">· ${esc(t.label || 'grain')}</span></div>`);
   const moneyOwed = saleTransfers.map(t => `<div class="hf-owe"><b>${esc(hfPartyName(t.from))}</b> owes <b>${esc(hfPartyName(t.to))}</b> ${fmtRs(t.amount)} <span style="opacity:.7">· sale proceeds</span>${t.from !== 'owner' && t.to !== 'owner' ? ' <i>(between partners, settle directly)</i>' : ''}</div>`);
-  html += `<div class="hf-sect">Grain to return (kg · separate from money)</div>${grainOwed.length ? grainOwed.join('') : '<div style="font-size:12px;color:var(--g4)">No grain is currently owed.</div>'}`;
-  html += `<div class="hf-sect">Sale proceeds to settle (PKR)</div>${moneyOwed.length ? moneyOwed.join('') : '<div style="font-size:12px;color:var(--g4)">No sale proceeds are currently owed.</div>'}`;
+  html += `<div class="hf-sect">Grain to return (kg · separate from money)</div>${grainOwed.length ? grainOwed.join('') : '<div  class="u-meta">No grain is currently owed.</div>'}`;
+  html += `<div class="hf-sect">Sale proceeds to settle (PKR)</div>${moneyOwed.length ? moneyOwed.join('') : '<div  class="u-meta">No sale proceeds are currently owed.</div>'}`;
   // grain pools and lots
   html += '<div class="hf-sect">Grain taken</div>';
   html += items.map(it => {
@@ -1472,10 +1472,10 @@ function renderSettlementGrain() {
     const note = it.unresolved ? '<div style="font-size:12px;color:#856404;margin-top:4px">The partner share for these fields could not be resolved (check Partners and their assigned fields). This grain is not included in the comparison until that is fixed.</div>'
       : it.covered ? '<div style="font-size:12px;color:#856404;margin-top:4px">A Partner Split already covers this crop, so it is not counted a second time.</div>'
       : '';
-    const rateInput = it.kind === 'pool' ? `<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><label style="font-size:12px;color:var(--g4)">Reference rate Rs/Mnd (not in PKR settlement)</label><input class="fi" type="number" style="max-width:110px;padding:6px 8px" value="${it.rate || ''}" placeholder="0" onchange="setGrainRate(${jsq(encodeURIComponent(it.key))}, this.value)">${it.rate && it.rateSrc && it.rateSrc !== 'set by you' ? `<span style="font-size:11px;color:var(--g4)">from ${esc(it.rateSrc)} - type a rate to override</span>` : ''}</div>` : `<div style="font-size:12px;color:var(--g4);margin-top:4px">Reference lot rate ${it.rate ? fmtRs(it.rate) + '/mnd' : 'not set'}; not used in PKR settlement.</div>`;
+    const rateInput = it.kind === 'pool' ? `<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><label  class="u-meta">Reference rate Rs/Mnd (not in PKR settlement)</label><input class="fi" type="number" style="max-width:110px;padding:6px 8px" value="${it.rate || ''}" placeholder="0" onchange="setGrainRate(${jsq(encodeURIComponent(it.key))}, this.value)">${it.rate && it.rateSrc && it.rateSrc !== 'set by you' ? `<span style="font-size:11px;color:var(--g4)">from ${esc(it.rateSrc)} - type a rate to override</span>` : ''}</div>` : `<div style="font-size:12px;color:var(--g4);margin-top:4px">Reference lot rate ${it.rate ? fmtRs(it.rate) + '/mnd' : 'not set'}; not used in PKR settlement.</div>`;
     return `<div class="hf-card ${it.kind === 'lot' ? 'lot' : ''}"><h4>${it.kind === 'lot' ? '' : '🌾 '}${esc(it.label)}</h4>
       <table class="hf-tbl"><tr><th>Party</th><th>Holds kg</th><th>Entitled kg</th><th>Extra kg</th></tr>${rows}</table>${rateInput}${note}</div>`;
-  }).join('') || '<div style="font-size:12px;color:var(--g4)">No grain handed to You or a partner yet.</div>';
+  }).join('') || '<div  class="u-meta">No grain handed to You or a partner yet.</div>';
   // sales
   if(sales.length) {
     html += '<div class="hf-sect">Sales</div>' + sales.map(s => `<div class="hf-card"><h4>${fmtDate(s.date)} - ${esc(s.crop || '')} - ${fmtRs(s.amount)}</h4>

@@ -358,7 +358,7 @@ const CROP_TRACKER = (() => {
     if (!el) return;
     const active = getActiveTrackers();
     if (!active.length) {
-      el.innerHTML = `<div style="font-size:12px;color:var(--g4);padding:8px 0">No active crop trackers. <a href="#" onclick="showPage('tracker')" style="color:var(--bl)">Start one →</a></div>`;
+      el.innerHTML = `<div  class="u-meta-block">No active crop trackers. <a href="#" onclick="showPage('tracker')"  class="u-info-text">Start one →</a></div>`;
       return;
     }
 
@@ -378,7 +378,7 @@ const CROP_TRACKER = (() => {
             <div style="font-size:13px;font-weight:700;color:${critAlerts ? 'var(--rd)' : 'var(--gm)'}">${esc(t.crop)} — ${esc((t.fields||[]).join(', '))}</div>
             ${critAlerts ? `<span style="font-size:12px;background:var(--rd);color:#fff;padding:2px 7px;border-radius:10px;font-weight:700">${critAlerts} ALERT${critAlerts>1?'S':''}</span>` : ''}
           </div>
-          <div style="font-size:12px;color:var(--g4);margin-top:3px">${t.totalAcres} ac · Started ${_fmtDate(t.startDate)}</div>
+          <div  class="u-meta-mt-3">${t.totalAcres} ac · Started ${_fmtDate(t.startDate)}</div>
           ${next ? `<div style="font-size:12px;margin-top:5px;color:${urgency ? '#e65100' : 'var(--g7)'}">
             ⏭ <strong>${next.label}</strong>
             ${daysToNext !== null ? `<span style="margin-left:6px;font-size:12px;color:${daysToNext<0?'var(--rd)':urgency?'#e65100':'var(--g4)'}">${daysToNext < 0 ? Math.abs(daysToNext)+'d OVERDUE' : daysToNext === 0 ? 'TODAY' : 'in '+daysToNext+'d'}</span>` : ''}
@@ -418,14 +418,14 @@ const CROP_TRACKER = (() => {
       <!-- ── NEW TRACKER FORM ── -->
       <div style="background:var(--gp);border-radius:12px;padding:14px;margin:12px 12px 0">
         <div style="font-size:13px;font-weight:700;color:var(--gm);margin-bottom:10px">🌱 Start New Crop Tracker</div>
-        <select id="ct-crop" class="fi" style="margin-bottom:8px" onchange="CROP_TRACKER.onCropChange()">
+        <select id="ct-crop" class="fi u-mb-8"  onchange="CROP_TRACKER.onCropChange()">
           ${cropOptions}
         </select>
         <div id="ct-kb-note" style="font-size:12px;color:#856404;background:var(--al);border-radius:7px;padding:7px 9px;margin-bottom:8px;line-height:1.6"></div>
-        <label class="fl">Start Date <span style="font-size:12px;color:var(--g4)">(sow date or transplant date)</span></label>
-        <input type="date" id="ct-start-date" class="fi" value="${todayStr()}" style="margin-bottom:8px">
+        <label class="fl">Start Date <span  class="u-meta">(sow date or transplant date)</span></label>
+        <input type="date" id="ct-start-date" class="fi u-mb-8" value="${todayStr()}" >
         <label class="fl">Fields (hold Ctrl/tap for multi)</label>
-        <select id="ct-fields" class="fi" multiple size="3" style="margin-bottom:8px">${fieldOptions}</select>
+        <select id="ct-fields" class="fi u-mb-8" multiple size="3" >${fieldOptions}</select>
         <label class="fl">Link to Active Cycle (optional)</label>
         <select id="ct-cycle" class="fi" style="margin-bottom:10px">
           <option value="">— none —</option>${cycleOptions}
@@ -477,17 +477,17 @@ const CROP_TRACKER = (() => {
             color:${ms.done ? '#fff' : overdue ? '#fff' : today ? '#fff' : 'var(--g4)'}">
             ${ms.done ? '✓' : overdue ? '!' : today ? '!' : '○'}
           </div>
-          <div style="flex:1;min-width:0">
+          <div  class="u-flex-1-min-0">
             <div style="font-size:12px;font-weight:${ms.critical ? '700' : '500'};color:${ms.done ? 'var(--g4)' : overdue ? 'var(--rd)' : today ? '#e65100' : 'var(--g7)'};
               ${ms.done ? 'text-decoration:line-through;opacity:.6' : ''}">
               ${ms.label}${ms.critical ? ' <span style="font-size:12px;background:var(--rd);color:#fff;padding:1px 5px;border-radius:8px">CRITICAL</span>' : ''}
             </div>
-            <div style="font-size:12px;color:var(--g4);margin-top:2px">
+            <div  class="u-meta-mt-2">
               Planned: ${_fmtDate(ms.plannedDate)}
               ${ms.done ? `· Done: ${_fmtDate(ms.actualDate)} ${vari !== null ? `<span style="color:${vari>0?'var(--rd)':vari<0?'var(--gl)':'var(--g4)'}">(${vari > 0 ? '+' : ''}${vari}d)</span>` : ''}` : dfn !== null ? `<span style="color:${overdue?'var(--rd)':today?'#e65100':upcoming?'#ef6c00':'var(--g4)'}">${overdue ? Math.abs(dfn)+'d overdue' : today ? 'TODAY' : 'in '+dfn+'d'}</span>` : ''}
             </div>
             ${ms.criticalNote ? `<div style="font-size:12px;color:#856404;margin-top:2px">⚠️ ${ms.criticalNote}</div>` : ''}
-            ${ms.done && ms.notes ? `<div style="font-size:12px;color:var(--g4);margin-top:2px">📝 ${esc(ms.notes)}</div>` : ''}
+            ${ms.done && ms.notes ? `<div  class="u-meta-mt-2">📝 ${esc(ms.notes)}</div>` : ''}
           </div>
           ${!ms.done ? `<button onclick="CROP_TRACKER.openLogModal(${jsq(t.id)},${jsq(ms.key)})"
             style="flex-shrink:0;background:${overdue||today?'var(--gm)':'var(--g1)'};color:${overdue||today?'#fff':'var(--g7)'};border:none;border-radius:7px;padding:5px 9px;font-size:12px;cursor:pointer;font-family:var(--fn);font-weight:600">
@@ -505,7 +505,7 @@ const CROP_TRACKER = (() => {
               <div style="font-size:14px;font-weight:700;color:${critAlerts.length ? 'var(--rd)' : 'var(--gm)'}">
                 ${CROP_SEASON_DATA?.[t.crop]?.emoji||'🌱'} ${t.crop}
               </div>
-              <div style="font-size:12px;color:var(--g4);margin-top:2px">
+              <div  class="u-meta-mt-2">
                 ${(t.fields||[]).join(', ')} · ${t.totalAcres} ac · Started ${_fmtDate(t.startDate)}
               </div>
               ${kb?.variety ? `<div style="font-size:12px;color:var(--g4);margin-top:1px">Variety: ${kb.variety}</div>` : ''}
@@ -518,7 +518,7 @@ const CROP_TRACKER = (() => {
           <!-- Progress bar -->
           <div style="margin-top:9px">
             <div style="display:flex;justify-content:space-between;margin-bottom:3px">
-              <span style="font-size:12px;color:var(--g4)">${done}/${total} milestones done</span>
+              <span  class="u-meta">${done}/${total} milestones done</span>
               <span style="font-size:12px;font-weight:700;color:var(--gm)">${pct}%</span>
             </div>
             <div style="background:var(--g2);border-radius:10px;height:6px">
@@ -553,6 +553,8 @@ const CROP_TRACKER = (() => {
 
   // ── 11. LOG MODAL ─────────────────────────────────────────────────────────
 
+  let logModalReturnFocus = null;
+
   function openLogModal(trackerId, milestoneKey) {
     const t = getTracker(trackerId);
     if (!t) return;
@@ -561,39 +563,44 @@ const CROP_TRACKER = (() => {
 
     const modal = document.getElementById('ct-log-modal');
     if (!modal) return;
+    logModalReturnFocus = document.activeElement;
 
     modal.innerHTML = `
-      <div style="background:#fff;border-radius:16px 16px 0 0;padding:20px 16px 32px;max-height:80vh;overflow-y:auto">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-          <div style="font-size:15px;font-weight:700;color:var(--gm)">✓ Log: ${ms.label}</div>
-          <button onclick="CROP_TRACKER.closeLogModal()" style="background:var(--g1);border:none;border-radius:50%;width:28px;height:28px;font-size:16px;cursor:pointer;color:var(--g4)">×</button>
+      <div class="ct-log-sheet" role="dialog" aria-modal="true" aria-labelledby="ct-log-title" tabindex="-1">
+        <div class="ct-log-heading">
+          <div class="ct-log-title" id="ct-log-title">✓ Log: ${ms.label}</div>
+          <button class="ct-log-close" aria-label="Close crop log" onclick="CROP_TRACKER.closeLogModal()">×</button>
         </div>
-        ${ms.criticalNote ? `<div style="background:var(--al);border-radius:8px;padding:8px 10px;margin-bottom:12px;font-size:12px;color:#856404;line-height:1.5">⚠️ ${ms.criticalNote}</div>` : ''}
-        <label class="fl">Actual Date Done</label>
-        <input type="date" id="ct-log-date" class="fi" value="${todayStr()}" style="margin-bottom:10px">
-        <label class="fl">Item / Input Used (optional)</label>
-        <input type="text" id="ct-log-item" class="fi" placeholder="e.g. DAP 1 bag, Chlorpyrifos 500ml…" style="margin-bottom:10px">
-        <div style="display:flex;gap:8px;margin-bottom:10px">
-          <div style="flex:1">
-            <label class="fl">Actual Qty / Acre</label>
+        ${ms.criticalNote ? `<div class="ct-log-critical">⚠️ ${ms.criticalNote}</div>` : ''}
+        <label class="fl" for="ct-log-date">Actual Date Done</label>
+        <input type="date" id="ct-log-date" class="fi ct-log-input-spacing" value="${todayStr()}">
+        <label class="fl" for="ct-log-item">Item / Input Used (optional)</label>
+        <input type="text" id="ct-log-item" class="fi ct-log-input-spacing" placeholder="e.g. DAP 1 bag, input used…">
+        <div class="ct-log-field-grid">
+          <div  class="u-flex-1">
+            <label class="fl" for="ct-log-qty">Actual Qty / Acre</label>
             <input type="number" id="ct-log-qty" class="fi" inputmode="decimal" step="0.01" placeholder="0">
           </div>
-          <div style="flex:1">
-            <label class="fl">Rate / Unit (Rs)</label>
+          <div  class="u-flex-1">
+            <label class="fl" for="ct-log-rate">Rate / Unit (Rs)</label>
             <input type="number" id="ct-log-rate" class="fi" inputmode="decimal" step="1" placeholder="0">
           </div>
         </div>
-        <label class="fl">Notes / Observations</label>
-        <textarea id="ct-log-notes" class="fi" rows="2" placeholder="Field conditions, problems seen, deviations from plan…" style="margin-bottom:14px;resize:none"></textarea>
-        <button class="btn-p" style="width:100%" onclick="CROP_TRACKER.submitLog(${jsq(trackerId)},${jsq(milestoneKey)})">✓ Save Log Entry</button>
+        <label class="fl" for="ct-log-notes">Notes / Observations</label>
+        <textarea id="ct-log-notes" class="fi ct-log-notes" rows="2" placeholder="Field conditions, problems seen, deviations from plan…"></textarea>
+        <button class="btn-p ct-log-submit" onclick="CROP_TRACKER.submitLog(${jsq(trackerId)},${jsq(milestoneKey)})">✓ Save Log Entry</button>
       </div>`;
 
-    modal.style.display = 'block';
+    modal.style.display = 'flex';
+    modal.querySelector('[role="dialog"]')?.focus();
   }
 
   function closeLogModal() {
     const modal = document.getElementById('ct-log-modal');
     if (modal) modal.style.display = 'none';
+    const returnFocus = logModalReturnFocus;
+    logModalReturnFocus = null;
+    if (returnFocus && returnFocus.isConnected && typeof returnFocus.focus === 'function') returnFocus.focus();
   }
 
   function submitLog(trackerId, milestoneKey) {

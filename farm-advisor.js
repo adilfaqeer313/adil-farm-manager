@@ -225,7 +225,7 @@ const FARM_ADVISOR = (() => {
   function itemHtml(it) {
     const s = STATUS[it.status] || STATUS.info;
     return `<div class="hf-card" style="border-left-color:${s[1]}">
-      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h4>${KIND_ICON[it.kind] || ''} ${ESC(it.title)}</h4><span class="hr-badge" style="background:${s[2]};color:${s[1]};white-space:nowrap">${s[0]}</span></div>
+      <div  class="u-row-between-start"><h4>${KIND_ICON[it.kind] || ''} ${ESC(it.title)}</h4><span class="hr-badge" style="background:${s[2]};color:${s[1]};white-space:nowrap">${s[0]}</span></div>
       <div class="sub">${it.cycle ? ESC(it.cycle.crop) + ' - ' + ESC((it.cycle.fields || []).join(', ')) + '<br>' : ''}${it.note ? ESC(it.note) + '<br>' : ''}${it.detail ? ESC(it.detail) : ''}${it.src ? `<br><span style="opacity:.6">Source: ${ESC(it.src)}</span>` : ''}</div></div>`;
   }
   function wxLine(wx) {
@@ -255,7 +255,7 @@ const FARM_ADVISOR = (() => {
       <div class="hf-split adv-intelligence-filter-actions"><button type="button" class="btn-p" onclick="FARM_ADVISOR.applyCropScope()">Apply selected filters</button><button type="button" class="btn-s" onclick="FARM_ADVISOR.clearCropScope()">Reset filters</button></div>
       ${settingsBar()}
       ${renderCycleStageGuidance(cycles,r.today)}
-      <div class="hf-sect" style="margin-top:4px">${short(r.today)} - season guide</div>
+      <div class="hf-sect u-mt-4" >${short(r.today)} - season guide</div>
       <div class="hf-owe" style="background:var(--gp);border-color:var(--gl);color:var(--gm)">${ESC(FARM_KB.MONTH_FOCUS[m])}</div>
       ${wxLine(r.wx)}`;
     html+=renderFieldMoments(cycles.filter(cycle=>momentsDue(cycle,r.today)),r.today);
@@ -263,7 +263,7 @@ const FARM_ADVISOR = (() => {
     r.rules.forEach(a => { html += `<div class="hf-owe" style="background:#fdecea;border-color:#ef9a9a;color:#7f0000"><b>${ESC(a.title)}:</b> ${ESC(a.text)} <span style="opacity:.6">(${ESC(a.src)})</span></div>`; });
     if(!cycles.length) {
       const sn = sowNow(_selectedCropIds);
-      html += `<div class="hf-sect">No active crop cycle: relevant reference windows</div>` + (sn.open.length ? sn.open.map(o => `<div class="hf-card" style="border-left-color:#2e7d32;cursor:pointer" onclick="FARM_PLAN.openPlan(${jsq(o.name)})"><h4>${o.kb.emoji} ${ESC(o.name)} <span class="hr-badge hr-badge-paid">reference window</span></h4><div class="sub">${ESC(o.st.from)} to ${ESC(o.st.to)} · ${ESC(o.schedule?.status||'reference only')}<br>${ESC(o.schedule?.review_note||'Check this crop, location and current local source before acting.')}<br><b style="color:var(--gm)">Open the sourced guide and cycle planner</b></div></div>`).join('') : '<div class="hf-owe">No locally applicable sowing window is loaded for this crop mode and region.</div>') + '<div class="hf-owe">Add a crop cycle with its actual sowing or transplant date to see dated field tasks here.</div>';
+      html += `<div class="hf-sect">No active crop cycle: relevant reference windows</div>` + (sn.open.length ? sn.open.map(o => `<div class="hf-card" style="border-left-color:#2e7d32;cursor:pointer" onclick="FARM_PLAN.openPlan(${jsq(o.name)})"><h4>${o.kb.emoji} ${ESC(o.name)} <span class="hr-badge hr-badge-paid">reference window</span></h4><div class="sub">${ESC(o.st.from)} to ${ESC(o.st.to)} · ${ESC(o.schedule?.status||'reference only')}<br>${ESC(o.schedule?.review_note||'Check this crop, location and current local source before acting.')}<br><b  class="u-primary-text">Open the sourced guide and cycle planner</b></div></div>`).join('') : '<div class="hf-owe">No locally applicable sowing window is loaded for this crop mode and region.</div>') + '<div class="hf-owe">Add a crop cycle with its actual sowing or transplant date to see dated field tasks here.</div>';
     }
     html += '<div class="hf-sect">What to do on your fields</div>';
     const act = r.items.filter(i => ['overdue', 'due', 'hold', 'soon', 'info'].includes(i.status));
@@ -277,7 +277,7 @@ const FARM_ADVISOR = (() => {
 
   function renderSowNow(el) {
     const r = sowNow(_selectedCropIds);
-    let html = `<div style="padding:0 12px 12px">${cropScopePickerHtml(FARM_KB.cropCatalog())}${settingsBar()}<div class="hf-sect" style="margin-top:4px">Open for sowing on ${short(r.today)}</div>${wxLine(r.wx)}`;
+    let html = `<div style="padding:0 12px 12px">${cropScopePickerHtml(FARM_KB.cropCatalog())}${settingsBar()}<div class="hf-sect u-mt-4" >Open for sowing on ${short(r.today)}</div>${wxLine(r.wx)}`;
     if(!r.open.length) html += '<div class="hf-owe">No locally available reference window is open today for this crop mode. Use the guide and your field conditions to plan.</div>';
     r.open.forEach(o => {
       const st=o.st, note=o.schedule?.review_note||'Confirm current district timing, water access, cultivar and field condition before acting.';
@@ -436,7 +436,7 @@ const FARM_ADVISOR = (() => {
       const phase=stage?`${observed?'Observed in field':'Estimated phase'} · ${stage.name}`:hasDate?'No phase window matched yet':'Choose a cycle date to estimate this crop phase';
       const dayLabel=elapsed===null?'':elapsed>=0?`${elapsed} days after ${anchor.label.toLowerCase()}`:`${Math.abs(elapsed)} days before ${anchor.label.toLowerCase()}`;
       return `<article class="hf-card adv-stage-guidance" data-cycle-id="${ESC(cycle.id)}"><div class="adv-stage-heading"><div><h4>${ESC(cropName)} · ${ESC(phase)}</h4><div class="sub">${ESC(fields.map(field=>field.name).join(', ')||(cycle.fields||[]).join(', ')||'No linked field')} · ${hasDate?`${ESC(anchor.label)} ${ESC(typeof fmtDate==='function'?fmtDate(cycle.start):cycle.start)}${dayLabel?` · ${ESC(dayLabel)}`:''}`:'Cycle date missing'}</div></div>${stage?`<span class="hr-badge">${observed?'Field observation':'Knowledge estimate'}</span>`:''}</div>
-        ${stage?.trigger?`<div class="sub" style="margin-top:7px"><b>Stage cue:</b> ${ESC(stage.trigger)} ${stage.objective?`<br><b>Focus:</b> ${ESC(stage.objective)}`:''}</div>`:''}
+        ${stage?.trigger?`<div class="sub u-mt-7" ><b>Stage cue:</b> ${ESC(stage.trigger)} ${stage.objective?`<br><b>Focus:</b> ${ESC(stage.objective)}`:''}</div>`:''}
         ${firstTask?`<div class="hf-calc adv-stage-priority"><b>Priority check · ${ESC(firstTask.title||'Field check')}:</b> ${ESC(firstTask.action||'')} ${firstTask.check?`<br><b>Confirm:</b> ${ESC(firstTask.check)}`:''}</div>`:''}
         ${stage?.avoid?`<div class="hf-owe adv-stage-avoid"><b>Do not:</b> ${ESC(stage.avoid)}</div>`:''}
         ${stage?.small_win?`<div class="hf-calc"><b>Often-overlooked practice:</b> ${ESC(stage.small_win)}</div>`:''}
@@ -478,7 +478,7 @@ const FARM_ADVISOR = (() => {
     const checks=moment?.quality_screen||{};
     const labels=[['reliable','Reliable'],['relevant','Relevant'],['cost_saving','Cost saving'],['real_or_actual','Real / actual']];
     if(!labels.some(([key])=>checks[key])) return '';
-    return `<details class="sub field-moment-quality" style="margin-top:7px"><summary><b>Four checks before acting</b></summary><ul>${labels.map(([key,label])=>{const check=checks[key];return check?`<li><b>${label} · ${ESC(String(check.status||'qualified').replaceAll('_',' '))}:</b> ${ESC(check.note||'Review the linked source and local fit.')}</li>`:''}).join('')}</ul></details>`;
+    return `<details class="sub field-moment-quality u-mt-7" ><summary><b>Four checks before acting</b></summary><ul>${labels.map(([key,label])=>{const check=checks[key];return check?`<li><b>${label} · ${ESC(String(check.status||'qualified').replaceAll('_',' '))}:</b> ${ESC(check.note||'Review the linked source and local fit.')}</li>`:''}).join('')}</ul></details>`;
   }
   function fieldMomentPriceLines(moment) {
     return (moment.price_keys||[]).map(priceKeyId=>{
@@ -512,11 +512,11 @@ const FARM_ADVISOR = (() => {
         const effects=(moment.measured_effects||story?.measured_effects||[]).map(effect=>`<div class="sub"><b>Reported comparison:</b> ${ESC(effect.value)} ${ESC(effect.unit)} · ${ESC(effect.context||effect.comparison||'')} ${effect.not_a_forecast?'· Not a local forecast':''}</div>`).join('');
         const priceLines=fieldMomentPriceLines(moment);
         cards.push(`<article class="hf-card field-moment-card" style="border-left:4px solid ${moment.priority==='critical'?'#b42318':'#237a57'}">
-          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h4>🌱 ${ESC(moment.title)}</h4><span class="hr-badge">${ESC(evidenceLabel)}</span></div>
+          <div  class="u-row-between-start"><h4>🌱 ${ESC(moment.title)}</h4><span class="hr-badge">${ESC(evidenceLabel)}</span></div>
           <div class="sub"><b>${ESC(cycle.crop)} · ${cycleProfile?ESC(cycleProfile.short||cycleProfile.label)+' · ':''}${ESC(stage.name)} · ${ESC(fieldNames)}</b><br><b>Why now:</b> ${ESC(moment.trigger||'This crop stage is active.')}<br><b>Check:</b> ${ESC(moment.check)}<br><b>Do:</b> ${ESC(moment.do)}<br><b>Avoid:</b> ${ESC(moment.avoid)}<br><b>Why it matters:</b> ${ESC(moment.why)}<br><b>If missed:</b> ${ESC(moment.risk_if_missed||'Record the field result and ask for locally matched guidance.')}<br><b>Can the loss be reversed?</b> ${ESC(moment.reversibility||'Not established for this field and source.')}<br><b>Economic check:</b> ${ESC(moment.economic_check||'Compare expected benefit with current input, labor and water costs.')} ${effects}${priceLines}
           ${fieldMomentQualityHtml(moment)}
-          ${story?`<details style="margin-top:7px"><summary><b>Farmer story: ${ESC(story.title)}</b></summary><div class="sub">${ESC(story.story)}<br><b>Take-away:</b> ${ESC(story.lesson)}${story.discussion_question?`<br><b>Ask yourself:</b> ${ESC(story.discussion_question)}`:''}<br><b>Evidence note:</b> ${ESC(storyStatusText(story))}</div></details>`:''}
-          ${sourceLinks?`<div style="margin-top:5px">Evidence: ${sourceLinks}</div>`:''}
+          ${story?`<details  class="u-mt-7"><summary><b>Farmer story: ${ESC(story.title)}</b></summary><div class="sub">${ESC(story.story)}<br><b>Take-away:</b> ${ESC(story.lesson)}${story.discussion_question?`<br><b>Ask yourself:</b> ${ESC(story.discussion_question)}`:''}<br><b>Evidence note:</b> ${ESC(storyStatusText(story))}</div></details>`:''}
+          ${sourceLinks?`<div  class="u-mt-5">Evidence: ${sourceLinks}</div>`:''}
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px"><button class="btn-s" onclick="FARM_ADVISOR.respondToFieldMoment(${jsq(moment.id)},${jsq(cycle.id)},${jsq(fieldIds.join(','))},'checked')">Checked this</button><button class="btn-s" onclick="FARM_ADVISOR.respondToFieldMoment(${jsq(moment.id)},${jsq(cycle.id)},${jsq(fieldIds.join(','))},'not_applicable')">Not relevant today</button><button class="btn-s" onclick="FARM_ADVISOR.respondToFieldMoment(${jsq(moment.id)},${jsq(cycle.id)},${jsq(fieldIds.join(','))},'mismatch')">This does not fit</button><button class="btn-s" onclick="FARM_ADVISOR.anotherFieldMoment(${jsq(groupKey)})">Another field tip</button></div>
           </div></article>`);
       });
@@ -543,11 +543,11 @@ const FARM_ADVISOR = (() => {
         const sources=FARM_KB.getSources(moment.source_ids||[]),sourceLinks=sources.map(source=>source.url?`<a href="${ESC(source.url)}" target="_blank" rel="noopener">${ESC(source.title||source.id)}</a>`:ESC(source.title||source.id)).join(' · ');
         const evidenceLabel=moment.verification_status==='peer_reviewed_region_bound_result'?'Research result: region-bound':storyEvidenceLabel(story)||`Evidence ${moment.evidence_grade||'unrated'}`;
         const effects=(moment.measured_effects||story?.measured_effects||[]).map(effect=>`<div class="sub"><b>Reported comparison:</b> ${ESC(effect.value)} ${ESC(effect.unit)} · ${ESC(effect.context||effect.comparison||'')} ${effect.not_a_forecast?'· Not a local forecast':''}</div>`).join('');
-        cards.push(`<article class="hf-card field-moment-card" style="border-left:4px solid ${moment.priority==='critical'?'#b42318':'#237a57'}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h4>🌱 ${ESC(moment.title)}</h4><span class="hr-badge">${ESC(evidenceLabel)}</span></div>
+        cards.push(`<article class="hf-card field-moment-card" style="border-left:4px solid ${moment.priority==='critical'?'#b42318':'#237a57'}"><div  class="u-row-between-start"><h4>🌱 ${ESC(moment.title)}</h4><span class="hr-badge">${ESC(evidenceLabel)}</span></div>
           <div class="sub"><b>${ESC(FARM_KB.DATA.productionDomains.find(domain=>domain.id===domainId)?.name||domainId)} · ${ESC(stageName||stageId)} · ${ESC(fieldLabel)}</b><br><b>Why now:</b> ${ESC(moment.trigger)}<br><b>Check:</b> ${ESC(moment.check)}<br><b>Do:</b> ${ESC(moment.do)}<br><b>Avoid:</b> ${ESC(moment.avoid)}<br><b>Why it matters:</b> ${ESC(moment.why)}<br><b>If missed:</b> ${ESC(moment.risk_if_missed)}<br><b>Can the loss be reversed?</b> ${ESC(moment.reversibility)}<br><b>Economic check:</b> ${ESC(moment.economic_check)} ${effects}${fieldMomentPriceLines(moment)}
           ${fieldMomentQualityHtml(moment)}
-          ${story?`<details style="margin-top:7px"><summary><b>Reported experience: ${ESC(story.title)}</b></summary><div class="sub">${ESC(story.story)}<br><b>Take-away:</b> ${ESC(story.lesson)}${story.discussion_question?`<br><b>Ask yourself:</b> ${ESC(story.discussion_question)}`:''}<br><b>Evidence note:</b> ${ESC(storyStatusText(story))}</div></details>`:''}
-          ${sourceLinks?`<div style="margin-top:5px">Evidence: ${sourceLinks}</div>`:''}
+          ${story?`<details  class="u-mt-7"><summary><b>Reported experience: ${ESC(story.title)}</b></summary><div class="sub">${ESC(story.story)}<br><b>Take-away:</b> ${ESC(story.lesson)}${story.discussion_question?`<br><b>Ask yourself:</b> ${ESC(story.discussion_question)}`:''}<br><b>Evidence note:</b> ${ESC(storyStatusText(story))}</div></details>`:''}
+          ${sourceLinks?`<div  class="u-mt-5">Evidence: ${sourceLinks}</div>`:''}
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px"><button class="btn-s" onclick="FARM_ADVISOR.respondToFieldMoment(${jsq(moment.id)},${jsq(cycleId)},${jsq(fieldIds.join(','))},'checked')">Checked this</button><button class="btn-s" onclick="FARM_ADVISOR.respondToFieldMoment(${jsq(moment.id)},${jsq(cycleId)},${jsq(fieldIds.join(','))},'not_applicable')">Not relevant today</button><button class="btn-s" onclick="FARM_ADVISOR.respondToFieldMoment(${jsq(moment.id)},${jsq(cycleId)},${jsq(fieldIds.join(','))},'mismatch')">This does not fit</button></div></div></article>`);
       });
     });
@@ -586,13 +586,13 @@ const FARM_ADVISOR = (() => {
       }
       guideStages.filter(stage=>!selectedStage||stage.id===selectedStage.id).forEach((stage,index)=>{
         html+=`<details class="hf-card" ${index===0?'open':''}><summary style="cursor:pointer;font-weight:700;color:var(--gd)">${ESC(stage.name||stage.id)} · ${stage.tasks?.length||0} guided checks</summary>
-          <div class="sub" style="margin-top:8px"><b>Window:</b> ${ESC(stage.window||'Use crop stage and field condition')}<br><b>Stage trigger:</b> ${ESC(stage.trigger||'Confirm visually in the field')}<br><b>Objective:</b> ${ESC(stage.objective||'Protect crop establishment and avoid preventable loss.')}</div>
+          <div class="sub u-mt-8" ><b>Window:</b> ${ESC(stage.window||'Use crop stage and field condition')}<br><b>Stage trigger:</b> ${ESC(stage.trigger||'Confirm visually in the field')}<br><b>Objective:</b> ${ESC(stage.objective||'Protect crop establishment and avoid preventable loss.')}</div>
           <ol style="padding-left:20px">${(stage.tasks||[]).map(task=>{const day=(Number(task.day)||0)+cycleAnchor.dayOffset;return `<li style="margin:8px 0"><b>${ESC(task.title||'Field check')}</b> <span class="hr-badge">Day ${day>=0?'+':''}${ESC(day)}</span><div class="sub">${ESC(task.action||'')}<br><b>Check:</b> ${ESC(task.check||'Record what you observe.')}</div></li>`;}).join('')}</ol>
           ${stage.avoid?`<div class="hf-calc" style="border-left:3px solid #c46b59"><b>Do not:</b> ${ESC(stage.avoid)}</div>`:''}
           ${stage.small_win?`<div class="hf-calc" style="border-left:3px solid #5b9870"><b>Often-overlooked small practice:</b> ${ESC(stage.small_win)}</div>`:''}
           </details>`;
       });
-      if(fieldGuide.misconceptions?.length) html+=`<div class="hf-sect">Common misunderstandings to correct</div>${fieldGuide.misconceptions.map(item=>`<div class="hf-card"><div style="color:#8b3f31"><b>Misconception:</b> ${ESC(item.belief)}</div><div class="sub" style="margin-top:4px"><b>What to do instead:</b> ${ESC(item.correction)}</div></div>`).join('')}`;
+      if(fieldGuide.misconceptions?.length) html+=`<div class="hf-sect">Common misunderstandings to correct</div>${fieldGuide.misconceptions.map(item=>`<div class="hf-card"><div style="color:#8b3f31"><b>Misconception:</b> ${ESC(item.belief)}</div><div class="sub u-mt-4" ><b>What to do instead:</b> ${ESC(item.correction)}</div></div>`).join('')}`;
       if(fieldGuide.small_wins?.length) html+=`<div class="hf-sect">Small checks with outsized payoff</div><div class="hf-card"><ul>${guideList(fieldGuide.small_wins)}</ul></div>`;
       if(fieldGuide.sources?.length) html+=`<div class="hf-calc"><b>Field guide evidence:</b> ${guideSources(fieldGuide.sources)} · Source-specific rates and thresholds remain regional references until locally validated.</div>`;
     }
@@ -726,7 +726,7 @@ const FARM_ADVISOR = (() => {
     const update=FARM_KB.getDataUpdateStatus();
     const origin=update.origin==='online'?'Updated from the online knowledge library':update.origin==='cached'?'Using the saved offline update':'Using the bundled offline database';
     const error=errorMessage||update.error;
-    target.innerHTML=`<div class="hf-card" style="padding:11px;margin:0"><div style="font-size:13px;font-weight:700;color:var(--tx)">Database v${ESC(update.datasetVersion)}</div><div style="font-size:12px;color:var(--g4);margin-top:3px">${ESC(origin)}${update.lastChecked?` · checked ${ESC(update.lastChecked)}`:''}</div>${error?`<div class="sub" role="status" style="color:var(--rd);margin-top:6px">${ESC(error)}</div>`:'<div class="sub" role="status" style="margin-top:6px">Knowledge updates affect the installed crop and livestock guidance library. Farm records remain on this device.</div>'}<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px"><button type="button" class="btn-s" onclick="FARM_ADVISOR.checkKnowledgeUpdate()">Check for update</button><button type="button" class="btn-s" onclick="document.getElementById('farm-kb-import').click()">Import database JSON</button><input id="farm-kb-import" type="file" accept="application/json,.json" hidden onchange="FARM_ADVISOR.importKnowledgeFile(this)"></div><small>Import a trusted Villicus knowledge database JSON file. Invalid or incompatible files are rejected.</small></div>`;
+    target.innerHTML=`<div class="hf-card" style="padding:11px;margin:0"><div style="font-size:13px;font-weight:700;color:var(--tx)">Database v${ESC(update.datasetVersion)}</div><div  class="u-meta-mt-3">${ESC(origin)}${update.lastChecked?` · checked ${ESC(update.lastChecked)}`:''}</div>${error?`<div class="sub" role="status" style="color:var(--rd);margin-top:6px">${ESC(error)}</div>`:'<div class="sub u-mt-6" role="status" >Knowledge updates affect the installed crop and livestock guidance library. Farm records remain on this device.</div>'}<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px"><button type="button" class="btn-s" onclick="FARM_ADVISOR.checkKnowledgeUpdate()">Check for update</button><button type="button" class="btn-s" onclick="document.getElementById('farm-kb-import').click()">Import database JSON</button><input id="farm-kb-import" type="file" accept="application/json,.json" hidden onchange="FARM_ADVISOR.importKnowledgeFile(this)"></div><small>Import a trusted Villicus knowledge database JSON file. Invalid or incompatible files are rejected.</small></div>`;
   }
   function respondToFieldMoment(momentId,cycleId,fieldIdsSerialized,action){
     const moment=(FARM_KB.DATA.fieldMoments||[]).find(row=>row.id===momentId);if(!moment)return;
@@ -755,13 +755,13 @@ const FARM_ADVISOR = (() => {
       const r = compute();
       const top = r.items.filter(i => ['overdue', 'due', 'hold'].includes(i.status)).slice(0, 3);
       const rows = []
-        .concat(r.alerts.slice(0, 1).map(a => `<div class="hf-owe" style="margin-bottom:5px">⚠ ${ESC(a.text)}</div>`))
-        .concat(top.map(i => { const s = STATUS[i.status]; return `<div class="hf-card" style="border-left-color:${s[1]};padding:8px 10px;margin-bottom:5px"><div style="display:flex;justify-content:space-between;gap:6px"><b style="font-size:12px">${KIND_ICON[i.kind] || ''} ${ESC(i.title)}</b><span class="hr-badge" style="background:${s[2]};color:${s[1]}">${s[0]}</span></div><div class="sub">${i.cycle ? ESC(i.cycle.crop) + ' - ' + ESC((i.cycle.fields || []).join(', ')) : ''}</div></div>`; }));
+        .concat(r.alerts.slice(0, 1).map(a => `<div class="hf-owe u-mb-5" >⚠ ${ESC(a.text)}</div>`))
+        .concat(top.map(i => { const s = STATUS[i.status]; return `<div class="hf-card" style="border-left-color:${s[1]};padding:8px 10px;margin-bottom:5px"><div style="display:flex;justify-content:space-between;gap:6px"><b  class="u-text-sm">${KIND_ICON[i.kind] || ''} ${ESC(i.title)}</b><span class="hr-badge" style="background:${s[2]};color:${s[1]}">${s[0]}</span></div><div class="sub">${i.cycle ? ESC(i.cycle.crop) + ' - ' + ESC((i.cycle.fields || []).join(', ')) : ''}</div></div>`; }));
       const sn = sowNow();
       if(sn.open.length) rows.push(`<div class="hf-owe" style="background:var(--gp);border-color:var(--gl);color:var(--gm);margin-bottom:5px">🌱 Open for sowing: ${sn.open.map(o => ESC(o.name)).join(', ')}</div>`);
       if(!rows.length) rows.push(`<div style="font-size:12px;color:var(--g4);padding:6px 0">${ESC(FARM_KB.MONTH_FOCUS[new Date().getMonth() + 1])}</div>`);
       el.innerHTML = rows.join('');
-    } catch(e) { el.innerHTML = '<div style="font-size:12px;color:var(--g4)">Advisor unavailable: ' + ESC(e.message) + '</div>'; }
+    } catch(e) { el.innerHTML = '<div  class="u-meta">Advisor unavailable: ' + ESC(e.message) + '</div>'; }
   }
   // Keep the farm master list as identity links only. Guidance, dates, recipes and evidence stay in the canonical database.
   const KB_VERSION = String(FARM_KB.DATA.dataset?.version || 'in-house');

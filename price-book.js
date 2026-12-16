@@ -359,7 +359,7 @@ const MARKET_INTEL = (() => {
       </div>
       <div class="fg"><label class="fl">Note (market, buyer, grade)</label><input class="fi" id="pb-note" value="${ESC(e.note || '')}" placeholder="e.g. district market, product grade, moisture"></div>
       <button class="btn-p mt8" onclick="MARKET_INTEL.savePrice()">Save price</button>
-      ${e.price ? '<button class="btn-s" style="color:var(--rd)" onclick="MARKET_INTEL.clearPrice()">Remove this price</button>' : ''}
+      ${e.price ? '<button class="btn-s u-danger"  onclick="MARKET_INTEL.clearPrice()">Remove this price</button>' : ''}
       <button class="btn-s" onclick="closeGenericModal()">Cancel</button>`;
     document.getElementById('generic-modal').classList.remove('hidden');
     setTimeout(() => { const i = document.getElementById('pb-price'); if(i) { i.focus(); i.select(); } }, 60);
@@ -433,7 +433,7 @@ const MARKET_INTEL = (() => {
     return `<div class="hf-card" style="border-left-color:${p ? (p.stale ? '#f9a825' : '#2e7d32') : 'var(--g2)'}">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
         <div style="min-width:0"><h4>${def.emoji || ''} ${ESC(def.label)}</h4><div class="sub">${p ? `Updated ${ageText(p.date)}${p.stale ? ' <b style="color:#e65100">- update it, the market has moved on</b>' : ''}${p.note ? '<br>' + ESC(p.note) : ''}${sourceLine}` : 'No price yet'}${hist ? '<br><span style="opacity:.7">' + ESC(hist) + '</span>' : ''}${competing}</div></div>
-        <div style="text-align:right;flex-shrink:0">${p ? `<div style="font-size:20px;font-weight:900;color:var(--g7)">${ESC(p.currency||currency())} ${Number(p.price).toLocaleString('en-US')}</div><div style="font-size:12px;color:var(--g4)">${ESC(p.unit)}</div>${p.currencyMismatch?`<div style="font-size:12px;color:#b45309">Saved in ${ESC(p.currency)} · update before using</div>`:''}<div style="font-size:12px;font-weight:800;color:${col}">${arrow} ${p.delta ? (p.delta > 0 ? '+' : '') + Number(p.delta).toLocaleString('en-US') : ''}</div>` : ''}</div>
+        <div style="text-align:right;flex-shrink:0">${p ? `<div style="font-size:20px;font-weight:900;color:var(--g7)">${ESC(p.currency||currency())} ${Number(p.price).toLocaleString('en-US')}</div><div  class="u-meta">${ESC(p.unit)}</div>${p.currencyMismatch?`<div style="font-size:12px;color:#b45309">Saved in ${ESC(p.currency)} · update before using</div>`:''}<div style="font-size:12px;font-weight:800;color:${col}">${arrow} ${p.delta ? (p.delta > 0 ? '+' : '') + Number(p.delta).toLocaleString('en-US') : ''}</div>` : ''}</div>
       </div>
       <div class="btns"><button class="edit-btn" onclick="MARKET_INTEL.openPrice(${jsq(kind)},${jsq(def.id)})">${p ? 'Update price' : 'Set price'}</button>${String(def.id).indexOf('c_') === 0 ? `<button class="del-btn" onclick="MARKET_INTEL.removeItem(${jsq(def.id)})">Remove</button>` : ''}</div>${kind==='input'?`<div style="font-size:12px;color:var(--g4);margin-top:6px">Quote freshness limit <select class="fsel" style="display:inline-block;width:auto;padding:3px 6px;font-size:12px" onchange="MARKET_INTEL.setFreshnessDays(${jsq(def.id)},this.value)">${[7,14,30,60,90].map(n=>`<option value="${n}" ${(p?.freshnessDays||defaultFreshnessDays(kind,def))===n?'selected':''}>${n} days</option>`).join('')}</select></div>`:''}</div>`;
   }

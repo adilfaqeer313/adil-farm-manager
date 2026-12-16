@@ -212,7 +212,7 @@ const UNITS = (() => {
         <div><b>${escape(u.name)}</b><div class="sub">${line(u)}${u.builtin ? ((u.overridden ? ' · built-in, size changed' : ' · built-in') + (u.renamed ? ` · renamed from ${escape(u.defaultName)}` : '')) : ''}</div></div>
         <div style="display:flex;gap:6px"><button class="edit-btn" onclick="UNITS.openModal(${quote(u.id)})">Edit</button>${u.builtin ? '' : `<button class="del-btn" onclick="UNITS.remove(${quote(u.id)})" aria-label="Delete unit">🗑</button>`}</div>
       </div>`).join('');
-      return `<div style="margin-top:10px"><div style="font-size:12px;font-weight:700;color:var(--g4);text-transform:uppercase">${TYPE_LABEL[t]} · base unit ${BASES[t]}</div>${list}</div>`;
+      return `<div  class="u-mt-10"><div style="font-size:12px;font-weight:700;color:var(--g4);text-transform:uppercase">${TYPE_LABEL[t]} · base unit ${BASES[t]}</div>${list}</div>`;
     }).join('');
     return `<div class="settings-card" style="margin:0 12px 12px"><div class="settings-card-title">📏 Units &amp; conversions</div>
       <div class="sub">One farm-wide list. Pick any of these when you buy, restock or use stock. Everything is stored in the item's base unit, so quantities and prices stay consistent.</div>

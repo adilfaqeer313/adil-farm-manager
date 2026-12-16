@@ -20,8 +20,12 @@ JSDOM.fromFile(require('path').join(__dirname, '..', '..', process.argv[2] || ''
   }
   if(!appReady) { console.log('startup/runtime errors:',JSON.stringify([...new Set(errors)])); throw new Error('App or IndexedDB did not finish loading'); }
 
-  check('dashboard keeps the low-frequency tool grid behind a compact disclosure',!!w.document.querySelector('#page-dash .dash-tools-disclosure > summary')&&w.document.querySelector('#page-dash .dash-tools-disclosure')?.open===false&&w.document.querySelectorAll('#page-dash .dash-tools-disclosure .tool-tile').length>=10);
+  check('dashboard has no duplicate all-tools directory and every unique tool remains in its work hub',!w.document.querySelector('#page-dash .dash-tools-disclosure')&&!!w.document.querySelector('#page-operations [onclick*="showPage(\'nb\')"]')&&!!w.document.querySelector('#page-operations [onclick*="openStandaloneMap"]')&&!!w.document.querySelector('#page-finance [onclick*="cycle-cost-log"]'));
   check('dashboard tucks secondary intelligence, price and tracker panels under one collapsed disclosure',!!w.document.querySelector('#page-dash .dash-insights-disclosure > summary')&&w.document.querySelector('#page-dash .dash-insights-disclosure').open===false);
+  const dashboardInsights = w.document.querySelector('#page-dash .dash-insights-disclosure');
+  dashboardInsights.open = true;
+  check('opening dashboard insights displays their summary data and view actions',w.getComputedStyle(w.document.getElementById('engine-dash-strip')).display!=='none'&&w.getComputedStyle(w.document.getElementById('market-dash-strip')).display!=='none'&&w.getComputedStyle(w.document.querySelector('#page-dash .dash-insights-disclosure .sh')).display!=='none');
+  dashboardInsights.open = false;
   ev(`showPage('operations')`);
   check('Operations hub uses one crop-season entry point instead of separate tracker and planning cards',/Crop Season Workspace/.test(w.document.getElementById('page-operations').textContent)&&!w.document.getElementById('page-operations').textContent.includes('Crop Execution')&&!w.document.getElementById('page-operations').textContent.includes('Season Planning'));
   ev(`showPage('cycles')`);
@@ -39,7 +43,7 @@ JSDOM.fromFile(require('path').join(__dirname, '..', '..', process.argv[2] || ''
   check('agronomy region and default water access are configured in Admin settings',!!w.document.getElementById('st-agronomy-region')&&!!w.document.getElementById('st-water-mode')&&w.document.getElementById('nav-admin').classList.contains('active'));
   check('appearance controls are in Admin settings with no global header settings shortcut',!w.document.getElementById('theme-toggle')&&!!w.document.querySelector('#page-settings [data-appearance-theme="dark"]')&&!!w.document.querySelector('#page-settings [data-appearance-accent="field"]'));
   check('Settings has a compact, accessible index whose links point to real sections',w.document.querySelectorAll('#page-settings .settings-section-nav a').length===6&&[...w.document.querySelectorAll('#page-settings .settings-section-nav a')].every(link=>w.document.getElementById(link.hash.slice(1))));
-  check('work-area cards have consistent decorative icons without replacing their readable labels',[...w.document.querySelectorAll('.erp-hub-card')].length>0&&[...w.document.querySelectorAll('.erp-hub-card')].every(card=>card.dataset.icon&&card.querySelector('span')?.textContent.trim()&&card.querySelector('small')?.textContent.trim()));
+  check('work-area cards use the shared vector icon set and keep readable labels',[...w.document.querySelectorAll('.erp-hub-card')].length>0&&[...w.document.querySelectorAll('.erp-hub-card')].every(card=>card.querySelector('.hub-icon use[href^="#icon-"]')&&card.querySelector('.hub-icon')?.getAttribute('aria-hidden')==='true'&&card.querySelector('span')?.textContent.trim()&&card.querySelector('small')?.textContent.trim())&&!w.document.querySelector('.erp-hub-card[data-icon]'));
   check('Farm Intelligence has one in-app knowledge settings card with no external source directory',!!w.document.querySelector('#st-intelligence #farm-knowledge-update-settings')&&!w.document.getElementById('st-knowledge')&&!w.document.querySelector('#st-intelligence a[href]')&&!w.document.querySelector('#page-engine #farm-knowledge-update-settings'));
   check('settings does not repeat navigation cards already available in their work areas',!w.document.querySelector('.settings-navigation-card'));
   check('cloud sign-in settings show only relevant account actions', !w.document.getElementById('afm-cloud-auth-fields')?.hidden && !w.document.getElementById('afm-cloud-sign-in')?.hidden && w.document.getElementById('afm-cloud-sign-out')?.hidden);
@@ -343,6 +347,24 @@ JSDOM.fromFile(require('path').join(__dirname, '..', '..', process.argv[2] || ''
   check('a11y: buttons with text or an aria-label are left alone', lab('t-save') === null && lab('t-own') === 'Mine');
   for (const pg of ['dashboard', 'ledger', 'settlement', 'khata', 'harvest', 'admin', 'settings']) { try { ev(`showPage('${pg}')`); } catch (e) {} await new Promise(r => setTimeout(r, 100)); }
   check('a11y: no unnamed icon-only buttons on main pages', ev(`afmUnlabelledButtons()`) === 0, String(ev(`afmUnlabelledButtons()`)));
+  check('a11y: click-only elements are keyboard-focusable and have button semantics', ev(`afmUnkeyboardableClickControls()`) === 0, JSON.stringify(ev(`afmUnkeyboardableClickControlDetails()`)));
+  check('a11y: visible form controls all have an accessible name', ev(`afmUnlabelledFormControls()`) === 0, String(ev(`afmUnlabelledFormControls()`)));
+  const keyboardHost = w.document.createElement('div');
+  keyboardHost.innerHTML = '<div id="a11y-keyboard-test" onclick="window.__afmKeyboardCount=(window.__afmKeyboardCount||0)+1">Keyboard action</div>';
+  w.document.body.appendChild(keyboardHost);
+  await new Promise(r => setTimeout(r, 35));
+  const keyboardAction = w.document.getElementById('a11y-keyboard-test');
+  keyboardAction.focus();
+  keyboardAction.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  keyboardAction.dispatchEvent(new w.KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+  keyboardAction.dispatchEvent(new w.KeyboardEvent('keyup', { key: ' ', bubbles: true, cancelable: true }));
+  check('a11y: generated click-only controls support Enter and Space', keyboardAction.getAttribute('role') === 'button' && keyboardAction.tabIndex === 0 && w.__afmKeyboardCount === 2, `${keyboardAction.getAttribute('role')} / ${keyboardAction.tabIndex} / ${w.__afmKeyboardCount}`);
+  keyboardHost.remove();
+  const oldTrackerState = ev(`JSON.stringify(CROP_TRACKER.getStateSnapshot())`);
+  ev(`CROP_TRACKER.replaceStateSnapshot({schemaVersion:1,trackers:{uiLog:{id:'uiLog',milestones:[{key:'sowing',label:'Sowing'}]}}}); CROP_TRACKER.openLogModal('uiLog','sowing')`);
+  const cropLogDialog = w.document.querySelector('#ct-log-modal [role="dialog"]');
+  check('crop-tracker log opens as a named, themed dialog with associated form labels',!!cropLogDialog&&cropLogDialog.getAttribute('aria-modal')==='true'&&cropLogDialog.getAttribute('aria-labelledby')==='ct-log-title'&&['ct-log-date','ct-log-item','ct-log-qty','ct-log-rate','ct-log-notes'].every(id=>w.document.getElementById(id)?.labels?.length===1)&&w.document.activeElement===cropLogDialog&&w.document.querySelector('#ct-log-modal').style.display==='flex');
+  ev(`CROP_TRACKER.closeLogModal(); CROP_TRACKER.replaceStateSnapshot(JSON.parse(${JSON.stringify(oldTrackerState)}))`);
   check('pinch-zoom is allowed (no user-scalable=no / maximum-scale=1)', !/user-scalable\s*=\s*no|maximum-scale\s*=\s*1(\.0)?\b/.test(w.document.querySelector('meta[name=viewport]').content));
 
   // 7d. auto-backup: Documents when allowed, app storage when Documents is refused (Android 10 without legacy flag)
