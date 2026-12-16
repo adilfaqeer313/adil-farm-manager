@@ -35,5 +35,5 @@ Farm -> Fields -> Seasons -> Crop Cycles -> Operations -> Costs -> Yield -> Sett
 1. Continue moving operational writes into the activity ledger and add validation to every route that can attach a cost, activity, or observation to a crop cycle.
 2. Extract repeated inline layout into shared CSS components and verify the result on Android-sized screens.
 3. Reduce information density across Finance and Farm Intelligence; retain drill-down access to specialist workflows.
-4. Validate stage guidance, regional coverage, source freshness and high-consequence advice with farmers and qualified local agronomists before making efficacy claims. The Admin source desk links to live Punjab bulletins and official extension media, while the in-app library remains source- and region-scoped.
+4. Validate stage guidance, regional coverage, source freshness and high-consequence advice with farmers and qualified local agronomists before making efficacy claims. Guidance is delivered from the in-app, source- and region-scoped library; knowledge maintenance controls live in Admin.
 5. Evolve the JSON snapshot architecture only with a tested migration and recovery plan; avoid a risky schema rewrite as a visual cleanup task.

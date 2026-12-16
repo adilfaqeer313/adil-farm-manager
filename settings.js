@@ -385,15 +385,6 @@ const FARM_SETTINGS = (() => {
     const waterMode = defaultWaterMode();
 
     el.innerHTML = `
-      <div class="settings-card settings-navigation-card">
-        <div class="settings-card-title">⚙️ All settings</div>
-        <div style="font-size:12px;color:var(--g4);line-height:1.5;margin-bottom:10px">Farm profile, location, appearance and cloud configuration are here. Related data tools remain grouped in their work areas.</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn-s" onclick="showPage('datasync')">Backup &amp; Data Sync</button>
-          <button class="btn-s" onclick="showPage('mgmt')">Farm Data &amp; Units</button>
-          <button class="btn-s" onclick="showPage('bank-statement')">Bank Accounts</button>
-        </div>
-      </div>
       <div class="settings-card" id="st-app-updates">
         <div class="settings-card-title">⬆ App updates</div>
         <div style="font-size:12px;color:var(--g4);line-height:1.5;margin-bottom:10px">Check for signed web-layer updates. They install inside the app; native/plugin changes still require a new APK. Updates are optional and the app continues to work offline.</div>
@@ -507,29 +498,8 @@ const FARM_SETTINGS = (() => {
       <!-- In-house intelligence -->
       <div class="settings-card" id="st-intelligence">
         <div class="settings-card-title">🧭 Farm Intelligence</div>
-        <div style="font-size:12px;color:var(--g4);line-height:1.6">The advisor combines your crop cycles and field records with this region's sourced knowledge, soil texture and salinity notes, available weather, and prices you enter in Local Market. Evidence status and transfer limits stay visible. Use the selected field's actual soil and water tests for input decisions; the app does not infer a fertilizer recipe from a generic soil label.</div>
-      </div>
-
-      <!-- Farm Intelligence knowledge data -->
-      <div class="settings-card" id="st-knowledge">
-        <div class="settings-card-title">📚 Farm Intelligence knowledge data</div>
-        <div style="font-size:12px;color:var(--g4);line-height:1.5;margin-bottom:10px">Check for a newer reference database or import a trusted JSON update. Your farm records are stored separately from this shared agronomy knowledge.</div>
+        <div style="font-size:12px;color:var(--g4);line-height:1.6;margin-bottom:10px">Guidance comes from the in-app knowledge library and is matched to active crop cycles, observed stage, region and field records. Evidence limits remain visible with guidance. Check local soil and water tests before input decisions; the app does not infer a fertilizer recipe from a generic soil label.</div>
         <div id="farm-knowledge-update-settings"></div>
-        <div class="settings-card" style="margin:10px 0 0;padding:11px;background:var(--glass)">
-          <div style="font-size:13px;font-weight:700;margin-bottom:5px">Priority-region source desk</div>
-          <div style="font-size:12px;color:var(--g4);line-height:1.55;margin-bottom:9px">For South Punjab, look first for the crop, district, growth stage and publication date. The Department's province-wide feed and social channels can include advice for other districts. Video and social posts are discovery leads; confirm consequential decisions against a current official bulletin, research source or local extension officer.</div>
-          <div style="display:flex;gap:7px;flex-wrap:wrap">
-            <a class="btn-s" href="https://agripunjab.gov.pk/crop_advisory" target="_blank" rel="noopener">Punjab crop advisories</a>
-            <a class="btn-s" href="https://agripunjab.gov.pk/pw_alerts" target="_blank" rel="noopener">Pest alerts</a>
-            <a class="btn-s" href="https://agripunjab.gov.pk/pw_forecast" target="_blank" rel="noopener">Weekly pest forecasts</a>
-            <a class="btn-s" href="https://agripunjab.gov.pk/press-releases" target="_blank" rel="noopener">Latest department releases</a>
-            <a class="btn-s" href="https://agripunjab.gov.pk/agri-feature" target="_blank" rel="noopener">Dated crop features</a>
-            <a class="btn-s" href="https://agriculturesouthpunjab.gop.pk/" target="_blank" rel="noopener">South Punjab Agriculture</a>
-            <a class="btn-s" href="https://agripunjab.gov.pk/node/9347" target="_blank" rel="noopener">District pest-warning offices</a>
-            <a class="btn-s" href="https://www.youtube.com/channel/UCC7bbbeK2lKUvhp8tGVU9MQ" target="_blank" rel="noopener">Zaratnama Punjab · YouTube</a>
-            <a class="btn-s" href="https://agripunjab.punjab.gov.pk/dgai-services" target="_blank" rel="noopener">Official social &amp; WhatsApp channels</a>
-          </div>
-        </div>
       </div>
 
       <!-- Accounts and Cloud Sync -->
