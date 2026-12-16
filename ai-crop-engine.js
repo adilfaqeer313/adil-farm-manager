@@ -1480,7 +1480,7 @@
     let climateProfiles = [];
     try { climateProfiles = knowledge.getClimateProfiles(cropId, region) || []; } catch (_) { typeof afmLogHandled === 'function' && afmLogHandled('ai-crop-engine:currentCropSelection', _); }
     let fieldMoments = [];
-    try { fieldMoments = knowledge.matchFieldMoments({ cropId, crop: cropName, soil: soilProfiles[0] || {}, region, stageId: observedStageId || '' }) || []; } catch (_) { typeof afmLogHandled === 'function' && afmLogHandled('ai-crop-engine:currentCropSelection', _); }
+    try { fieldMoments = knowledge.matchFieldMoments({ cropId, crop: cropName, soil: soilProfiles[0] || {}, region, stageId: observedStageId || '', profile: (selectedCycle && typeof knowledge.cycleProfileOf === 'function' ? (knowledge.cycleProfileOf(selectedCycle) || {}).id : '') || '' }) || []; } catch (_) { typeof afmLogHandled === 'function' && afmLogHandled('ai-crop-engine:currentCropSelection', _); }
     const sowingWindow = waterAccess !== 'not recorded' && typeof knowledge.sowingStatus === 'function'
       ? (() => { try { const method = waterAccess === 'rain-fed' ? 'barani' : waterAccess; const result = knowledge.sowingStatus(cropName, selectedDate, method); return compactObject(result, 2, 6); } catch (_) { return undefined; } })()
       : undefined;

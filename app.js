@@ -5995,7 +5995,7 @@ function renderActivityGuidance() {
     const field=(S.fields||[]).find(row=>String(row.id)===id);
     if(!field)return;
     const soil=FARM_KB.soilProfile(field);
-    FARM_KB.matchFieldMoments({cropId,stageId:stage.id,soil,region}).forEach(moment=>{
+    FARM_KB.matchFieldMoments({cropId,stageId:stage.id,soil,region,profile:timing?timing.profile:''}).forEach(moment=>{
       if(!matched.some(row=>row.moment.id===moment.id)) matched.push({moment,field,soil});
     });
   });
@@ -6578,9 +6578,10 @@ function openCycleModal(id) {
     <div id="cy-timing" data-crop="${esc(cycleCropName)}">${cycleTimingFieldsHtml(cycleCropName,c)}</div>
     <div class="fg"><label class="fl">Select Fields</label>${fieldChecks}</div>
     <div class="frow">
-      <div class="fg"><label class="fl" id="cy-start-label">${esc(cycleStartLabel)}</label><input class="fi" type="date" id="cy-start" value="${c?.start||''}"></div>
+      <div class="fg"><label class="fl" id="cy-start-label">${esc(cycleStartLabel)}</label><input class="fi" type="date" id="cy-start" value="${c?.start||''}" onchange="updateCycleProfileInfo()"></div>
       <div class="fg"><label class="fl">Est. Harvest</label><input class="fi" type="date" id="cy-harvest" value="${c?.harvest||''}"></div>
     </div>
+    <div id="cy-profile-info"></div>
     <div class="frow">
       <div class="fg"><label class="fl">Target Yield (Mnd)</label><input class="fi" type="number" id="cy-yield" value="${c?.targetYield||''}" placeholder="e.g. 25"></div>
       <div class="fg"><label class="fl">Status</label><select class="fsel" id="cy-status">${statusOpts}</select></div>
@@ -6598,21 +6599,34 @@ function openCycleModal(id) {
     <button class="btn-p mt8" onclick="saveCycleModal()">💾 ${id?'Update':'Create'} Cycle</button>
     <button class="btn-s" onclick="closeGenericModal()">Cancel</button>`;
   document.getElementById('generic-modal').classList.remove('hidden');
+  updateCycleProfileInfo();
 }
 
 function cycleTimingFieldsHtml(cropName,cycle) {
   const opts=FARM_KB.cycleOptions(cropName);
   if(!opts) return '';
-  const variety=`<div class="fg"><label class="fl">Variety (shifts the stage and task dates)</label><select class="fsel" id="cy-variety"><option value="">Not chosen (reference calendar)</option>${opts.varieties.map(name=>`<option value="${esc(name)}" ${cycle?.variety===name?'selected':''}>${esc(name)}</option>`).join('')}</select></div>`;
+  const profile=opts.profiles&&opts.profiles.length?`<div class="fg"><label class="fl">Cycle type</label><select class="fsel" id="cy-profile" onchange="updateCycleProfileInfo()"><option value="">Automatic from the sowing date</option>${opts.profiles.map(item=>`<option value="${esc(item.id)}" ${cycle?.profile===item.id?'selected':''}>${esc(item.label)}</option>`).join('')}</select></div>`:'';
+  const variety=`<div class="fg"><label class="fl">${opts.varietyShifts?'Variety (shifts the stage and task dates)':'Variety (recorded only; does not move dates for this crop)'}</label><select class="fsel" id="cy-variety"><option value="">Not chosen (reference calendar)</option>${opts.varieties.map(name=>`<option value="${esc(name)}" ${cycle?.variety===name?'selected':''}>${esc(name)}</option>`).join('')}</select></div>`;
   const method=opts.direct?`<div class="fg"><label class="fl">How is it established?</label><select class="fsel" id="cy-establishment" onchange="updateCycleDateLabel(document.getElementById('cy-crop').value)"><option value="transplant" ${cycle?.establishment!=='direct'?'selected':''}>Transplanted from a nursery</option><option value="direct" ${cycle?.establishment==='direct'?'selected':''}>Direct seeded (date below is the sowing date)</option></select></div>`:'';
-  return variety+method;
+  const nursery=opts.nursery?`<div class="fg"><label class="fl">How is it established?</label><select class="fsel" id="cy-establishment" onchange="updateCycleDateLabel(document.getElementById('cy-crop').value)"><option value="" ${cycle?.establishment!=='nursery'?'selected':''}>Direct sown (reference calendar)</option><option value="nursery" ${cycle?.establishment==='nursery'?'selected':''}>Nursery, then transplant (date below is the nursery sowing date)</option></select></div>`:'';
+  return profile+variety+method+nursery;
+}
+
+function updateCycleProfileInfo() {
+  const host=document.getElementById('cy-profile-info');
+  if(!host) return;
+  const info=FARM_KB.cycleProfileOf?FARM_KB.cycleProfileOf({crop:document.getElementById('cy-crop')?.value||'',start:document.getElementById('cy-start')?.value||'',profile:document.getElementById('cy-profile')?.value||''}):null;
+  if(!info){host.innerHTML='';return;}
+  const watch=(info.insect_watch||[]).map(item=>`<li><b>${esc(item.pest)}:</b> ${esc(item.pattern)}</li>`).join('');
+  host.innerHTML=`<div class="hf-calc" style="border-left:3px solid #5b9870;margin:2px 0 10px;font-size:12px;line-height:1.5"><b>Cycle type: ${esc(info.label)}</b><br>${esc(info.yield_context||'')}<br>${esc(info.conditions||'')}${watch?`<ul style="padding-left:18px;margin:6px 0 0">${watch}</ul>`:''}<div style="margin-top:4px;color:var(--g4)">Stage dates are not shifted for this cycle type because no source gave days to each stage. Correct the observed stage in the field and the pending tasks move.</div></div>`;
 }
 
 function updateCycleDateLabel(cropName) {
   const label=document.getElementById('cy-start-label'),holder=document.getElementById('cy-timing'),current=document.getElementById('cy-crop');
   if(holder&&current&&current.value===cropName&&holder.dataset.crop!==cropName){holder.dataset.crop=cropName;holder.innerHTML=cycleTimingFieldsHtml(cropName,editingId?S.cycles.find(x=>x.id===editingId):null);}
-  const direct=document.getElementById('cy-establishment')?.value==='direct';
-  if(label) label.textContent=FARM_KB.cropId(cropName)==='oilseed-unspecified'?'Choose the exact oilseed before starting':direct?'Direct sowing date':FARM_KB.cycleAnchor(cropName).label;
+  updateCycleProfileInfo();
+  const direct=document.getElementById('cy-establishment')?.value==='direct',nursery=document.getElementById('cy-establishment')?.value==='nursery';
+  if(label) label.textContent=FARM_KB.cropId(cropName)==='oilseed-unspecified'?'Choose the exact oilseed before starting':direct?'Direct sowing date':nursery?'Nursery sowing date':FARM_KB.cycleAnchor(cropName).label;
 }
 
 function cySyncShare(caller) {
@@ -6661,6 +6675,7 @@ function saveCycleModal() {
     status: document.getElementById('cy-status').value,
     variety: document.getElementById('cy-variety')?.value||'',
     establishment: document.getElementById('cy-establishment')?.value||'',
+    profile: document.getElementById('cy-profile')?.value||'',
     ownerPct: shareOwner,
     partnerPct: 100 - shareOwner,
   };
