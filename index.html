@@ -255,12 +255,12 @@
   </div>
   <div class="sh"><div class="st">Operations Workspace</div></div>
   <div class="erp-hub-grid">
-    <button class="erp-hub-card" onclick="showPage('ledger')"><span>Activity Ledger</span><small>Field work, costs, sales, and weather notes in date order</small></button>
-    <button class="erp-hub-card" onclick="showPage('cycles')"><span>Crop Season Workspace</span><small>Manage crop cycles, dates, field work, yield, and cost</small></button>
-    <button class="erp-hub-card" onclick="showPage('tasks')"><span>Tasks</span><small>Pending work, approvals, reminders, and follow-ups</small></button>
-    <button class="erp-hub-card" onclick="showPage('harvest-ledger')"><span>Harvest & grain ledger</span><small>Crop yield, partner shares, grain transfers, and sales</small></button>
-    <button class="erp-hub-card" onclick="showPage('harvest-register')"><span>Weighing & picking register</span><small>Record sacks, cotton pickings, labor, and movement; send weights to the ledger</small></button>
-    <button class="erp-hub-card" onclick="showPage('livestock')"><span>Livestock</span><small>Groups, animals, feed, health records, and result per batch</small></button>
+    <button class="erp-hub-card" data-icon="🧾" onclick="showPage('ledger')"><span>Activity Ledger</span><small>Field work, costs, sales, and weather notes in date order</small></button>
+    <button class="erp-hub-card" data-icon="🌱" onclick="showPage('cycles')"><span>Crop Season Workspace</span><small>Manage crop cycles, dates, field work, yield, and cost</small></button>
+    <button class="erp-hub-card" data-icon="✓" onclick="showPage('tasks')"><span>Tasks</span><small>Pending work, approvals, reminders, and follow-ups</small></button>
+    <button class="erp-hub-card" data-icon="🌾" onclick="showPage('harvest-ledger')"><span>Harvest & grain ledger</span><small>Crop yield, partner shares, grain transfers, and sales</small></button>
+    <button class="erp-hub-card" data-icon="⚖️" onclick="showPage('harvest-register')"><span>Weighing & picking register</span><small>Record sacks, cotton pickings, labor, and movement; send weights to the ledger</small></button>
+    <button class="erp-hub-card" data-icon="🐄" onclick="showPage('livestock')"><span>Livestock</span><small>Groups, animals, feed, health records, and result per batch</small></button>
   </div>
 </div>
 
@@ -281,13 +281,13 @@
   </div>
   <div class="sh"><div class="st">Finance Workspace</div></div>
   <div class="erp-hub-grid">
-    <button class="erp-hub-card" onclick="showPage('ledger')"><span>Ledger</span><small>All revenue and cost entries</small></button>
-    <button class="erp-hub-card" id="finance-bank-card" onclick="showPage('bank-statement')"><span>Bank Statement</span><small>Account balances, bank transactions, transfers, and reconciliation</small></button>
-    <button class="erp-hub-card" id="finance-personal-expenses-card" onclick="showPage('personal-expenses')"><span>Personal Expenses</span><small>Your private spending, categories, tags, and exports</small></button>
-    <button class="erp-hub-card" onclick="showPage('cashflow')"><span>Cashflow</span><small>Monthly movement, vendors, and outstanding amounts</small></button>
-    <button class="erp-hub-card" id="finance-khata-card" onclick="showPage('khata')"><span>Khata</span><small>Money owed to you and by you: collections, loans, interest, forecast</small></button>
-    <button class="erp-hub-card" onclick="showPage('settlement')"><span>Settlement</span><small>Partner balances and payment settlement</small></button>
-    <button class="erp-hub-card" onclick="showPage('cycle-analytics')"><span>Profitability</span><small>Cycle, field, and season P&amp;L</small></button>
+    <button class="erp-hub-card" data-icon="📒" onclick="showPage('ledger')"><span>Ledger</span><small>All revenue and cost entries</small></button>
+    <button class="erp-hub-card" id="finance-bank-card" data-icon="🏦" onclick="showPage('bank-statement')"><span>Bank Statement</span><small>Account balances, bank transactions, transfers, and reconciliation</small></button>
+    <button class="erp-hub-card" id="finance-personal-expenses-card" data-icon="🧍" onclick="showPage('personal-expenses')"><span>Personal Expenses</span><small>Your private spending, categories, tags, and exports</small></button>
+    <button class="erp-hub-card" data-icon="↔" onclick="showPage('cashflow')"><span>Cashflow</span><small>Monthly movement, vendors, and outstanding amounts</small></button>
+    <button class="erp-hub-card" id="finance-khata-card" data-icon="🤝" onclick="showPage('khata')"><span>Khata</span><small>Money owed to you and by you: collections, loans, interest, forecast</small></button>
+    <button class="erp-hub-card" data-icon="✓" onclick="showPage('settlement')"><span>Settlement</span><small>Partner balances and payment settlement</small></button>
+    <button class="erp-hub-card" data-icon="📈" onclick="showPage('cycle-analytics')"><span>Profitability</span><small>Cycle, field, and season P&amp;L</small></button>
   </div>
 </div>
 
@@ -301,12 +301,12 @@
   </div>
   <div class="sh"><div class="st">Decision Support</div></div>
   <div class="erp-hub-grid">
-    <button class="erp-hub-card" onclick="showPage('engine')"><span>Farm Intelligence</span><small>Operational risks and crop-stage recommendations</small></button>
-    <button class="erp-hub-card" onclick="showPage('weather')"><span>Weather Risk</span><small>Forecast, irrigation pressure, and pest-weather context</small></button>
-    <button class="erp-hub-card" onclick="showPage('market')"><span>Market Prices</span><small>Mandi prices and input cost references</small></button>
-    <button class="erp-hub-card" onclick="showPage('crop-calendar')"><span>Crop Calendar</span><small>Seasonal events and PMD-aligned crop windows</small></button>
-    <button class="erp-hub-card" onclick="showPage('analytics')"><span>Reports</span><small>Farm analytics and field performance summaries</small></button>
-    <button class="erp-hub-card" onclick="showPage('wx-action-log')"><span>Weather Actions</span><small>Filtered ledger view of risk-response actions</small></button>
+    <button class="erp-hub-card" data-icon="✦" onclick="showPage('engine')"><span>Farm Intelligence</span><small>Operational risks and crop-stage recommendations</small></button>
+    <button class="erp-hub-card" data-icon="☁" onclick="showPage('weather')"><span>Weather Risk</span><small>Forecast, irrigation pressure, and pest-weather context</small></button>
+    <button class="erp-hub-card" data-icon="₨" onclick="showPage('market')"><span>Market Prices</span><small>Mandi prices and input cost references</small></button>
+    <button class="erp-hub-card" data-icon="▦" onclick="showPage('crop-calendar')"><span>Crop Calendar</span><small>Seasonal events and PMD-aligned crop windows</small></button>
+    <button class="erp-hub-card" data-icon="▤" onclick="showPage('analytics')"><span>Reports</span><small>Farm analytics and field performance summaries</small></button>
+    <button class="erp-hub-card" data-icon="↗" onclick="showPage('wx-action-log')"><span>Weather Actions</span><small>Filtered ledger view of risk-response actions</small></button>
   </div>
 </div>
 
@@ -320,11 +320,11 @@
   </div>
   <div class="sh"><div class="st">Configuration</div></div>
   <div class="erp-hub-grid">
-    <button class="erp-hub-card" onclick="showPage('mgmt')"><span>Master Data</span><small>Manage fields, partners, crops, units, and farm records</small></button>
-    <button class="erp-hub-card" onclick="showPage('inventory')"><span>Inventory</span><small>Inputs, stock levels, expiry, and usage</small></button>
-    <button class="erp-hub-card" onclick="showPage('tubewell')"><span>Tubewells</span><small>Water assets, logs, and running stats</small></button>
-    <button class="erp-hub-card" onclick="showPage('datasync')"><span>Data Sync</span><small>Backup, import, and offline data continuity</small></button>
-    <button class="erp-hub-card" onclick="showPage('settings')"><span>Settings</span><small>Farm identity, location, and sync settings</small></button>
+    <button class="erp-hub-card" data-icon="⌂" onclick="showPage('mgmt')"><span>Master Data</span><small>Manage fields, partners, crops, units, and farm records</small></button>
+    <button class="erp-hub-card" data-icon="▣" onclick="showPage('inventory')"><span>Inventory</span><small>Inputs, stock levels, expiry, and usage</small></button>
+    <button class="erp-hub-card" data-icon="💧" onclick="showPage('tubewell')"><span>Tubewells</span><small>Water assets, logs, and running stats</small></button>
+    <button class="erp-hub-card" data-icon="⇅" onclick="showPage('datasync')"><span>Data Sync</span><small>Backup, import, and offline data continuity</small></button>
+    <button class="erp-hub-card" data-icon="⚙" onclick="showPage('settings')"><span>Settings</span><small>Farm identity, location, and sync settings</small></button>
   </div>
 </div>
 
@@ -1196,6 +1196,14 @@
 <!-- ===== SETTINGS ===== -->
 <div class="page" id="page-settings">
   <div class="ph"><div class="pt">⚙️ Settings</div></div>
+  <nav class="settings-section-nav" aria-label="Settings sections">
+    <a href="#st-identity">Farm</a>
+    <a href="#st-location">Location</a>
+    <a href="#st-intelligence">Guidance</a>
+    <a href="#st-appearance">Appearance</a>
+    <a href="#st-cloud">Cloud</a>
+    <a href="#st-app-updates">Updates</a>
+  </nav>
   <div id="settings-page-body" style="padding:0 12px 80px">
     <div style="text-align:center;padding:32px 0;color:var(--g4);font-size:13px">Loading settings…</div>
   </div>

@@ -1645,3 +1645,30 @@ html[data-theme="light"] .net-pill.offline{background:var(--status-danger-bg);co
 .personal-expense-category-add,.personal-expense-category-row{display:flex;gap:7px;align-items:center;margin-bottom:8px}
 .personal-expense-category-add .fi,.personal-expense-category-row .fi{flex:1;min-width:0}
 .personal-expense-category-remove{color:var(--rd)}
+
+/* Shared visual layer: clear destinations, compact section navigation and strong keyboard focus. */
+.erp-hub-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;padding:0 4px 20px}
+.erp-hub-card{position:relative;display:grid;grid-template-columns:46px minmax(0,1fr) 18px;grid-template-areas:"icon title arrow" "icon detail arrow";align-items:center;column-gap:12px;min-height:88px;padding:15px;border:1px solid var(--line);border-radius:19px;background:var(--glass);box-shadow:var(--sh0);transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}
+.erp-hub-card::before{grid-area:icon;content:attr(data-icon);display:grid;place-items:center;width:44px;height:44px;border:1px solid color-mix(in srgb,var(--gl) 24%,var(--line));border-radius:15px;background:linear-gradient(145deg,color-mix(in srgb,var(--gm) 17%,var(--card)),var(--g0));color:var(--accent-ink);font-size:21px;font-weight:750;line-height:1;box-shadow:inset 0 1px rgba(255,255,255,.12)}
+.erp-hub-card span{grid-area:title;align-self:end;min-width:0;font-size:14px;line-height:1.25;font-weight:780;letter-spacing:-.01em}
+.erp-hub-card small{grid-area:detail;align-self:start;min-width:0;margin-top:3px;font-size:12px;line-height:1.4;color:var(--g4)}
+.erp-hub-card::after{grid-area:arrow;content:"›";justify-self:end;color:var(--g4);font-size:23px;font-weight:500;transition:transform .18s,color .18s}
+.settings-section-nav{position:sticky;top:calc(62px + env(safe-area-inset-top,0px));z-index:50;display:flex;gap:7px;overflow-x:auto;padding:5px 4px 10px;margin:0 0 3px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);scrollbar-width:none;overscroll-behavior-x:contain}
+.settings-section-nav::-webkit-scrollbar{display:none}
+.settings-section-nav a{display:inline-flex;flex:0 0 auto;min-height:44px;align-items:center;justify-content:center;padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:var(--glass);color:var(--g6);font-size:12px;font-weight:720;text-decoration:none;white-space:nowrap;transition:background .16s,border-color .16s,color .16s}
+.settings-section-nav a:hover,.settings-section-nav a:focus-visible{border-color:color-mix(in srgb,var(--gl) 48%,var(--line));background:var(--gp);color:var(--accent-ink)}
+#settings-page-body [id^="st-"]{scroll-margin-top:calc(126px + env(safe-area-inset-top,0px))}
+.erp-hub-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--gl) 42%,var(--line));background:var(--glass-strong);box-shadow:var(--sh1)}
+.erp-hub-card:hover::after{transform:translateX(2px);color:var(--accent-ink)}
+.crop-workspace-nav{gap:8px;padding:5px 4px 13px}
+.crop-workspace-nav button{min-height:44px;padding:9px 15px;border-radius:14px;font-size:12px;font-weight:720;transition:background .16s,border-color .16s,color .16s,transform .16s}
+.crop-workspace-nav button:hover{border-color:color-mix(in srgb,var(--gl) 42%,var(--line));color:var(--accent-ink)}
+.crop-workspace-nav button.active{background:linear-gradient(135deg,var(--gm),color-mix(in srgb,var(--gm) 72%,var(--gd)));box-shadow:0 5px 14px var(--glow)}
+:where(button,a,summary,[role="tab"],input,select,textarea):focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+@media(max-width:719px){
+  .erp-hub-grid{grid-template-columns:1fr;gap:9px;padding:0 2px 18px}
+  .erp-hub-card{min-height:78px;padding:12px 13px;border-radius:17px}
+  .erp-hub-card::before{width:42px;height:42px;border-radius:14px}
+  .settings-section-nav{top:calc(58px + env(safe-area-inset-top,0px));margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}
+}
+@media(hover:none){.erp-hub-card:hover{transform:none}.erp-hub-card:active{transform:scale(.985);background:var(--g0)}}
