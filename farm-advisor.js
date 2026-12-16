@@ -384,10 +384,11 @@ const FARM_ADVISOR = (() => {
     (cycles||[]).forEach(cycle=>{
       const cropId=String(cycle.cropId||FARM_KB.cropId(cycle.crop)||''),stage=stageForCycle(cycle,today);
       if(!cropId||!stage)return;
+      const cycleProfile=FARM_KB.cycleProfileOf?FARM_KB.cycleProfileOf(cycle):null,profileId=cycleProfile?cycleProfile.id:'';
       const fields=fieldsForCycle(cycle),groups=fields.length?soilGroups(fields):[{soil:FARM_KB.soilProfile(null),fields:[]}];
       groups.forEach(group=>{
         const fieldIds=group.fields.map(field=>String(field.id));
-        const candidates=FARM_KB.matchFieldMoments({cropId,stageId:stage.id,soil:group.soil,region:FARM_KB.regionContext(),establishment:cycle.establishment==='direct'?'direct':'transplant'})
+        const candidates=FARM_KB.matchFieldMoments({cropId,stageId:stage.id,soil:group.soil,region:FARM_KB.regionContext(),establishment:cycle.establishment==='direct'?'direct':'transplant',profile:profileId})
           .filter(moment=>!fieldMomentAlreadyHandled(cycle.id,fieldIds,moment.id,today))
           .sort((a,b)=>({critical:0,high:1,medium:2,low:3}[a.priority]??4)-({critical:0,high:1,medium:2,low:3}[b.priority]??4));
         if(!candidates.length)return;
@@ -402,7 +403,7 @@ const FARM_ADVISOR = (() => {
         const priceLines=fieldMomentPriceLines(moment);
         cards.push(`<article class="hf-card field-moment-card" style="border-left:4px solid ${moment.priority==='critical'?'#b42318':'#237a57'}">
           <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h4>🌱 ${ESC(moment.title)}</h4><span class="hr-badge">${ESC(evidenceLabel)}</span></div>
-          <div class="sub"><b>${ESC(cycle.crop)} · ${ESC(stage.name)} · ${ESC(fieldNames)}</b><br><b>Why now:</b> ${ESC(moment.trigger||'This crop stage is active.')}<br><b>Check:</b> ${ESC(moment.check)}<br><b>Do:</b> ${ESC(moment.do)}<br><b>Avoid:</b> ${ESC(moment.avoid)}<br><b>Why it matters:</b> ${ESC(moment.why)}<br><b>If missed:</b> ${ESC(moment.risk_if_missed||'Record the field result and ask for locally matched guidance.')}<br><b>Can the loss be reversed?</b> ${ESC(moment.reversibility||'Not established for this field and source.')}<br><b>Economic check:</b> ${ESC(moment.economic_check||'Compare expected benefit with current input, labor and water costs.')} ${effects}${priceLines}
+          <div class="sub"><b>${ESC(cycle.crop)} · ${cycleProfile?ESC(cycleProfile.short||cycleProfile.label)+' · ':''}${ESC(stage.name)} · ${ESC(fieldNames)}</b><br><b>Why now:</b> ${ESC(moment.trigger||'This crop stage is active.')}<br><b>Check:</b> ${ESC(moment.check)}<br><b>Do:</b> ${ESC(moment.do)}<br><b>Avoid:</b> ${ESC(moment.avoid)}<br><b>Why it matters:</b> ${ESC(moment.why)}<br><b>If missed:</b> ${ESC(moment.risk_if_missed||'Record the field result and ask for locally matched guidance.')}<br><b>Can the loss be reversed?</b> ${ESC(moment.reversibility||'Not established for this field and source.')}<br><b>Economic check:</b> ${ESC(moment.economic_check||'Compare expected benefit with current input, labor and water costs.')} ${effects}${priceLines}
           ${fieldMomentQualityHtml(moment)}
           ${story?`<details style="margin-top:7px"><summary><b>Farmer story: ${ESC(story.title)}</b></summary><div class="sub">${ESC(story.story)}<br><b>Take-away:</b> ${ESC(story.lesson)}${story.discussion_question?`<br><b>Ask yourself:</b> ${ESC(story.discussion_question)}`:''}<br><b>Evidence note:</b> ${ESC(storyStatusText(story))}</div></details>`:''}
           ${sourceLinks?`<div style="margin-top:5px">Evidence: ${sourceLinks}</div>`:''}

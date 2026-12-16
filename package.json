@@ -9,7 +9,7 @@
     "cap:sync": "npm run build && npx cap sync android",
     "android:open": "npm run cap:sync && npx cap open android",
     "android:apk": "npm run cap:sync && cd android && gradlew.bat assembleDebug",
-    "test:e2e": "node scripts/build-knowledge-runtime.js && node tests/e2e/app.e2e.js && node tests/e2e/bank-add-activity.e2e.js && node tests/e2e/harvest-flow.e2e.js && node tests/e2e/advisor.e2e.js && node tests/e2e/livestock.e2e.js && node tests/e2e/ai-crop-engine.e2e.js && node tests/e2e/stock-integrity.e2e.js && node tests/e2e/seed-grain.e2e.js",
+    "test:e2e": "node scripts/build-knowledge-runtime.js && node tests/e2e/app.e2e.js && node tests/e2e/bank-add-activity.e2e.js && node tests/e2e/harvest-flow.e2e.js && node tests/e2e/advisor.e2e.js && node tests/e2e/cotton-planner.e2e.js && node tests/e2e/livestock.e2e.js && node tests/e2e/cotton-cycle.e2e.js && node tests/e2e/ai-crop-engine.e2e.js && node tests/e2e/stock-integrity.e2e.js && node tests/e2e/seed-grain.e2e.js",
     "test:e2e:build": "npm run build && node tests/e2e/app.e2e.js www"
   },
   "dependencies": {

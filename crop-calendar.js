@@ -17,7 +17,7 @@ const FARM_PLAN = (() => {
   const KIND_ICON = {irrigation: '💧', fertilizer: '🧪', spray: '🧴', harvest: '🧺', field: '🧑\u200d🌾', rule: '📌'};
   const KIND_TYPE = {irrigation: 'Irrigation', fertilizer: 'Fertilizer', spray: 'Spray'};
   let _tab = 'farm', _planCrop = '', _planDate = '', _planAcres = 1, _planVariety = '', _planMethod = '';
-  const planCycle = () => ({crop: _planCrop, cropId: FARM_KB.cropId(_planCrop), variety: _planVariety, establishment: _planMethod});
+  const planCycle = () => ({crop: _planCrop, cropId: FARM_KB.cropId(_planCrop), start: _planDate, variety: _planVariety, establishment: _planMethod});
 
   // ------------------------------------------------------------ the schedule builder
   function build(cropName, start, o) {
@@ -160,6 +160,14 @@ const FARM_PLAN = (() => {
     const nx = FARM_KB.nextWindow(name, today, mode);
     return nx ? addDays(today, nx.inDays) : today;
   }
+  // One line per reports-only variety: its note, the official table figures and the first reported trait.
+  function varietyRemember(v) {
+    const t = v.official_table, parts = [];
+    if(v.note) parts.push(v.note);
+    if(t) parts.push(`Official table: sow ${t.sowing}; breeder yield potential ${[].concat(t.yieldMnd || []).join('–') || '—'} mnd/acre.`);
+    if(v.traits && v.traits.length) parts.push(v.traits[0].report);
+    return parts.join(' ') || '—';
+  }
   function renderPlan() {
     const names = Object.keys(FARM_KB.CROPS);
     if(!_planCrop) _planCrop = names[0];
@@ -189,7 +197,9 @@ const FARM_PLAN = (() => {
       const vs=FARM_KB.varietiesFor(_planCrop,_planDate);
       const yieldText=v=>Array.isArray(v.yieldMnd)?v.yieldMnd.join('–'):v.yieldMnd||'—';
       const windowText=v=>Array.isArray(v.sow)?v.sow.join(' to '):v.daysToRipen||'—';
-      html += `<div class="hf-sect">Legacy variety references (${vs.length} of ${kb.varietyTable.length})</div><div class="hf-owe">These varieties and reported values are carried over from the earlier calendar. Verify current registration, seed availability, region and trial context before choosing.</div><table class="hf-tbl"><tr><th>Variety</th><th>Reported yield</th><th>Reported height</th><th>Source window / days</th></tr>${vs.slice(0, 12).map(v => `<tr><td>${ESC(v.name)}</td><td>${ESC(yieldText(v))}</td><td>${ESC(v.heightCm||'—')}</td><td>${ESC(windowText(v))}</td></tr>`).join('')}</table>${vs.length ? '' : '<div class="hf-owe">No variety reference is listed near this date; that is not a recommendation against other varieties.</div>'}<div style="font-size:12px;color:var(--g4)">${ESC(kb.varietyNote || '')}</div>`;
+      const reportsOnly = vs.length && vs.every(v => v.ranking === false);
+      if(reportsOnly) html += `<div class="hf-sect">Variety reports (${vs.length} of ${kb.varietyTable.length})</div><div class="hf-owe"><b>Reports only: no variety is recommended or ranked.</b> ${ESC(kb.varietyNote || '')}</div><details class="hf-more"><summary>Show ${vs.length} varieties</summary><table class="hf-tbl"><tr><th>Variety</th><th>Type</th><th>Evidence</th><th>What to remember</th></tr>${vs.map(v => `<tr><td>${ESC(v.name)}</td><td>${ESC(v.type || v.bt_status || '—')}</td><td>${ESC(v.evidence_grade || v.approval_status || '—')}</td><td>${ESC(varietyRemember(v))}</td></tr>`).join('')}</table></details>`;
+      else html += `<div class="hf-sect">Legacy variety references (${vs.length} of ${kb.varietyTable.length})</div><div class="hf-owe">These varieties and reported values are carried over from the earlier calendar. Verify current registration, seed availability, region and trial context before choosing.</div><table class="hf-tbl"><tr><th>Variety</th><th>Reported yield</th><th>Reported height</th><th>Source window / days</th></tr>${vs.slice(0, 12).map(v => `<tr><td>${ESC(v.name)}</td><td>${ESC(yieldText(v))}</td><td>${ESC(v.heightCm||'—')}</td><td>${ESC(windowText(v))}</td></tr>`).join('')}</table>${vs.length ? '' : '<div class="hf-owe">No variety reference is listed near this date; that is not a recommendation against other varieties.</div>'}<div style="font-size:12px;color:var(--g4)">${ESC(kb.varietyNote || '')}</div>`;
     }
     if(kb.variety) html += `<div class="hf-owe">Varieties: ${ESC(kb.variety)}${kb.spacing ? '<br>Spacing: ' + ESC(kb.spacing) : ''}${kb.yield ? '<br>Yield: ' + ESC(kb.yield) : ''}</div>`;
     // timeline
@@ -220,7 +230,8 @@ const FARM_PLAN = (() => {
     if(!opts) return '';
     const variety = `<div class="fg"><label class="fl">Variety</label><select class="fsel" onchange="FARM_PLAN.setPlan('variety',this.value)"><option value="">Not chosen (reference calendar)</option>${opts.varieties.map(n => `<option ${n === _planVariety ? 'selected' : ''}>${ESC(n)}</option>`).join('')}</select></div>`;
     const method = opts.direct ? `<div class="fg"><label class="fl">Establishment</label><select class="fsel" onchange="FARM_PLAN.setPlan('method',this.value)"><option value="transplant" ${_planMethod !== 'direct' ? 'selected' : ''}>Transplanted from a nursery</option><option value="direct" ${_planMethod === 'direct' ? 'selected' : ''}>Direct seeded (date is the sowing date)</option></select></div>` : '';
-    return variety + method;
+    const nursery = opts.nursery ? `<div class="fg"><label class="fl">Establishment</label><select class="fsel" onchange="FARM_PLAN.setPlan('method',this.value)"><option value="" ${_planMethod !== 'nursery' ? 'selected' : ''}>Direct sown (reference calendar)</option><option value="nursery" ${_planMethod === 'nursery' ? 'selected' : ''}>Nursery, then transplant (day counts stay from the seed date)</option></select></div>` : '';
+    return variety + method + nursery;
   }
 
   function createCycle() {
@@ -262,7 +273,7 @@ const FARM_PLAN = (() => {
     build, render: renderPage,
     tab(k) { _tab = k; renderPage(); },
     onlyNow(v) { _onlyNow = !!v; renderPage(); },
-    setPlan(k, v) { if(k === 'crop') { _planCrop = v; _planVariety = ''; _planMethod = ''; _planDate = nextOpenDate(v); } else if(k === 'variety') _planVariety = v; else if(k === 'method') _planMethod = v === 'direct' ? 'direct' : ''; else if(k === 'date') _planDate = v; else if(k === 'acres') _planAcres = Math.max(0.25, parseFloat(v) || 1); renderPage(); },
+    setPlan(k, v) { if(k === 'crop') { _planCrop = v; _planVariety = ''; _planMethod = ''; _planDate = nextOpenDate(v); } else if(k === 'variety') _planVariety = v; else if(k === 'method') _planMethod = v === 'direct' || v === 'nursery' ? v : ''; else if(k === 'date') _planDate = v; else if(k === 'acres') _planAcres = Math.max(0.25, parseFloat(v) || 1); renderPage(); },
     openPlan(name) { _planCrop = name; _planDate = nextOpenDate(name); _tab = 'plan'; showPage('crop-calendar'); renderPage(); },
     createCycle, saveCycle,
   };
