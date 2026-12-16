@@ -174,3 +174,33 @@ test('hazard frequency rejects unsupported metrics and cache stores a compact su
   assert.equal(saved.result.candidates[0].hazards[0].historical.frequency, 0.5);
   assert.equal(JSON.stringify(saved).includes('temperature_2m_max_CMCC'), false);
 });
+
+test('page finds farm settings and active cycles that live in top-level const/let (not on window)', () => {
+  // Mirrors the app: FARM_SETTINGS (const) and S (let) are lexical globals, not window properties.
+  const vm = require('node:vm'), fs = require('node:fs');
+  const code = fs.readFileSync(require.resolve('../climate-timing.js'), 'utf8');
+  const context = { console, Date, Math, Number, String, Array, URLSearchParams, JSON, Error, Infinity, isFinite: Number.isFinite };
+  context.globalThis = context; vm.createContext(context);
+  vm.runInContext(`
+    const FARM_SETTINGS = { get: key => { const s = { latitude: 30.7, longitude: 70.65, locationName: 'Taunsa Sharif' }; return key ? s[key] : Object.assign({}, s); } };
+    let S = { cycles: [{ id: 'c1', crop: 'Cotton', cropId: 'cotton', start: '2026-10-01', status: 'active' }] };
+  `, context);
+  vm.runInContext(code.replace(/\(typeof window !== 'undefined' \? window : globalThis\)\);?\s*$/, 'globalThis);'), context);
+  const api = context.FARM_CLIMATE_TIMING;
+  assert.ok(api, 'module registered');
+  const el = { innerHTML: '' };
+  context.document = undefined;
+  api.renderPage(el);
+  assert.ok(!el.innerHTML.includes('Not set. Add coordinates'), 'saved coordinates must be detected');
+  assert.ok(el.innerHTML.includes('Taunsa Sharif'), 'saved location name is shown');
+  assert.ok(el.innerHTML.includes('Cotton · 2026-10-01'), 'active cycle is offered');
+  assert.ok(!/<button[^>]*disabled[^>]*>(Load|Refresh) historical weather/.test(el.innerHTML), 'load button is enabled');
+});
+
+test('Content-Security-Policy allows the Open-Meteo archive and climate hosts', () => {
+  const html = require('node:fs').readFileSync(require.resolve('../index.html'), 'utf8');
+  const csp = /Content-Security-Policy" content="([^"]+)"/.exec(html)[1];
+  const connect = /connect-src ([^;]+)/.exec(csp)[1];
+  assert.ok(connect.includes('https://archive-api.open-meteo.com'));
+  assert.ok(connect.includes('https://climate-api.open-meteo.com'));
+});

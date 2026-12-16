@@ -355,8 +355,19 @@
   function esc(value) {
     return (typeof global.esc === 'function' ? global.esc(String(value == null ? '' : value)) : String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
   }
+  // FARM_SETTINGS and S are top-level const/let in classic scripts, so they are NOT
+  // properties of window. Fall back to the shared global lexical scope.
+  function farmSettingsApi() {
+    if (global.FARM_SETTINGS) return global.FARM_SETTINGS;
+    return typeof FARM_SETTINGS !== 'undefined' ? FARM_SETTINGS : null;
+  }
+  function farmState() {
+    if (global.S) return global.S;
+    return typeof S !== 'undefined' ? S : null;
+  }
   function selectedCoordinates() {
-    const settings = global.FARM_SETTINGS ? global.FARM_SETTINGS.get() : {};
+    const api = farmSettingsApi();
+    const settings = (api && api.get()) || {};
     return { latitude: settings.latitude, longitude: settings.longitude, locationName: settings.locationName || '' };
   }
   function selectedRegion() {
@@ -366,7 +377,7 @@
     return global.FARM_KB && global.FARM_KB.cropCatalog ? global.FARM_KB.cropCatalog() : [];
   }
   function selectedCycle() {
-    const cycles = global.S && Array.isArray(global.S.cycles) ? global.S.cycles : [];
+    const farm = farmState(), cycles = farm && Array.isArray(farm.cycles) ? farm.cycles : [];
     return cycles.find(cycle => String(cycle.id) === String(state.cycleId)) || null;
   }
   function selectedCrop() {
@@ -473,7 +484,7 @@
     const el = element || global.document?.getElementById('engine-page-content');
     if (!el) return;
     const coords = selectedCoordinates(), hasCoords = validCoordinates(coords.latitude, coords.longitude), archive = cachedForCurrentSettings();
-    const crops = getCrops(), cycles = global.S && Array.isArray(global.S.cycles) ? global.S.cycles.filter(cycle => cycle && cycle.start && !['completed', 'cancelled'].includes(cycle.status)) : [];
+    const crops = getCrops(), cycles = farmState() && Array.isArray(farmState().cycles) ? farmState().cycles.filter(cycle => cycle && cycle.start && !['completed', 'cancelled'].includes(cycle.status)) : [];
     const crop = selectedCrop(), today = todayDate(), selectedDate = state.sowDate || today;
     const age = archive ? cacheAgeDays(archive) : null;
     const cropOptions = crops.map(row => `<option value="${esc(row.knowledgeId)}" ${row.knowledgeId === state.cropId ? 'selected' : ''}>${esc(row.name)}</option>`).join('');
