@@ -11,12 +11,12 @@ const ctx = load('app.js', [
   'afmRepairReferencesToDuplicateIds',
   'afmNormalizeRecordReferences','afmNormalizeReferences','afmRepairLinkedCycleIds','afmRepairPurchaseLinks','afmFieldIdsFor','afmCropIdFor',
   'afmRepairInventedFieldDefaults','afmMigrateInventedFieldDefaults','afmClampPct','afmIsMoneyActivity','pctVal','afmCurrencyLabel','afmCurrencyFractionDigits','afmRoundMoney','shareAmount',
-  'afmMigrateFieldSoilProfiles',
+  'afmMigrateFieldSoilProfiles','dateValue','activityMatchesCycleDate','confirmActivityCycleLink',
   'afmHasAmbiguousPartnerAssignmentForActivity','afmPartnerShareRows','afmPartnerShareAmount','afmSplitMoney','afmPrimaryPartnerId','afmPartnerLabel','afmSettlementPartnerId','afmSettlementPartnerLabel','afmActivityBalanceContribution','afmBalanceUndeterminedReason','afmBalanceFromPayerAmounts','afmBalanceFromPaidBy','afmYieldPartnerRatio','afmSettlementAllocatedAmount',
   'afmAllocatedToActivity','afmSettlementItemsForPartner','afmPlanSettlementAllocations','afmMigrateSettlementAllocations','activityHasFieldOverlap','cycleMatchesActivity',
   'afmNormalizePartnerShares','afmNormalizePartnerFieldAssignments','afmPrepareFarmState','afmApplyIdentityMigration','grainStockRows','afmGrainKeyOf','afmDeductedKg','afmDeductionList','afmGrossKg',
   'afmCollectIntegrityIssues'
-], { statements:[/const AFM_ARRAY_KEYS = \[/,/let _uidSeq = 0;/], globals:{FARM_SETTINGS:{get:()=> 'PKR'},findCycleForActivity:()=>null,arrangementOwnerPct:()=>50,grainBucket:a=>({total:Number(a.amount)||0,sold:0,ownerHeld:0,partnerHeld:0,stored:0,unassigned:Number(a.amount)||0})} });
+], { statements:[/const AFM_ARRAY_KEYS = \[/,/let _uidSeq = 0;/], globals:{confirm:()=>false,FARM_SETTINGS:{get:()=> 'PKR'},findCycleForActivity:()=>null,arrangementOwnerPct:()=>50,grainBucket:a=>({total:Number(a.amount)||0,sold:0,ownerHeld:0,partnerHeld:0,stored:0,unassigned:Number(a.amount)||0})} });
 
 function populatedLegacyFarm() {
   return {
@@ -182,6 +182,21 @@ test('cycle and activity matching uses field and crop IDs before names', () => {
   assert.equal(ctx.activityHasFieldOverlap(activity,{fields:['North']}),false,'ambiguous display names do not join to IDs');
   assert.equal(ctx.activityHasFieldOverlap({...activity,fieldIds:[''],unresolvedFieldRefs:['north']},cycle),false,'unresolved legacy field references do not match by label');
   assert.equal(ctx.cycleMatchesActivity({...cycle,cropId:'',cropReferenceUnresolved:true},activity,false),false,'ambiguous crop names do not match by label');
+});
+
+test('manually linking an activity to a mismatched crop cycle requires explicit confirmation', () => {
+  ctx.S={fields:[{id:'f1',name:'North'},{id:'f2',name:'South'}],crops:[{id:'c1',name:'Wheat'},{id:'c2',name:'Rice'}],cycles:[
+    {id:'wheat-north',cropId:'c1',crop:'Wheat',fieldIds:['f1'],fields:['North'],start:'2026-10-01',harvest:'2027-03-01'},
+    {id:'rice-south',cropId:'c2',crop:'Rice',fieldIds:['f2'],fields:['South'],start:'2026-10-01',harvest:'2027-03-01'}
+  ]};
+  let prompts=0, promptText='';
+  ctx.confirm=message=>{prompts++;promptText=message;return false;};
+  assert.equal(ctx.confirmActivityCycleLink(['f1'],'Wheat','2026-12-01','wheat-north'),true,'matching crop, field and date need no confirmation');
+  assert.equal(ctx.confirmActivityCycleLink(['f1'],'Wheat','2026-12-01','rice-south'),false,'wrong field and crop are declined');
+  assert.equal(prompts,1);
+  assert.match(promptText,/costs and profit/);
+  ctx.confirm=()=>true;
+  assert.equal(ctx.confirmActivityCycleLink(['f1'],'Wheat','2026-12-01','rice-south'),true,'farmer may deliberately override the suggested link');
 });
 
 test('unlinked harvest pools stay separate when crop names are duplicated', () => {

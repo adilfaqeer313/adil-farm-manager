@@ -173,6 +173,7 @@ JSDOM.fromFile(require('path').join(__dirname, '..', '..', process.argv[2] || ''
   check('30 C does not trigger an unsupported lettuce-specific heat warning', !veg.alerts.some(a=>/Heat/.test(a))&&!veg.alerts.some(a=>/Lettuce.*bolts/.test(a)));
   check('2 C frost risk advises crop-stage review without inventing a Brinjal-specific recipe', veg.alerts.some(a=>/Frost risk/.test(a)&&/selected crop/.test(a))&&!veg.alerts.some(a=>/Brinjal.*frost/i.test(a)));
   ev(`showPage('engine'); FARM_ADVISOR.showTab('today')`);
+  check('Farm Intelligence shows one coherent four-tab navigation, with no duplicate legacy engine tabs',d.querySelectorAll('#engine-tabs .section-tab').length===4&&!/Operations.*Crop Stages.*Calendars.*Resistance/.test(d.getElementById('engine-tabs').textContent));
   check('Today renders vegetable cycles without error', /Cabbage/.test(d.getElementById('engine-page-content').textContent));
   ev(`FARM_ADVISOR.showTab('guide'); FARM_ADVISOR.guide('Chilli')`);
   const gt = d.getElementById('engine-page-content').textContent;

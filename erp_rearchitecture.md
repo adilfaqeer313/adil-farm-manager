@@ -1,6 +1,6 @@
 # Farm ERP Re-Architecture
 
-This copy preserves the original app and starts the consolidation into one workflow-first farm operating system.
+The app has five workspace hubs and a local, source-grounded Farm Advisor. Specialist pages remain separate routes, so the consolidation is partial: this document tracks the remaining work rather than describing a completed ERP redesign.
 
 ## Product Backbone
 
@@ -30,12 +30,11 @@ Farm -> Fields -> Seasons -> Crop Cycles -> Operations -> Costs -> Yield -> Sett
 - Low-frequency setup belongs in Administration, not Dashboard.
 - Intelligence should surface recommendations and risk, not become another dashboard.
 
-## Implementation Phases
+## Remaining Work
 
-1. Cleanup: rename routes and reduce dashboard surface.
-2. Consolidation: keep old pages available but group them under five ERP workspaces.
-3. Navigation: replace feature-first nav with Dashboard, Operations, Finance, Intelligence, Administration.
-4. Workflow: continue moving writes into the unified activity engine.
-5. Design system: extract repeated inline layout into shared CSS components.
-6. Premium polish: reduce visible density, standardize headers, and improve empty states.
-7. Intelligence refinement: show high-confidence risks on Dashboard and keep deep analysis under Intelligence.
+1. Merge Crop Cycles, Crop Execution, Season Planning, and Crop Calendar into one crop-season workspace without breaking existing data or specialist tools.
+2. Continue moving operational writes into the activity ledger and add explicit validation when a field, crop, date, or cycle link conflicts.
+3. Extract repeated inline layout into shared CSS components and verify the result on Android-sized screens.
+4. Reduce information density across Dashboard, Finance, and Farm Intelligence; retain drill-down access to specialist workflows.
+5. Validate stage guidance, regional coverage, source freshness, and high-consequence advice with farmers and qualified local agronomists before making efficacy claims.
+6. Evolve the JSON snapshot architecture only with a tested migration and recovery plan; avoid a risky schema rewrite as a visual cleanup task.

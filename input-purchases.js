@@ -831,6 +831,7 @@ const INPUT_PURCHASES = (() => {
     if(repeatedSubmit(input)) return {ok:false,duplicate:true};
     if(!input.itemId) { toast('Choose an input from the catalogue.'); return {ok:false}; }
     if(input.destination==='field_now' && !input.fieldIds.length) { toast('Select at least one field for an input used now.'); return {ok:false}; }
+    if(input.destination==='field_now' && typeof confirmActivityCycleLink==='function' && !confirmActivityCycleLink(input.fieldIds,input.crop,input.date,input.cycleId)) return {ok:false,cancelled:true};
     const bankContext=_bankContext;
     const result=confirmAndCommit(input);
     if(result.ok) {

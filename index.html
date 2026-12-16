@@ -257,12 +257,10 @@
   <div class="sh"><div class="st">Operations Workspace</div></div>
   <div class="erp-hub-grid">
     <button class="erp-hub-card" onclick="showPage('ledger')"><span>Activity Ledger</span><small>Field work, costs, sales, and weather notes in date order</small></button>
-    <button class="erp-hub-card" onclick="showPage('cycles')"><span>Crop Cycles</span><small>Season execution by field, crop, status, cost, and yield</small></button>
+    <button class="erp-hub-card" onclick="showPage('cycles')"><span>Crop Season Workspace</span><small>Manage crop cycles, dates, field work, yield, and cost</small></button>
     <button class="erp-hub-card" onclick="showPage('tasks')"><span>Tasks</span><small>Pending work, approvals, reminders, and follow-ups</small></button>
     <button class="erp-hub-card" onclick="showPage('harvest-ledger')"><span>Harvest & grain ledger</span><small>Crop yield, partner shares, grain transfers, and sales</small></button>
     <button class="erp-hub-card" onclick="showPage('harvest-register')"><span>Weighing & picking register</span><small>Record sacks, cotton pickings, labor, and movement; send weights to the ledger</small></button>
-    <button class="erp-hub-card" onclick="showPage('tracker')"><span>Crop Execution</span><small>Milestones and crop-stage variance tracking</small></button>
-    <button class="erp-hub-card" onclick="showPage('plans')"><span>Season Planning</span><small>Crop season setup and agronomic plan templates</small></button>
     <button class="erp-hub-card" onclick="showPage('livestock')"><span>Livestock</span><small>Groups, animals, feed, health records, and result per batch</small></button>
   </div>
 </div>
@@ -544,6 +542,15 @@
 <!-- ===== CYCLES ===== -->
 <div class="page" id="page-cycles">
   <div class="ph"><div class="pt">Crop Cycles</div><button style="background:var(--gm);color:#fff;border:none;padding:8px 16px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--fn)" onclick="openCycleModal()">+ New Cycle</button></div>
+  <details class="crop-workspace-tools" style="margin:0 12px 8px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--glass)">
+    <summary style="padding:10px 2px;font-size:13px;font-weight:700;cursor:pointer">Planning and tracking tools</summary>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;padding:0 0 10px">
+      <button class="btn-s" onclick="showPage('plans')">Season planning</button>
+      <button class="btn-s" onclick="showPage('tracker')">Crop execution</button>
+      <button class="btn-s" onclick="showPage('crop-calendar')">Crop calendar</button>
+      <button class="btn-s" onclick="showPage('engine')">Farm Intelligence</button>
+    </div>
+  </details>
   <div style="padding:0 12px 16px" id="cycles-list"></div>
 </div>
 
@@ -914,31 +921,17 @@
 <div class="page" id="page-engine">
   <div class="ph">
     <div class="pt">🧠 Farm Intelligence</div>
-    <div style="font-size:12px;color:var(--g4)">Live · Offline-first</div>
   </div>
 
-  <!-- Status banner -->
   <div id="engine-status-banner" style="margin:0 12px 8px;padding:10px 12px;border-radius:10px;background:var(--gp);border:1px solid var(--gl);font-size:12px;color:var(--gm)">
-    🌱 Event-driven farm engine active. Reads actual sowing dates, irrigation logs, spray history, and live weather to compute real-time operations.
+    🌱 Local crop and livestock guidance based on your farm records and the installed knowledge library.
   </div>
 
-  <!-- Engine tabs -->
   <div class="section-tabs" id="engine-tabs" style="margin:0 12px 0;overflow-x:auto;scrollbar-width:none">
-    <div class="section-tab active" data-tab="ops" onclick="ENGINE.switchEngineTab('ops')">⚡ Operations</div>
-    <div class="section-tab" data-tab="cycles" onclick="ENGINE.switchEngineTab('cycles')">🌱 Crop Stages</div>
-    <div class="section-tab" data-tab="calendars" onclick="ENGINE.switchEngineTab('calendars')">📅 Calendars</div>
-    <div class="section-tab" data-tab="resistance" onclick="ENGINE.switchEngineTab('resistance')">🔄 Resistance</div>
   </div>
 
   <div id="engine-page-content" style="padding-bottom:8px;min-height:200px">
     <div style="padding:32px;text-align:center;color:var(--g4)">⏳ Loading intelligence engine…</div>
-  </div>
-
-
-  <!-- Engine key -->
-  <div style="margin:4px 12px 16px;padding:10px 12px;background:var(--g1);border-radius:10px;font-size:12px;color:var(--g4);line-height:1.8">
-    <strong style="color:var(--g7)">Intelligence Sources:</strong>
-    Crop stage computed from actual sow date · Irrigation interval adjusted for rainfall + clay soil · Fertilizer schedule propagated from sowing · Spray chemistry tracked for IRAC/FRAC resistance · PHI windows enforced vs planned harvest · Climate alerts from live Open-Meteo data
   </div>
 </div>
 
@@ -1004,7 +997,7 @@
         <div class="fg"><div class="fl">Select Fields</div><div class="field-select-list" id="field-select-list"></div></div>
         <!-- Crop -->
         <div class="fg"><label class="fl">Crop</label><select class="fsel" id="act-crop-select" onchange="rebuildCycleSelectForAdd();renderActivityGuidance()"></select></div>
-        <div class="fg"><label class="fl">Crop Cycle</label><select class="fsel" id="act-cycle-select" onchange="applyCycleShareDefault();renderActivityGuidance()"></select><div class="sub">Auto-linked by crop, fields and date. Change the cycle if needed.</div></div>
+        <div class="fg"><label class="fl">Crop Cycle</label><select class="fsel" id="act-cycle-select" onchange="applyCycleShareDefault();updateActivityCycleWarning();renderActivityGuidance()"></select><div class="sub">Matching cycles appear first. Other cycles require an explicit confirmation because they change that cycle’s costs and profit.</div><div id="act-cycle-match-warning" class="hf-owe" role="status" hidden></div></div>
         </div>
         <div class="fg hidden" id="activity-expense-scope-wrap"><label class="fl" for="act-expense-scope">Cost allocation</label><select class="fsel" id="act-expense-scope" onchange="toggleExpenseScope(this.value)"><option value="field">For selected field(s)</option><option value="farm">Farm-wide overhead · keep out of field costs</option></select><div class="sub">Use farm-wide for electricity, shared repairs, transport, or other costs that do not belong to one crop or field.</div></div>
         <!-- Harvest converter -->

@@ -1,5 +1,5 @@
 🌾 Villicus Farm Manager
-Your whole farm in one app. Works offline.
+Farm operations, records, and crop guidance. Core records work offline.
 
 Fields · Crops · Money · Partners · Livestock · Weather
 
@@ -35,7 +35,7 @@ Farm → Fields → Crop Cycles → Operations → Costs → Yield → Settlemen
 
 Purchased seed remains in the existing **Seed (bought)** input-purchase flow, where quantity (including kg) and the PKR bill are recorded separately; it is not treated as partner seed owed back in grain.
 
-🧠 Farm Advisor Daily guidance from a built-in knowledge base of 33 named crops plus an unspecified-oilseed placeholder, and 7 production areas, based on your own records, field soil, weather and the prices you enter.
+🧠 Farm Advisor Daily guidance from a built-in knowledge base of 33 named crops plus an unspecified-oilseed placeholder, and 8 production areas, based on your own records, field soil, weather and the prices you enter.
 
 Farm Intelligence uses the installed, source-linked crop and livestock knowledge database with the selected crop, observed stage, field records and weather. It works without an AI provider account.
 

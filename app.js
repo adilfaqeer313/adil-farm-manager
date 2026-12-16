@@ -5858,13 +5858,35 @@ function rebuildCycleSelectForAdd(preferredId) {
   const crop = document.getElementById('act-crop-select')?.value || '';
   const date = document.getElementById('act-date')?.value || '';
   const matches = matchingCyclesForEntry(fields, crop, date);
-  const ordered = [...matches, ...(S.cycles||[]).filter(c => !matches.some(m => m.id === c.id))];
+  const otherCycles = (S.cycles||[]).filter(c => !matches.some(m => m.id === c.id));
   const prev = preferredId !== undefined ? preferredId : sel.value;
-  sel.innerHTML = cycleOptionsHtml(prev, ordered);
+  sel.innerHTML = cycleOptionsHtml(prev, matches) + (otherCycles.length ? `<optgroup label="Other cycles · manual link">${otherCycles.map(c=>`<option value="${esc(c.id)}" ${prev===c.id?'selected':''}>${esc(cycleOptionText(c))}</option>`).join('')}</optgroup>` : '');
   if(prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
   else if(matches.length === 1) sel.value = matches[0].id;
   else sel.value = '';
   applyCycleShareDefault();
+  updateActivityCycleWarning();
+}
+
+function updateActivityCycleWarning() {
+  const host=document.getElementById('act-cycle-match-warning');if(!host)return;
+  const cycleId=document.getElementById('act-cycle-select')?.value||'';
+  const cycle=(S.cycles||[]).find(row=>String(row.id)===String(cycleId));
+  const fields=selectedActivityFieldNames(),crop=document.getElementById('act-crop-select')?.value||'',date=document.getElementById('act-date')?.value||'';
+  const probe={fields,crop,date,fieldIds:Object.keys(selFields||{}).map(String)};
+  const mismatch=!!cycle&&!cycleMatchesActivity(cycle,probe,true);
+  host.textContent=mismatch?`Manual link warning: this activity does not match ${cycle.crop} on ${(cycle.fields||[]).join(', ')} or falls outside its dates. It will affect that cycle’s costs and profit if you continue.`:'';
+  host.hidden=!mismatch;
+}
+
+function confirmActivityCycleLink(fields,crop,date,cycleId) {
+  if(!cycleId)return true;
+  const cycle=(S.cycles||[]).find(row=>String(row.id)===String(cycleId));
+  if(!cycle)return true;
+  const refs=(fields||[]).map(String),names=refs.map(ref=>(S.fields||[]).find(field=>String(field.id)===ref)?.name||ref);
+  const probe={fieldIds:refs,fields:names,crop:String(crop||''),date:String(date||'')};
+  if(cycleMatchesActivity(cycle,probe,true))return true;
+  return confirm(`This activity does not match ${cycle.crop} on ${(cycle.fields||[]).join(', ')} or falls outside its dates. Linking it will change that cycle's costs and profit. Link it anyway?`);
 }
 
 // New entries start with the share agreed for the chosen / matching crop cycle (until the user edits the split by hand)
@@ -6258,12 +6280,14 @@ function saveActivity() {
   const pp = 100-op;
   const fieldNames = isFarmWide ? ['Farm-wide overhead'] : fields.map(f => selFields[f].name);
   const wxEnabled = document.getElementById('act-wx-enabled')?.checked || isWeather;
+  const selectedCycleId=isFarmWide?'':(document.getElementById('act-cycle-select')?.value||'');
+  if(!confirmActivityCycleLink(fields,isFarmWide?'':(document.getElementById('act-crop-select')?.value||''),document.getElementById('act-date')?.value||todayStr(),selectedCycleId)) return false;
   const newAct = {
     id: uid(), type: actType,
     fieldIds: isFarmWide ? [] : fields.map(String),
     fields: fieldNames,
     crop: isFarmWide ? '' : (document.getElementById('act-crop-select')?.value||''),
-    cycleId: isFarmWide ? '' : (document.getElementById('act-cycle-select')?.value || ''),
+    cycleId: selectedCycleId,
     allocationScope: isFarmWide ? 'farm' : 'field',
     farmWide: isFarmWide,
     amount, unit,
