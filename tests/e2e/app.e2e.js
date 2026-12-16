@@ -28,8 +28,12 @@ JSDOM.fromFile(require('path').join(__dirname, '..', '..', process.argv[2] || ''
   check('crop cycles, planning, field tracking, calendar and intelligence share one tabbed workspace',['cycles','plans','tracker','crop-calendar','engine'].every(route=>w.document.querySelector(`#page-cycles .crop-workspace-nav [data-crop-route="${route}"]`))&&['plans','tracker','crop-calendar','engine'].every(route=>w.document.getElementById(`page-${route}`)?.parentElement?.id==='crop-workspace-panels'&&!w.document.getElementById(`page-${route}`).classList.contains('page')));
   for(const route of ['plans','tracker','crop-calendar','engine']){
     ev(`showPage('${route}')`);
-    check(`${route} opens as a panel inside the crop-season workspace`,w.document.getElementById('page-cycles').classList.contains('active')&&!w.document.getElementById(`page-${route}`).classList.contains('hidden')&&w.document.querySelector(`#page-cycles .crop-workspace-nav [data-crop-route="${route}"]`)?.getAttribute('aria-selected')==='true');
+    check(`${route} shows only its selected workspace panel, without the Cycles heading or cycle list`,w.document.getElementById('page-cycles').classList.contains('active')&&!w.document.getElementById(`page-${route}`).classList.contains('hidden')&&w.document.querySelector(`#page-cycles .crop-workspace-nav [data-crop-route="${route}"]`)?.getAttribute('aria-selected')==='true'&&w.document.querySelector('#page-cycles > .ph')?.classList.contains('hidden')&&w.document.getElementById('cycles-list')?.classList.contains('hidden'));
   }
+  ev(`showPage('cycles')`);
+  check('returning to Cycles restores its heading and cycle list',!w.document.querySelector('#page-cycles > .ph')?.classList.contains('hidden')&&!w.document.getElementById('cycles-list')?.classList.contains('hidden'));
+  ev(`showPage('intelligence'); document.querySelector('#page-intelligence .erp-hub-card')?.click()`);
+  check('Farm Intelligence opened from the Insight hub has no duplicated Cycles overview',w.document.getElementById('page-cycles').classList.contains('active')&&!w.document.getElementById('page-engine')?.classList.contains('hidden')&&w.document.querySelector('#page-cycles > .ph')?.classList.contains('hidden')&&w.document.getElementById('cycles-list')?.classList.contains('hidden'));
 
   ev(`showPage('settings')`);
   check('agronomy region and default water access are configured in Admin settings',!!w.document.getElementById('st-agronomy-region')&&!!w.document.getElementById('st-water-mode')&&w.document.getElementById('nav-admin').classList.contains('active'));

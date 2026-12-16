@@ -2244,6 +2244,14 @@ function ensureCropWorkspacePanels() {
 
 function setCropWorkspaceTab(route) {
   const selected=CROP_WORKSPACE_ROUTES.has(route)?route:'cycles';
+  const showCycleOverview=selected==='cycles';
+  const cyclesHeader=document.querySelector('#page-cycles > .ph');
+  const cyclesList=document.getElementById('cycles-list');
+  for(const element of [cyclesHeader,cyclesList]) {
+    if(!element) continue;
+    element.classList.toggle('hidden',!showCycleOverview);
+    element.setAttribute('aria-hidden',String(!showCycleOverview));
+  }
   document.querySelectorAll('#crop-workspace-panels .crop-workspace-panel').forEach(panel=>{
     panel.classList.toggle('hidden',panel.id!==`page-${selected}`);
   });
