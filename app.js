@@ -2172,18 +2172,27 @@ function afmNormalizeRoute(page) {
   return page==='liab'||page==='receivables'?'khata':page==='fields'?'mgmt':String(page||'dash');
 }
 
+function afmResolveLedgerNavParent(requested) {
+  if(requested==='finance'||requested==='operations') return requested;
+  return document.getElementById('nav-finance')?.classList.contains('active')?'finance':'operations';
+}
+
 function afmEnsureHistoryRoot() {
   if(!window.history?.replaceState) return false;
   if(!window.history.state?.__villicusApp) window.history.replaceState({__villicusApp:true,page:_afmCurrentRoute},'');
   return true;
 }
 
-function afmPushRouteHistory(page) {
+function afmPushRouteHistory(page, navParent) {
   const route=afmNormalizeRoute(page);
+  const routeNavParent=route==='ledger'?afmResolveLedgerNavParent(navParent):undefined;
   if(_afmHandlingPopState||!afmEnsureHistoryRoot()) return;
   const state=window.history.state||{};
-  if(state.page===route&&!state.modal) return;
-  window.history.pushState({__villicusApp:true,page:route},'');
+  if(state.page===route&&!state.modal) {
+    if(routeNavParent&&state.navParent!==routeNavParent) window.history.replaceState({...state,navParent:routeNavParent},'');
+    return;
+  }
+  window.history.pushState({__villicusApp:true,page:route,...(routeNavParent?{navParent:routeNavParent}:{})},'');
 }
 
 function afmObserveModalHistory() {
@@ -2215,7 +2224,7 @@ function afmHandlePopState(event) {
   else if(genericOpen) closeGenericModal();
   const route=afmNormalizeRoute(event?.state?.page||'dash');
   _afmCurrentRoute=route;
-  showPageNow(route);
+  showPageNow(route,event?.state?.navParent);
   _afmHandlingPopState=false;
 }
 
@@ -2263,12 +2272,13 @@ function setCropWorkspaceTab(route) {
 }
 
 function showPage(p) {
-  afmPushRouteHistory(p);
+  const navParent=afmNormalizeRoute(p)==='ledger'?afmResolveLedgerNavParent():undefined;
+  afmPushRouteHistory(p,navParent);
   // Perf: startViewTransition snapshots the entire page and lags in Android WebView; a plain switch is instant.
-  showPageNow(p);
+  showPageNow(p,navParent);
 }
 
-function showPageNow(p) {
+function showPageNow(p, requestedNavParent) {
   if(p === 'liab' || p === 'receivables') p = 'khata';
   // Legacy field links now open the single field management surface in Master Data.
   if(p === 'fields') p = 'mgmt';
@@ -2299,7 +2309,8 @@ function showPageNow(p) {
     datasync:'admin', settings:'admin', nb:'admin'
   };
   const _fab = document.querySelector('.fab'); if(_fab) _fab.style.display = (p === 'khata' || p === 'khata-party' || p === 'livestock' || p === 'inventory' || p === 'settings' || p === 'datasync') ? 'none' : '';
-  const nb = document.getElementById('nav-'+(navParent[route] || route));
+  const activeNavParent=route==='ledger'&&(requestedNavParent==='finance'||requestedNavParent==='operations')?requestedNavParent:(navParent[route]||route);
+  const nb = document.getElementById('nav-'+activeNavParent);
   if(nb) nb.classList.add('active');
   window.scrollTo(0,0);
   if(p==='dash') renderDash();

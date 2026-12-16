@@ -445,6 +445,14 @@ JSDOM.fromFile(require('path').join(__dirname, '..', '..', process.argv[2] || ''
   // Bank register: multiple accounts, a separate personal withdrawal, transfers, and reconciliation.
   const bankBackup = ev(`JSON.stringify({bankAccounts:S.bankAccounts,bankTransactions:S.bankTransactions,bankReconciliations:S.bankReconciliations,personalExpenses:S.personalExpenses,activities:S.activities,khataParties:S.khataParties,khataEntries:S.khataEntries,settlements:S.settlements,partners:S.partners,inputCatalog:S.inputCatalog,inputPurchases:S.inputPurchases,inventory:S.inventory})`);
   ev(`S.bankAccounts=[]; S.bankTransactions=[]; S.bankReconciliations=[]; S.personalExpenses=[]; showPage('finance')`);
+  [...dom_.querySelectorAll('#page-finance .erp-hub-card')].find(card=>card.querySelector('span')?.textContent.trim()==='Ledger')?.click();
+  const financeLedgerHistoryParent=w.history.state?.navParent;
+  w.dispatchEvent(new w.PopStateEvent('popstate',{state:w.history.state}));
+  check('opening Ledger from Finance keeps Finance selected, including when its route is restored',dom_.getElementById('page-ledger').classList.contains('active')&&dom_.getElementById('nav-finance').classList.contains('active')&&!dom_.getElementById('nav-operations').classList.contains('active')&&financeLedgerHistoryParent==='finance');
+  ev(`showPage('operations')`);
+  [...dom_.querySelectorAll('#page-operations .erp-hub-card')].find(card=>card.querySelector('span')?.textContent.trim()==='Activity Ledger')?.click();
+  check('opening Activity Ledger from Operations keeps Operations selected',dom_.getElementById('page-ledger').classList.contains('active')&&dom_.getElementById('nav-operations').classList.contains('active')&&!dom_.getElementById('nav-finance').classList.contains('active')&&w.history.state?.navParent==='operations');
+  ev(`showPage('finance')`);
   check('Finance hub exposes the bank statement workspace',
     [...dom_.querySelectorAll('#page-finance .erp-hub-card span')].some(el=>el.textContent.trim()==='Bank Statement'));
   ev(`showPage('bank-statement'); bankOpenAccount()`);
