@@ -15,7 +15,8 @@ const FARM_ADVISOR = (() => {
     const savedMode=typeof FARM_SETTINGS!=='undefined'?FARM_SETTINGS.get('waterMode'):'';
     return {mode:savedMode||(['irrigated','barani'].includes(S.advisor.mode)?S.advisor.mode:'irrigated')};
   };
-  let _tab = 'today', _selectedCropIds = [], _guideDomainId = '', _guideFieldIds = [], _guideSearchQuery = '', _guideSearchResults = [];
+  let _tab = 'today', _selectedCropIds = [], _todayCycleIds = [], _todayFieldIds = [], _guideDomainId = '', _guideFieldIds = [], _guideSearchQuery = '', _guideSearchResults = [];
+  const _todaySowingDateOverrides = Object.create(null);
   const _cropGuideStageIds = {};
   const _domainGuideStageIds={};
   let _momentSessionSeed=Math.floor(Math.random()*2147483647);
@@ -56,6 +57,33 @@ const FARM_ADVISOR = (() => {
   function activeCycles(cropIds) {
     const selected=new Set((cropIds||[]).map(String));
     return (S.cycles || []).filter(c => !['completed', 'cancelled'].includes(c.status) && (!selected.size || selected.has(String(c.cropId||FARM_KB.cropId(c.crop)||''))));
+  }
+  function normalizeIntelligenceScope(cycles) {
+    const rows=cycles||activeCycles(_selectedCropIds),cycleIds=new Set(rows.map(cycle=>String(cycle.id)));
+    if(_todayCycleIds.length){_todayCycleIds=_todayCycleIds.filter(id=>cycleIds.has(String(id)));if(!_todayCycleIds.length)_todayFieldIds=[];}
+    const fieldIds=new Set(rows.filter(cycle=>!_todayCycleIds.length||_todayCycleIds.includes(String(cycle.id))).flatMap(cycle=>fieldsForCycle(cycle).map(field=>String(field.id))));
+    if(_todayFieldIds.length){_todayFieldIds=_todayFieldIds.filter(id=>fieldIds.has(String(id)));if(!_todayFieldIds.length)_todayFieldIds=[];}
+  }
+  function intelligenceCycles() {
+    let cycles=activeCycles(_selectedCropIds);
+    normalizeIntelligenceScope(cycles);
+    if(_todayCycleIds.length) cycles=cycles.filter(cycle=>_todayCycleIds.includes(String(cycle.id)));
+    return cycles.flatMap(cycle=>{
+      const cycleFields=fieldsForCycle(cycle),fields=_todayFieldIds.length?cycleFields.filter(field=>_todayFieldIds.includes(String(field.id))):cycleFields;
+      if(_todayFieldIds.length&&!fields.length)return [];
+      const hasDateOverride=Object.prototype.hasOwnProperty.call(_todaySowingDateOverrides,String(cycle.id));
+      if(!_todayFieldIds.length&&!hasDateOverride)return [cycle];
+      const copy=Object.assign({},cycle);
+      if(_todayFieldIds.length){copy.fieldIds=fields.map(field=>String(field.id));copy.fields=fields.map(field=>field.name);}
+      if(hasDateOverride){copy.start=_todaySowingDateOverrides[String(cycle.id)];copy.observedStageId='';}
+      return [copy];
+    });
+  }
+  function validIsoDate(value) {
+    const match=String(value||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if(!match)return false;
+    const date=new Date(`${match[1]}-${match[2]}-${match[3]}T00:00:00`);
+    return Number.isFinite(date.getTime())&&date.getFullYear()===Number(match[1])&&date.getMonth()+1===Number(match[2])&&date.getDate()===Number(match[3]);
   }
   function overlap(a, b) { return (a || []).some(x => (b || []).includes(x)); }
   function actsFor(cycle, type) {
@@ -128,10 +156,10 @@ const FARM_ADVISOR = (() => {
   }
 
   // ---------------------------------------------------------- full computation
-  function compute(cropIds) {
+  function compute(cropIds,cycleOverride) {
     const today = todayStr();
     const wx = weather();
-    const cycles = activeCycles(cropIds);
+    const cycles = Array.isArray(cycleOverride)?cycleOverride:activeCycles(cropIds);
     const items = [], watch = [], rules = [], notes = [], alerts = [];
     cycles.forEach(c => {
       const kb = FARM_KB.get(c.cropId||c.crop);
@@ -218,17 +246,22 @@ const FARM_ADVISOR = (() => {
   }
 
   function renderToday(el) {
-    const r = compute(_selectedCropIds);
+    const cycles=intelligenceCycles();
+    const r = compute(_selectedCropIds,cycles);
     const m = new Date().getMonth() + 1;
-    let html = `<div style="padding:0 12px 12px">${cropScopePickerHtml(FARM_KB.cropCatalog())}
+    let html = `<div style="padding:0 12px 12px">${cropScopePickerHtml(FARM_KB.cropCatalog(),'Apply crop filter',false)}
+      ${todayCyclePickerHtml(activeCycles(_selectedCropIds))}
+      ${todayFieldPickerHtml(activeCycles(_selectedCropIds))}
+      <div class="hf-split adv-intelligence-filter-actions"><button type="button" class="btn-p" onclick="FARM_ADVISOR.applyCropScope()">Apply selected filters</button><button type="button" class="btn-s" onclick="FARM_ADVISOR.clearCropScope()">Reset filters</button></div>
       ${settingsBar()}
+      ${renderCycleStageGuidance(cycles,r.today)}
       <div class="hf-sect" style="margin-top:4px">${short(r.today)} - season guide</div>
       <div class="hf-owe" style="background:var(--gp);border-color:var(--gl);color:var(--gm)">${ESC(FARM_KB.MONTH_FOCUS[m])}</div>
       ${wxLine(r.wx)}`;
-    html+=renderFieldMoments(activeCycles(_selectedCropIds).filter(cycle=>momentsDue(cycle,r.today)),r.today);
+    html+=renderFieldMoments(cycles.filter(cycle=>momentsDue(cycle,r.today)),r.today);
     r.alerts.forEach(a => { html += `<div class="hf-owe" ${a.level === 'warn' ? '' : 'style="background:#e3f2fd;border-color:#90caf9;color:#0d47a1"'}>${ESC(a.text)} <span style="opacity:.6">(${ESC(a.src)})</span></div>`; });
     r.rules.forEach(a => { html += `<div class="hf-owe" style="background:#fdecea;border-color:#ef9a9a;color:#7f0000"><b>${ESC(a.title)}:</b> ${ESC(a.text)} <span style="opacity:.6">(${ESC(a.src)})</span></div>`; });
-    if(!activeCycles(_selectedCropIds).length) {
+    if(!cycles.length) {
       const sn = sowNow(_selectedCropIds);
       html += `<div class="hf-sect">No active crop cycle: relevant reference windows</div>` + (sn.open.length ? sn.open.map(o => `<div class="hf-card" style="border-left-color:#2e7d32;cursor:pointer" onclick="FARM_PLAN.openPlan(${jsq(o.name)})"><h4>${o.kb.emoji} ${ESC(o.name)} <span class="hr-badge hr-badge-paid">reference window</span></h4><div class="sub">${ESC(o.st.from)} to ${ESC(o.st.to)} · ${ESC(o.schedule?.status||'reference only')}<br>${ESC(o.schedule?.review_note||'Check this crop, location and current local source before acting.')}<br><b style="color:var(--gm)">Open the sourced guide and cycle planner</b></div></div>`).join('') : '<div class="hf-owe">No locally applicable sowing window is loaded for this crop mode and region.</div>') + '<div class="hf-owe">Add a crop cycle with its actual sowing or transplant date to see dated field tasks here.</div>';
     }
@@ -255,14 +288,40 @@ const FARM_ADVISOR = (() => {
     el.innerHTML = html + '</div>';
   }
 
-  function cropScopePickerHtml(cropRows) {
+  function cropScopePickerHtml(cropRows,applyLabel='Apply crop filter',showActions=true) {
     const names=_selectedCropIds.map(id=>cropRows.find(c=>c.knowledgeId===id)?.name).filter(Boolean);
     const summary=names.length?`${names.length} selected: ${names.slice(0,3).join(', ')}${names.length>3?'…':''}`:'All crops in Today / Sow Now';
     return `<details class="hf-card adv-scope-picker"><summary><b>Crop filter</b> · ${ESC(summary)}</summary>
       <input class="fi" type="search" placeholder="Filter crop list" oninput="FARM_ADVISOR.filterCrops(this.value)">
       <div class="adv-scope-list">${cropRows.map(c=>`<label class="adv-crop-option" data-search="${ESC(c.name.toLowerCase())}"><input class="adv-crop-scope" type="checkbox" value="${ESC(c.knowledgeId)}" ${_selectedCropIds.includes(c.knowledgeId)?'checked':''}> <span>${ESC(c.emoji||'🌱')} ${ESC(c.name)}</span></label>`).join('')}</div>
-      <div class="hf-split"><button class="btn-p" onclick="FARM_ADVISOR.applyCropScope()">Apply crop filter</button><button class="btn-s" onclick="FARM_ADVISOR.clearCropScope()">Show all crops</button></div>
+      ${showActions?`<div class="hf-split"><button class="btn-p" onclick="FARM_ADVISOR.applyCropScope()">${ESC(applyLabel)}</button><button class="btn-s" onclick="FARM_ADVISOR.clearCropScope()">Show all crops</button></div>`:''}
       <small>Select one or more crops, then apply. No selection means all active crops.</small></details>`;
+  }
+
+  function todayCyclePickerHtml(cycles) {
+    const rows=cycles||[],cycleCount=_todayCycleIds.length?rows.filter(cycle=>_todayCycleIds.includes(String(cycle.id))).length:rows.length;
+    const summary=_todayCycleIds.length?`${cycleCount} selected`:`All ${rows.length} matching active cycles`;
+    return `<details class="hf-card adv-scope-picker"><summary><b>Crop cycles</b> · ${ESC(summary)}</summary>
+      ${rows.length?`<div class="adv-scope-list adv-cycle-scope-list">${rows.map(cycle=>{
+        const id=String(cycle.id),fields=fieldsForCycle(cycle),fieldNames=fields.map(field=>field.name).join(', ')||(cycle.fields||[]).join(', ')||'Fields not linked';
+        const anchor=FARM_KB.cycleAnchor(cycle.cropId||cycle.crop),date=Object.prototype.hasOwnProperty.call(_todaySowingDateOverrides,id)?_todaySowingDateOverrides[id]:(cycle.start||'');
+        return `<div class="adv-cycle-option"><label><input class="adv-cycle-scope" type="checkbox" value="${ESC(id)}" ${!_todayCycleIds.length||_todayCycleIds.includes(id)?'checked':''}> <span><b>${ESC(FARM_KB.canonical(cycle.cropId||cycle.crop)||cycle.crop||'Crop')}</b> · ${ESC(fieldNames)} <small>(${ESC(cycle.status||'active')})</small></span></label><div class="adv-cycle-date-row"><label>${ESC(anchor.label)}<input class="fi adv-cycle-anchor-date" type="date" data-cycle-id="${ESC(id)}" value="${ESC(date)}"></label><button type="button" class="btn-s" onclick="FARM_ADVISOR.saveTodayCycleDate(${jsq(id)})">Save to cycle</button></div></div>`;
+      }).join('')}</div>`:'<div class="hf-owe">No active crop cycles match the selected crops. Add a cycle to get field-stage guidance.</div>'}
+      <small>Select cycles to narrow the advice. Change a date, then apply filters to preview its stage; “Save to cycle” commits the date.</small>
+      ${rows.length?`<button type="button" class="btn-s" onclick="FARM_ADVISOR.useSavedCycleDates()">Use saved cycle dates</button>`:''}</details>`;
+  }
+
+  function todayFieldPickerHtml(cycles) {
+    let scoped=cycles||[];
+    if(_todayCycleIds.length)scoped=scoped.filter(cycle=>_todayCycleIds.includes(String(cycle.id)));
+    const fieldsById=new Map();
+    scoped.forEach(cycle=>fieldsForCycle(cycle).forEach(field=>fieldsById.set(String(field.id),field)));
+    const fields=[...fieldsById.values()].sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+    const selected=fields.filter(field=>_todayFieldIds.includes(String(field.id)));
+    const summary=_todayFieldIds.length?`${selected.length} selected`:`All ${fields.length} cycle fields`;
+    return `<details class="hf-card adv-scope-picker"><summary><b>Fields and soil</b> · ${ESC(summary)}</summary>
+      ${fields.length?`<div class="adv-scope-list">${fields.map(field=>{const soil=FARM_KB.soilProfile(field);return `<label><input class="adv-today-field-scope" type="checkbox" value="${ESC(field.id)}" ${!_todayFieldIds.length||_todayFieldIds.includes(String(field.id))?'checked':''}> <span>${ESC(field.name)} · ${ESC(soil.label)}${field.acres?` · ${ESC(field.acres)} ac`:''}</span></label>`}).join('')}</div>`:'<div class="hf-owe">No linked fields are available for these cycles. Soil matching will be marked unknown.</div>'}
+      <small>Field soil comes from Admin → Master Data. Unknown or untested soil is never guessed.</small></details>`;
   }
 
   function guideFieldPickerHtml(fields) {
@@ -281,6 +340,23 @@ const FARM_ADVISOR = (() => {
 
   function applyScopeFromControls() {
     _selectedCropIds=[...new Set([...document.querySelectorAll('.adv-crop-scope:checked')].map(el=>String(el.value)))];
+    const cycleControls=[...document.querySelectorAll('.adv-cycle-scope')];
+    if(cycleControls.length) {
+      const selected=[...new Set(cycleControls.filter(el=>el.checked).map(el=>String(el.value)))],available=new Set(activeCycles(_selectedCropIds).map(cycle=>String(cycle.id)));
+      const matched=selected.filter(id=>available.has(id));
+      _todayCycleIds=selected.length===cycleControls.length||!matched.length?[]:matched;
+    }
+    const fieldControls=[...document.querySelectorAll('.adv-today-field-scope')];
+    if(fieldControls.length) {
+      const selected=[...new Set(fieldControls.filter(el=>el.checked).map(el=>String(el.value)))],cycles=activeCycles(_selectedCropIds).filter(cycle=>!_todayCycleIds.length||_todayCycleIds.includes(String(cycle.id))),available=new Set(cycles.flatMap(cycle=>fieldsForCycle(cycle).map(field=>String(field.id))));
+      const matched=selected.filter(id=>available.has(id));
+      _todayFieldIds=selected.length===fieldControls.length||!matched.length?[]:matched;
+    }
+    document.querySelectorAll('.adv-cycle-anchor-date').forEach(input=>{
+      const id=String(input.dataset.cycleId||''),cycle=(S.cycles||[]).find(row=>String(row.id)===id),value=String(input.value||'');
+      if(!cycle||!value||!validIsoDate(value)||value===String(cycle.start||''))delete _todaySowingDateOverrides[id];
+      else _todaySowingDateOverrides[id]=value;
+    });
     if(document.querySelector('.adv-guide-field')) _guideFieldIds=[...new Set([...document.querySelectorAll('.adv-guide-field:checked')].map(el=>String(el.value)))];
     const domain=document.getElementById('adv-guide-domain')?.value||'';
     _guideDomainId=_selectedCropIds.length?'':domain;
@@ -289,7 +365,23 @@ const FARM_ADVISOR = (() => {
   }
 
   function clearCropScope() {
-    _selectedCropIds=[]; _guideDomainId=''; _guideSearchResults=[]; renderIntelligencePage();
+    _selectedCropIds=[]; _todayCycleIds=[]; _todayFieldIds=[]; Object.keys(_todaySowingDateOverrides).forEach(id=>delete _todaySowingDateOverrides[id]);
+    _guideDomainId=''; _guideSearchResults=[]; renderIntelligencePage();
+  }
+
+  function saveTodayCycleDate(cycleId) {
+    const id=String(cycleId||''),cycle=(S.cycles||[]).find(row=>String(row.id)===id),input=[...document.querySelectorAll('.adv-cycle-anchor-date')].find(row=>row.dataset.cycleId===id),date=String(input?.value||'');
+    if(!cycle||!validIsoDate(date)){if(typeof toast==='function')toast('Choose a valid cycle date first');return false;}
+    cycle.start=date;delete _todaySowingDateOverrides[id];
+    if(typeof save==='function')save();
+    renderIntelligencePage();
+    if(typeof toast==='function')toast('Cycle date saved; Farm Intelligence updated');
+    return true;
+  }
+
+  function useSavedCycleDates() {
+    Object.keys(_todaySowingDateOverrides).forEach(id=>delete _todaySowingDateOverrides[id]);
+    renderIntelligencePage();
   }
 
   function clearGuideFields() {
@@ -322,6 +414,39 @@ const FARM_ADVISOR = (() => {
     const elapsed=diffDays(cycle.start,today)-(Number(FARM_KB.cycleAnchor(id).dayOffset)||0);
     const timing=FARM_KB.cycleTiming?FARM_KB.cycleTiming(cycle):null,start=stage=>FARM_KB.timedDay?FARM_KB.timedDay(timing,stage.start_day):Number(stage.start_day);
     return stages.filter(stage=>start(stage)<=elapsed).sort((a,b)=>start(b)-start(a))[0]||null;
+  }
+  function renderCycleStageGuidance(cycles,today) {
+    if(!(cycles||[]).length)return '';
+    const cards=cycles.map(cycle=>{
+      const cropId=String(cycle.cropId||FARM_KB.cropId(cycle.crop)||''),cropName=FARM_KB.canonical(cropId)||cycle.crop||'Crop',guide=FARM_KB.fieldGuide(cropId),stage=stageForCycle(cycle,today),anchor=FARM_KB.cycleAnchor(cropId),hasDate=!!cycle.start;
+      const preview=Object.prototype.hasOwnProperty.call(_todaySowingDateOverrides,String(cycle.id)),observed=!!(cycle.observedStageId&&!preview&&stage?.id===cycle.observedStageId),elapsed=hasDate?diffDays(cycle.start,today)-(Number(anchor.dayOffset)||0):null;
+      const fields=fieldsForCycle(cycle),groups=fields.length?soilGroups(fields):[{soil:FARM_KB.soilProfile(null),fields:[]}];
+      let soilHtml=groups.map(group=>{
+        const soil=group.soil,soilGuide=guide?.soil||{},notes=[];
+        if((soil.constraints||[]).some(value=>value==='salinity'||value==='sodicity')&&soilGuide.saline)notes.push(soilGuide.saline);
+        const textureKey=soil.textureGroup==='loamy'?'loamy':soil.texture==='clay'?'clay':soil.texture;
+        if(textureKey&&soilGuide[textureKey])notes.push(soilGuide[textureKey]);
+        const practices=fields.length&&typeof FARM_KB.getPractices==='function'?FARM_KB.getPractices({cropId,region:FARM_KB.regionContext(),soil}):[];
+        const fieldLabel=group.fields.map(field=>field.name).join(', ')||'No field selected';
+        const practiceHtml=practices.length?`<details class="adv-soil-practices"><summary>Knowledge-matched soil practices · ${practices.length}</summary><ul>${practices.map(practice=>`<li><b>${ESC(practice.title||'Soil practice')}:</b> ${ESC(practice.action||'')} ${practice.why?`<br><b>Why:</b> ${ESC(practice.why)}`:''}${practice.compromise?`<br><b>Do not compromise:</b> ${ESC(practice.compromise)}`:''}</li>`).join('')}</ul></details>`:'';
+        return `<div class="adv-soil-group"><b>${ESC(fieldLabel)}</b> · ${ESC(soil.label)}${notes.map(note=>`<div class="sub">${ESC(note)}</div>`).join('')||'<div class="sub">No crop-specific soil note is recorded for this profile. Use the stage checks and measured soil/water results; no texture-based rate is inferred.</div>'}${practiceHtml}</div>`;
+      }).join('');
+      const taskHtml=stage?.tasks?.length?`<details class="adv-stage-checks"><summary>All ${stage.tasks.length} stage checks</summary><ol>${stage.tasks.map(task=>{const day=Number(task.day)+Number(anchor.dayOffset||0);return `<li><b>${ESC(task.title||'Field check')}</b> ${Number.isFinite(day)?`<span class="hr-badge">Day ${day>=0?'+':''}${ESC(day)}</span>`:''}<div class="sub">${ESC(task.action||'')} ${task.check?`<br><b>Check:</b> ${ESC(task.check)}`:''}</div></li>`}).join('')}</ol></details>`:'';
+      const firstTask=stage?.tasks?.[0];
+      const phase=stage?`${observed?'Observed in field':'Estimated phase'} · ${stage.name}`:hasDate?'No phase window matched yet':'Choose a cycle date to estimate this crop phase';
+      const dayLabel=elapsed===null?'':elapsed>=0?`${elapsed} days after ${anchor.label.toLowerCase()}`:`${Math.abs(elapsed)} days before ${anchor.label.toLowerCase()}`;
+      return `<article class="hf-card adv-stage-guidance" data-cycle-id="${ESC(cycle.id)}"><div class="adv-stage-heading"><div><h4>${ESC(cropName)} · ${ESC(phase)}</h4><div class="sub">${ESC(fields.map(field=>field.name).join(', ')||(cycle.fields||[]).join(', ')||'No linked field')} · ${hasDate?`${ESC(anchor.label)} ${ESC(typeof fmtDate==='function'?fmtDate(cycle.start):cycle.start)}${dayLabel?` · ${ESC(dayLabel)}`:''}`:'Cycle date missing'}</div></div>${stage?`<span class="hr-badge">${observed?'Field observation':'Knowledge estimate'}</span>`:''}</div>
+        ${stage?.trigger?`<div class="sub" style="margin-top:7px"><b>Stage cue:</b> ${ESC(stage.trigger)} ${stage.objective?`<br><b>Focus:</b> ${ESC(stage.objective)}`:''}</div>`:''}
+        ${firstTask?`<div class="hf-calc adv-stage-priority"><b>Priority check · ${ESC(firstTask.title||'Field check')}:</b> ${ESC(firstTask.action||'')} ${firstTask.check?`<br><b>Confirm:</b> ${ESC(firstTask.check)}`:''}</div>`:''}
+        ${stage?.avoid?`<div class="hf-owe adv-stage-avoid"><b>Do not:</b> ${ESC(stage.avoid)}</div>`:''}
+        ${stage?.small_win?`<div class="hf-calc"><b>Often-overlooked practice:</b> ${ESC(stage.small_win)}</div>`:''}
+        ${taskHtml}
+        <details class="adv-stage-soil"><summary>Soil-specific guidance · ${fields.length?groups.length+' soil group(s)':'no soil record'}</summary>${soilHtml}</details>
+        ${preview?'<div class="sub">Preview only. The saved cycle date is unchanged until you choose “Save to cycle”.</div>':''}
+        ${!stage&&hasDate?'<div class="sub">Day anchors are reference prompts. Check the field stage and crop guide; this date falls before the first matching stage window.</div>':''}
+        ${guide?.region_note?`<div class="sub adv-stage-limit">${ESC(guide.region_note)}</div>`:''}</article>`;
+    }).join('');
+    return `<div class="hf-sect">Current crop phases · from the in-app knowledge guide</div>${cards}`;
   }
   function fieldMomentKey(cycle,group) { return `${cycle.id}:${group.fields.map(field=>String(field.id)).sort().join(',')}`; }
   function fieldMomentAlreadyHandled(cycleId,fieldIds,momentId,today) {
@@ -678,7 +803,7 @@ const FARM_ADVISOR = (() => {
     setGuideField(id) { _guideFieldIds=id?[String(id)]:[]; renderIntelligencePage(); },
     applyCropScope:applyScopeFromControls,
     applyGuideScope:applyScopeFromControls,
-    clearCropScope,
+    clearCropScope,saveTodayCycleDate,useSavedCycleDates,
     clearGuideFields,
     checkKnowledgeUpdate,importKnowledgeFile,renderKnowledgeSettings,respondToFieldMoment,anotherFieldMoment,setDomainGuideStage,
     filterCrops,
