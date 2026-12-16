@@ -114,17 +114,81 @@
     if (!Number.isFinite(fetched.getTime())) return Infinity;
     return Math.max(0, Math.floor(((now || new Date()) - fetched) / 86400000));
   }
+  // Open-Meteo's free tier weights a request by variables x days, so one 30-year call counts as
+  // hundreds of "API calls" against a 600/minute, 5,000/hour, 10,000/day limit that is shared by
+  // everyone behind the same IP (mobile carriers share addresses). Long histories are therefore
+  // fetched in a few smaller chunks, spaced out, and a minute-limit 429 is waited out and retried.
+  const ARCHIVE_CHUNK_YEARS = 13, CHUNK_GAP_MS = 2000, RATE_LIMIT_WAIT_MS = 65000, RATE_LIMIT_RETRIES = 2;
+  function archiveChunks(range, chunkYears) {
+    const size = Number(chunkYears) || ARCHIVE_CHUNK_YEARS, chunks = [];
+    let start = range.start;
+    while (start <= range.end) {
+      const stop = addDays(subtractYears(start, -size), -1), end = stop < range.end ? stop : range.end;
+      chunks.push({ start, end }); start = addDays(end, 1);
+    }
+    return chunks;
+  }
+  function archiveRangeUrl(latitude, longitude, start, end) {
+    if (!validCoordinates(latitude, longitude)) throw new Error('Set valid farm coordinates in Settings before requesting climate history.');
+    const query = new URLSearchParams({
+      latitude: String(Number(latitude)), longitude: String(Number(longitude)),
+      start_date: start, end_date: end,
+      daily: 'temperature_2m_max,temperature_2m_min,precipitation_sum',
+      timezone: 'auto', models: 'era5_land', temperature_unit: 'celsius', precipitation_unit: 'mm'
+    });
+    return `https://archive-api.open-meteo.com/v1/archive?${query.toString()}`;
+  }
+  function rateLimitMessage(service, reason) {
+    const detail = String(reason || '').trim();
+    return `${service} is rate-limiting requests from this connection${detail ? ` (${detail})` : ''}. Wait a few minutes (or until the limit resets) and try again; a shorter history such as 10 years uses far fewer requests.`;
+  }
+  async function readRateLimitReason(response) {
+    try { const body = await response.json(); return String(body && body.reason || ''); } catch (_) { return ''; }
+  }
+  async function requestJson(fetchImpl, url, opt, service) {
+    const sleep = opt.sleep || (ms => new Promise(resolve => setTimeout(resolve, ms)));
+    for (let attempt = 0; ; attempt++) {
+      const response = await fetchImpl(url, { cache: 'no-store', credentials: 'omit' });
+      if (response && response.ok) {
+        const payload = await response.json();
+        if (payload && payload.error) throw new Error(String(payload.reason || `${service} rejected the request.`));
+        return payload;
+      }
+      if (response && response.status === 429) {
+        const reason = await readRateLimitReason(response);
+        // Only the per-minute limit clears quickly enough to wait out here; hourly and daily limits do not.
+        const minuteLimit = !reason || /minute/i.test(reason);
+        if (minuteLimit && attempt < RATE_LIMIT_RETRIES) {
+          if (opt.onStatus) opt.onStatus(`${service} asked us to slow down. Waiting about a minute, then retrying…`);
+          await sleep(RATE_LIMIT_WAIT_MS); continue;
+        }
+        throw new Error(rateLimitMessage(service, reason));
+      }
+      throw new Error(`${service} returned ${response && response.status || 'no response'}.`);
+    }
+  }
   async function fetchArchive(options) {
     const opt = options || {}, years = Number(opt.years || 10);
     if (![10, 20, 30].includes(years)) throw new Error('Choose 10, 20, or 30 years of history.');
     const fetchImpl = opt.fetchImpl || global.fetch;
     if (typeof fetchImpl !== 'function') throw new Error('This device does not have a network request function.');
-    const url = archiveUrl(opt.latitude, opt.longitude, years, opt.today);
-    const response = await fetchImpl(url, { cache: 'no-store', credentials: 'omit' });
-    if (!response || !response.ok) throw new Error(`Historical climate service returned ${response && response.status || 'no response'}.`);
-    const payload = await response.json();
-    if (payload && payload.error) throw new Error(String(payload.reason || 'Historical climate service rejected the request.'));
-    const normalized = normalizeArchive(payload);
+    if (!validCoordinates(opt.latitude, opt.longitude)) throw new Error('Set valid farm coordinates in Settings before requesting climate history.');
+    const sleep = opt.sleep || (ms => new Promise(resolve => setTimeout(resolve, ms)));
+    const chunks = archiveChunks(archiveRange(years, opt.today));
+    let merged = null;
+    for (let i = 0; i < chunks.length; i++) {
+      if (i > 0) await sleep(CHUNK_GAP_MS);
+      if (chunks.length > 1 && opt.onStatus) opt.onStatus(`Requesting ${years} years of ERA5-Land daily history (part ${i + 1} of ${chunks.length})…`);
+      const payload = await requestJson(fetchImpl, archiveRangeUrl(opt.latitude, opt.longitude, chunks[i].start, chunks[i].end), opt, 'Historical climate service');
+      if (!merged) { merged = payload; continue; }
+      const daily = payload && payload.daily;
+      if (!daily || !Array.isArray(daily.time)) throw new Error('Historical weather response has no daily rows.');
+      for (const key of ['time', 'temperature_2m_max', 'temperature_2m_min', 'precipitation_sum']) {
+        if (!Array.isArray(daily[key]) || !merged.daily || !Array.isArray(merged.daily[key])) throw new Error(`Historical weather response has incomplete ${key} values.`);
+        merged.daily[key] = merged.daily[key].concat(daily[key]);
+      }
+    }
+    const normalized = normalizeArchive(merged);
     return writeCache(opt.latitude, opt.longitude, years, normalized, opt.storage, opt.now);
   }
   function projectionUrl(latitude, longitude, startYear, endYear) {
@@ -163,10 +227,7 @@
     const opt = options || {}, fetchImpl = opt.fetchImpl || global.fetch;
     if (typeof fetchImpl !== 'function') throw new Error('This device does not have a network request function.');
     const url = projectionUrl(opt.latitude, opt.longitude, opt.startYear || 1991, opt.endYear || 2036);
-    const response = await fetchImpl(url, { cache: 'no-store', credentials: 'omit' });
-    if (!response || !response.ok) throw new Error(`Climate projection service returned ${response && response.status || 'no response'}.`);
-    const payload = await response.json();
-    if (payload && payload.error) throw new Error(String(payload.reason || 'Climate projection service rejected the request.'));
+    const payload = await requestJson(fetchImpl, url, opt, 'Climate projection service');
     return normalizeProjection(payload);
   }
   function makeDateForYear(year, monthDay) {
@@ -543,12 +604,12 @@
       let archive = cachedForCurrentSettings();
       if (!archive) {
         setStatus(`Loading ${state.years}-year ERA5-Land history for the sowing-window comparison…`);
-        archive = await fetchArchive({ latitude: coords.latitude, longitude: coords.longitude, years: state.years });
+        archive = await fetchArchive({ latitude: coords.latitude, longitude: coords.longitude, years: state.years, onStatus: setStatus });
       }
       const currentYear = Number(todayDate().slice(0, 4)), horizon = Number(profile.sowing_windows[0].projection?.future_years || 10);
       const futureStart = currentYear, futureEnd = Math.min(2048, futureStart + horizon - 1), requestEnd = Math.min(2049, futureEnd + 1);
       setStatus(`Comparing local history with seven CMIP6 models for ${futureStart}–${futureEnd}. This may take a little while…`);
-      const projection = await fetchProjection({ latitude: coords.latitude, longitude: coords.longitude, startYear: Number(profile.sowing_windows[0].projection?.baseline_start_year || 1991), endYear: requestEnd });
+      const projection = await fetchProjection({ latitude: coords.latitude, longitude: coords.longitude, startYear: Number(profile.sowing_windows[0].projection?.baseline_start_year || 1991), endYear: requestEnd, onStatus: setStatus });
       const result = buildSowingWindowAssessment(archive, projection, guide, profile.sowing_windows[0], { currentYear, futureStartYear: futureStart });
       const saved = { profileId: profile.id, cacheKey: windowCacheKey(coords.latitude, coords.longitude, profile, guide, state.years, currentYear), result };
       state.windowResult = saved;
@@ -564,7 +625,7 @@
     const button = global.document?.querySelector('#climate-timing-status')?.previousElementSibling?.querySelector('button');
     if (button) button.disabled = true;
     try {
-      await fetchArchive({ latitude: coords.latitude, longitude: coords.longitude, years: state.years });
+      await fetchArchive({ latitude: coords.latitude, longitude: coords.longitude, years: state.years, onStatus: setStatus });
       state.gddResult = null; renderPage(); setStatus('Historical weather loaded and saved on this device.');
     } catch (error) { setStatus(error.message || 'Climate history could not be loaded.', true); }
     finally { if (button && button.isConnected) button.disabled = false; }
@@ -585,7 +646,7 @@
 
   const API = {
     CACHE_KEY, WINDOW_CACHE_KEY, CACHE_MAX_AGE_DAYS, CLIMATE_MODELS, validCoordinates, archiveRange, archiveUrl, normalizeArchive, cacheKey, readCache, writeCache,
-    projectionUrl, normalizeProjection, fetchProjection, cacheAgeDays, fetchArchive, stageBands, getStageHistory, hazardFrequency, buildSowingWindowAssessment, windowCacheKey, readWindowCache, writeWindowCache, calculateGdd,
+    archiveChunks, projectionUrl, normalizeProjection, fetchProjection, cacheAgeDays, fetchArchive, stageBands, getStageHistory, hazardFrequency, buildSowingWindowAssessment, windowCacheKey, readWindowCache, writeWindowCache, calculateGdd,
     renderPage, setCrop, setCycle, setSowDate, setYears, setGddModel, saveComparisonDate, removeComparisonDate,
     loadHistory, analyzeSowingWindow, useCache, calculateSelectedGdd, notifySettingsChanged,
     _state: state

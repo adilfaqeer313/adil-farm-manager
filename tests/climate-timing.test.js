@@ -204,3 +204,41 @@ test('Content-Security-Policy allows the Open-Meteo archive and climate hosts', 
   assert.ok(connect.includes('https://archive-api.open-meteo.com'));
   assert.ok(connect.includes('https://climate-api.open-meteo.com'));
 });
+
+function rangeFetch(log, behaviour) {
+  return async url => {
+    const q = new URL(url).searchParams; log.push([q.get('start_date'), q.get('end_date')]);
+    const special = behaviour && behaviour(log.length);
+    if (special) return special;
+    return { ok: true, status: 200, json: async () => archivePayload(q.get('start_date'), q.get('end_date'), () => ({ max: 30, min: 15, rain: 0 })) };
+  };
+}
+const memoryStorage = () => { const m = new Map(); return { get length() { return m.size; }, key: i => [...m.keys()][i], getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, v), removeItem: k => m.delete(k) }; };
+
+test('long histories are fetched in contiguous chunks and merged into one archive', async () => {
+  const log = [], waits = [];
+  const record = await CLIMATE.fetchArchive({ latitude: 30.7, longitude: 70.6, years: 30, today: '2026-12-16', storage: memoryStorage(), sleep: async ms => waits.push(ms), fetchImpl: rangeFetch(log) });
+  const range = CLIMATE.archiveRange(30, '2026-12-16');
+  assert.equal(log.length, 3);
+  assert.equal(log[0][0], range.start); assert.equal(log[2][1], range.end);
+  for (let i = 1; i < log.length; i++) { const d = new Date(log[i - 1][1] + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); assert.equal(log[i][0], d.toISOString().slice(0, 10)); }
+  assert.equal(record.startDate, range.start); assert.equal(record.endDate, range.end);
+  assert.equal(waits.length, 2, 'requests are spaced out');
+  const single = []; await CLIMATE.fetchArchive({ latitude: 30.7, longitude: 70.6, years: 10, today: '2026-12-16', storage: memoryStorage(), fetchImpl: rangeFetch(single) });
+  assert.equal(single.length, 1, '10 years stays one request');
+});
+
+test('a per-minute 429 is waited out and retried', async () => {
+  const log = [], waits = [], notes = [];
+  const record = await CLIMATE.fetchArchive({ latitude: 30.7, longitude: 70.6, years: 10, today: '2026-12-16', storage: memoryStorage(), sleep: async ms => waits.push(ms), onStatus: m => notes.push(m),
+    fetchImpl: rangeFetch(log, n => n === 1 ? { ok: false, status: 429, json: async () => ({ error: true, reason: 'Minutely API request limit exceeded. Please try again in one minute.' }) } : null) });
+  assert.equal(log.length, 2); assert.equal(waits[0] >= 60000, true); assert.ok(notes.some(m => /slow down/.test(m))); assert.ok(record.rows.length > 0);
+});
+
+test('hourly or daily 429 is not retried and explains the limit', async () => {
+  const log = [];
+  await assert.rejects(CLIMATE.fetchArchive({ latitude: 30.7, longitude: 70.6, years: 30, today: '2026-12-16', storage: memoryStorage(), sleep: async () => {},
+    fetchImpl: rangeFetch(log, () => ({ ok: false, status: 429, json: async () => ({ error: true, reason: 'Hourly API request limit exceeded. Please try again in the next hour.' }) })) }),
+    /rate-limiting[\s\S]*Hourly API request limit exceeded[\s\S]*10 years/);
+  assert.equal(log.length, 1);
+});
