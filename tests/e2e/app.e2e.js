@@ -21,6 +21,7 @@ JSDOM.fromFile(require('path').join(__dirname, '..', '..', process.argv[2] || ''
   if(!appReady) { console.log('startup/runtime errors:',JSON.stringify([...new Set(errors)])); throw new Error('App or IndexedDB did not finish loading'); }
 
   check('dashboard keeps the low-frequency tool grid behind a compact disclosure',!!w.document.querySelector('#page-dash .dash-tools-disclosure > summary')&&w.document.querySelector('#page-dash .dash-tools-disclosure')?.open===false&&w.document.querySelectorAll('#page-dash .dash-tools-disclosure .tool-tile').length>=10);
+  check('dashboard tucks secondary intelligence, price and tracker panels under one collapsed disclosure',!!w.document.querySelector('#page-dash .dash-insights-disclosure > summary')&&w.document.querySelector('#page-dash .dash-insights-disclosure').open===false);
   ev(`showPage('operations')`);
   check('Operations hub uses one crop-season entry point instead of separate tracker and planning cards',/Crop Season Workspace/.test(w.document.getElementById('page-operations').textContent)&&!w.document.getElementById('page-operations').textContent.includes('Crop Execution')&&!w.document.getElementById('page-operations').textContent.includes('Season Planning'));
   ev(`showPage('cycles')`);

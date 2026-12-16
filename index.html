@@ -92,19 +92,21 @@
   </div>
   <div class="sh"><div class="st">Today Operations</div><div class="sl2" onclick="showPage('operations')">Operations</div></div>
   <div class="erp-list" id="dash-today-ops"></div>
-  <!-- ENGINE: Unified Operations Strip -->
-  <div class="sh"><div class="st">🧠 Farm Intelligence</div><div class="sl2" onclick="showPage('engine')">Full View ›</div></div>
-  <div style="padding:0 12px 4px" id="engine-dash-strip">
-    <div class="skeleton-line" style="width:78%" aria-label="Loading farm intelligence"></div>
-  </div>
-  <div class="sh"><div class="st">📊 Market Prices</div><div class="sl2" onclick="showPage('market')">Full View ›</div></div>
-  <div style="padding:0 12px 4px" id="market-dash-strip">
-    <div class="skeleton-line" style="width:62%" aria-label="Loading market prices"></div>
-  </div>
-  <div class="sh"><div class="st">🌾 Crop Execution</div><div class="sl2" onclick="showPage('tracker')">All Trackers ›</div></div>
-  <div style="padding:0 12px 4px" id="tracker-dash-strip">
-    <div class="skeleton-line" style="width:70%" aria-label="Loading crop tracker"></div>
-  </div>
+  <details class="dash-tools-disclosure dash-insights-disclosure">
+    <summary>Farm insights, prices, and crop tracking</summary>
+    <div class="sh"><div class="st">🧠 Farm Intelligence</div><div class="sl2" onclick="showPage('engine')">Full View ›</div></div>
+    <div style="padding:0 12px 4px" id="engine-dash-strip">
+      <div class="skeleton-line" style="width:78%" aria-label="Loading farm intelligence"></div>
+    </div>
+    <div class="sh"><div class="st">📊 Market Prices</div><div class="sl2" onclick="showPage('market')">Full View ›</div></div>
+    <div style="padding:0 12px 4px" id="market-dash-strip">
+      <div class="skeleton-line" style="width:62%" aria-label="Loading market prices"></div>
+    </div>
+    <div class="sh"><div class="st">🌾 Crop Execution</div><div class="sl2" onclick="showPage('tracker')">All Trackers ›</div></div>
+    <div style="padding:0 12px 4px" id="tracker-dash-strip">
+      <div class="skeleton-line" style="width:70%" aria-label="Loading crop tracker"></div>
+    </div>
+  </details>
   <div id="dash-backup-banner" style="padding:0 12px"></div>
   <div id="dash-khata-card" style="padding:0 12px"></div>
   <div class="sh"><div class="st">⚠️ Alerts</div><div class="sl2" onclick="showPage('ledger')">Ledger</div></div>
