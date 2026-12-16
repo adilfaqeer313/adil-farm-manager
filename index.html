@@ -144,8 +144,9 @@
       <div class="ql">Expense</div>
     </div>
   </div>
-  <div class="sh"><div class="st">More Tools</div></div>
-  <div class="tools-grid">
+  <details class="dash-tools-disclosure">
+    <summary>Browse all tools</summary>
+    <div class="tools-grid">
     <div class="tool-tile" onclick="showPage('analytics')">
       <div class="tool-icon-wrap ti-green"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg></div>
       <div class="tool-label">Analytics</div>
@@ -226,7 +227,8 @@
       <div class="tool-icon-wrap ti-lime"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
       <div class="tool-label">Crop Tracker</div>
     </div>
-  </div>
+    </div>
+  </details>
   <div id="dash-balance-widget" style="margin:10px 12px 0;cursor:pointer" onclick="showPage('settlement')"></div>
   <div class="sh"><div class="st">Active Crops</div><div class="sl2" onclick="showPage('cycles')">Manage</div></div>
   <div style="padding:0 12px 16px" id="dash-active-cycles"></div>
@@ -325,7 +327,7 @@
     <button class="erp-hub-card" onclick="showPage('inventory')"><span>Inventory</span><small>Inputs, stock levels, expiry, and usage</small></button>
     <button class="erp-hub-card" onclick="showPage('tubewell')"><span>Tubewells</span><small>Water assets, logs, and running stats</small></button>
     <button class="erp-hub-card" onclick="showPage('datasync')"><span>Data Sync</span><small>Backup, import, and offline data continuity</small></button>
-    <button class="erp-hub-card" onclick="showPage('settings')"><span>Settings</span><small>Farm identity, location, and API configuration</small></button>
+    <button class="erp-hub-card" onclick="showPage('settings')"><span>Settings</span><small>Farm identity, location, and sync settings</small></button>
   </div>
 </div>
 

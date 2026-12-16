@@ -20,6 +20,8 @@ JSDOM.fromFile(require('path').join(__dirname, '..', '..', process.argv[2] || ''
   }
   if(!appReady) { console.log('startup/runtime errors:',JSON.stringify([...new Set(errors)])); throw new Error('App or IndexedDB did not finish loading'); }
 
+  check('dashboard keeps the low-frequency tool grid behind a compact disclosure',!!w.document.querySelector('#page-dash .dash-tools-disclosure > summary')&&w.document.querySelector('#page-dash .dash-tools-disclosure')?.open===false&&w.document.querySelectorAll('#page-dash .dash-tools-disclosure .tool-tile').length>=10);
+
   ev(`showPage('settings')`);
   check('cloud sign-in settings show only relevant account actions', !w.document.getElementById('afm-cloud-auth-fields')?.hidden && !w.document.getElementById('afm-cloud-sign-in')?.hidden && w.document.getElementById('afm-cloud-sign-out')?.hidden);
   ev(`showPage('datasync')`);

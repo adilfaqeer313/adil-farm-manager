@@ -360,11 +360,13 @@ body{font-family:var(--fn);background:var(--bg);color:var(--g7);min-height:100%;
 #page-dash .sh:has(+ #engine-dash-strip),
 #page-dash .sh:has(+ #market-dash-strip),
 #page-dash .sh:has(+ #tracker-dash-strip),
-#page-dash .sh:has(+ .tools-grid),
 #page-dash #engine-dash-strip,
 #page-dash #market-dash-strip,
 #page-dash #tracker-dash-strip,
-#page-dash .tools-grid{display:none}
+#page-dash .dash-tools-disclosure .tools-grid{display:none}
+#page-dash .dash-tools-disclosure[open] .tools-grid{display:grid}
+.dash-tools-disclosure{margin:10px 16px 4px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--glass)}
+.dash-tools-disclosure>summary{padding:12px 2px;color:var(--g7);font-size:13px;font-weight:700;cursor:pointer}
 
 .erp-subtitle{font-size:12px;color:var(--g4);margin-top:3px;line-height:1.35;font-weight:500}
 .erp-primary-btn{
