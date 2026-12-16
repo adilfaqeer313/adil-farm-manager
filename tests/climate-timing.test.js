@@ -162,6 +162,63 @@ test('sowing-window assessment reports historical exposure frequency and multi-m
   assert.equal(result.candidates[1].historicalRank, result.candidates[0].historicalRank, 'the historical comparison remains separately visible');
 });
 
+test('decision support turns the selected anchor into phase checkpoints and source-bounded climate KPIs', () => {
+  const hotYears = new Set([2020, 2022, 2023]);
+  const archive = CLIMATE.normalizeArchive(archivePayload('2017-01-01', '2027-12-31', date => {
+    const year = Number(date.slice(0, 4));
+    const anchorYear = Number(date.slice(5, 7)) >= 11 ? year : year - 1;
+    const day = Math.floor((new Date(date + 'T00:00:00Z') - new Date(`${anchorYear}-11-01T00:00:00Z`)) / 86400000);
+    return { max: hotYears.has(anchorYear) && day >= 78 && day <= 95 ? 34 : 25, min: 11, rain: 1 };
+  }));
+  const guide = { stages: [
+    { id: 'pre-sow', name: 'Pre-sowing', start_day: -14, trigger: 'Field is workable.', objective: 'Prepare a level seedbed.', avoid: 'Do not work wet clay.', small_win: 'Test seed germination.', tasks: [{ day: -10, title: 'Test seed', action: 'Count a representative sample.', check: 'Record the germination result.' }] },
+    { id: 'sowing', name: 'Sowing and emergence', start_day: 0, tasks: [{ day: 0, title: 'Inspect first pass', action: 'Check seed depth.', check: 'Correct depth before continuing.' }] },
+    { id: 'stem', name: 'Stem elongation', start_day: 42, objective: 'Protect an even crop.', trigger: 'Check crop and root-zone moisture.', avoid: 'Do not irrigate by date alone.', small_win: 'Walk three field zones.', tasks: [{ day: 44, title: 'Check moisture', action: 'Inspect root-zone moisture in three zones.', check: 'Record the field variation.' }] },
+    { id: 'heading', name: 'Heading and flowering', start_day: 78, tasks: [{ day: 80, title: 'Confirm heading', action: 'Check the crop stage in the field.', check: 'Record the observed date.' }] },
+    { id: 'grain-fill', name: 'Grain filling', start_day: 96, tasks: [] }
+  ] };
+  const rule = { id: 'heat', stage_id: 'heading', metric: 'tmax_c', operator: 'gte', threshold_c: 32, event: 'any_day', label: 'Heading heat marker', interpretation: 'A source exposure marker, not a validated injury threshold.', source_ids: ['local-trial'] };
+  const profile = { id: 'local-wheat', region_id: 'PK-PB-SP', source_ids: ['local-trial'], sowing_windows: [{ hazard_rules: [rule] }] };
+  const assessment = {
+    selectedSowDate: '2026-11-01',
+    result: { rankBasis: 'cmip6_near_future', candidates: [{ monthDay: '11-01', supported: true, rank: 1, historicalRank: 1, futureScore: 0.2, historicalScore: 0.2 }] },
+    selected: { baselineYears: [1991, 2020], futureYears: [2026, 2035], candidates: [{ monthDay: '11-01', hazards: [{ ruleId: 'heat', projection: { models: 7, modelsIncreasing: 5, baselineFrequency: 0.2, futureFrequency: 0.4, modelChanges: [{ change: 0.2 }, { change: 0.1 }, { change: 0.1 }, { change: 0 }, { change: 0 }, { change: -0.1 }, { change: 0 }] } }] }] }
+  };
+  const result = CLIMATE.buildDecisionSupport(archive, guide, '2026-11-01', '2026-12-16', profile, assessment, 10);
+  assert.equal(result.elapsed, 45);
+  assert.equal(result.activeStage.id, 'stem');
+  assert.equal(result.nextStage.id, 'heading');
+  assert.equal(result.stageHistory.seasonCount, 10);
+  assert.equal(result.hazards[0].historical.eventSeasons, 3);
+  assert.equal(result.hazards[0].projected.futureFrequency, 0.4);
+  assert.match(result.hazards[0].direction, /5 of 7 models increase/);
+  assert.equal(result.localCandidate.rank, 1);
+  assert.equal(result.upcomingTasks[0].title, 'Confirm heading');
+  assert.equal(result.previousTasks[0].title, 'Check moisture');
+
+  const untestedDate = CLIMATE.buildDecisionSupport(archive, guide, '2026-11-02', '2026-12-16', profile, assessment, 10);
+  assert.equal(untestedDate.localCandidate, null, 'dates outside the local trial are not given a comparative rank');
+  assert.equal(untestedDate.selectedDateAnalyzed, false, 'model results for another sowing date are not reused');
+
+  const priorAdvisor = global.FARM_ADVISOR;
+  const forecastDays = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date('2026-12-16T00:00:00Z'); date.setUTCDate(date.getUTCDate() + index);
+    return { date: date.toISOString().slice(0, 10), tmax: 33, tmin: 12, rain: 1 };
+  });
+  global.FARM_ADVISOR = { weatherSnapshot: () => ({ ok: true, days: forecastDays }) };
+  try {
+    const nearTerm = CLIMATE.buildDecisionSupport(archive, guide, '2026-09-29', '2026-12-16', profile, null, 10);
+    assert.equal(nearTerm.activeStage.id, 'heading');
+    assert.equal(nearTerm.forecastSummary.days, 7);
+    assert.equal(nearTerm.forecastSummary.totalRain, 7);
+    assert.equal(nearTerm.hazards[0].forecastStageDays, 7);
+    assert.equal(nearTerm.hazards[0].forecastExposureDays, 7, 'the source marker is compared to forecast days only when the guide phase overlaps');
+  } finally {
+    if (priorAdvisor === undefined) delete global.FARM_ADVISOR;
+    else global.FARM_ADVISOR = priorAdvisor;
+  }
+});
+
 test('hazard frequency rejects unsupported metrics and cache stores a compact summary only', () => {
   const rows = [{ date: '2020-11-01', tmax: 35 }, { date: '2020-11-02', tmax: 25 }];
   const band = { startDay: 0, endDay: 1 };

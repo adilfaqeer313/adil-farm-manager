@@ -383,6 +383,77 @@
       sourceIds: sowingWindow.source_ids || [], transferLimit: sowingWindow.transfer_limit || ''
     };
   }
+  function buildDecisionSupport(archive, guide, sowDate, today, profile, sowingAssessment, seasonCount) {
+    if (!guide || !validDate(sowDate) || !validDate(today)) return null;
+    const stages = (guide.stages || []).filter(stage => Number.isInteger(Number(stage.start_day)))
+      .slice().sort((a, b) => Number(a.start_day) - Number(b.start_day));
+    if (!stages.length) return null;
+    const elapsed = Math.floor((new Date(today + 'T00:00:00Z') - new Date(sowDate + 'T00:00:00Z')) / 86400000);
+    const activeIndex = stages.reduce((found, stage, index) => Number(stage.start_day) <= elapsed ? index : found, -1);
+    const activeStage = activeIndex >= 0 ? stages[activeIndex] : null;
+    const nextStage = stages.find(stage => Number(stage.start_day) > elapsed) || null;
+    const activeBand = activeStage && stageBands(guide).find(band => band.id === activeStage.id);
+    const stageHistory = archive && activeBand ? getStageHistory(archive, guide, sowDate, seasonCount || 10).find(row => row.id === activeBand.id) || null : null;
+    const window = (profile?.sowing_windows || []).find(row => row.hazard_rules?.length) || null;
+    const monthDay = sowDate.slice(5);
+    const selectedProjection = sowingAssessment?.selectedSowDate === sowDate ? sowingAssessment.selected : null;
+    const selectedCandidate = selectedProjection?.candidates?.find(row => row.monthDay === monthDay) || null;
+    const preferred = sowingAssessment?.result?.candidates?.filter(row => row.supported && Number.isFinite(row.futureScore ?? row.historicalScore)) || [];
+    const localCandidate = preferred.find(row => row.monthDay === monthDay) || null;
+    let forecastSnapshot = null;
+    try { forecastSnapshot = global.FARM_ADVISOR?.weatherSnapshot ? global.FARM_ADVISOR.weatherSnapshot() : null; } catch (_) { forecastSnapshot = null; }
+    const forecastRows = forecastSnapshot?.ok && Array.isArray(forecastSnapshot.days)
+      ? forecastSnapshot.days.filter(row => validDate(row.date) && row.date >= today && row.date <= addDays(today, 6) && row.tmax != null && Number.isFinite(Number(row.tmax))).slice(0, 7) : [];
+    const forecastSummary = forecastRows.length ? {
+      days: forecastRows.length, start: forecastRows[0].date, end: forecastRows[forecastRows.length - 1].date,
+      maxTmax: Math.max(...forecastRows.map(row => Number(row.tmax))),
+      minTmin: forecastRows.some(row => row.tmin != null && Number.isFinite(Number(row.tmin))) ? Math.min(...forecastRows.filter(row => row.tmin != null && Number.isFinite(Number(row.tmin))).map(row => Number(row.tmin))) : null,
+      totalRain: forecastRows.some(row => row.rain != null && Number.isFinite(Number(row.rain))) ? forecastRows.filter(row => row.rain != null && Number.isFinite(Number(row.rain))).reduce((sum, row) => sum + Number(row.rain), 0) : null
+    } : null;
+    const direction = projected => {
+      if (!projected || !projected.models) return '';
+      const increases = Number(projected.modelsIncreasing) || 0;
+      const decreases = (projected.modelChanges || []).filter(row => row.change < -0.000001).length;
+      if (increases > projected.models / 2) return `${increases} of ${projected.models} models increase this exposure marker`;
+      if (decreases > projected.models / 2) return `${decreases} of ${projected.models} models decrease this exposure marker`;
+      return `Models disagree on the direction (${increases} increase, ${decreases} decrease of ${projected.models})`;
+    };
+    const allTasks = stages.flatMap((stage, stageIndex) => (stage.tasks || []).map(task => ({
+      ...task, stageName: stage.name, stageId: stage.id, stageIndex,
+      day: Number.isFinite(Number(task.day)) ? Number(task.day) : Number(stage.start_day)
+    }))).sort((a, b) => a.day - b.day);
+    const upcomingTasks = allTasks.filter(task => task.day >= elapsed).slice(0, 3);
+    const previousTasks = allTasks.filter(task => task.day < elapsed && task.check).slice(-2).reverse();
+    const hazards = window ? (window.hazard_rules || []).map(rule => {
+      const band = stageBands(guide).find(row => row.id === rule.stage_id);
+      const guideStage = stages.find(stage => stage.id === rule.stage_id) || null;
+      const historical = archive && band ? hazardFrequency(archive.rows, monthDay, band, rule,
+        Number(archive.startDate?.slice(0, 4) || 0), Number(archive.endDate?.slice(0, 4) || 0)) : null;
+      const projected = selectedCandidate?.hazards?.find(row => row.ruleId === rule.id)?.projection || null;
+      const forecastStageRows = band ? forecastRows.filter(row => {
+        const daysAfterToday = Math.floor((new Date(row.date + 'T00:00:00Z') - new Date(today + 'T00:00:00Z')) / 86400000);
+        const cycleDay = elapsed + daysAfterToday;
+        return cycleDay >= band.startDay && cycleDay <= band.endDay;
+      }) : [];
+      const forecastExposureDays = rule.metric === 'tmax_c' && rule.operator === 'gte' && rule.event === 'any_day' && Number.isFinite(Number(rule.threshold_c))
+        ? forecastStageRows.filter(row => Number(row.tmax) >= Number(rule.threshold_c)).length : null;
+      const weatherTask = (guideStage?.tasks || []).map(task => ({ task, text: `${task.title || ''} ${task.action || ''} ${task.check || ''}` }))
+        .map(row => ({ ...row, score: (/forecast|outlook/i.test(row.text) ? 4 : 0) + (/heat|temperature|weather|rain|fog|dew|wind/i.test(row.text) ? 2 : 0) }))
+        .filter(row => row.score > 0).sort((a, b) => b.score - a.score || Number(a.task.day || 0) - Number(b.task.day || 0))[0]?.task || null;
+      return { rule, band, guideStage, weatherTask, historical, projected, direction: direction(projected), forecastStageDays: forecastStageRows.length, forecastExposureDays,
+        forecastExposureDates: forecastStageRows.filter(row => Number.isFinite(forecastExposureDays) && Number(row.tmax) >= Number(rule.threshold_c)).map(row => `${row.date} (${Number(row.tmax).toFixed(1)}°C)`) };
+    }) : [];
+    return {
+      elapsed, activeStage, nextStage, stageHistory, upcomingTasks, previousTasks, hazards,
+      localCandidate, preferredCount: preferred.length,
+      rankBasis: sowingAssessment?.result?.rankBasis || '',
+      selectedDateAnalyzed: !!selectedCandidate,
+      selectedProjection,
+      forecastSummary,
+      hasArchive: !!archive,
+      hasRegionalProfile: !!profile
+    };
+  }
   function windowCacheKey(latitude, longitude, profile, guide, years, currentYear) {
     const config = JSON.stringify({ windows: profile?.sowing_windows || [], stages: stageBands(guide), years, currentYear });
     let hash = 2166136261;
@@ -461,6 +532,85 @@
       return `<div class="sub" style="margin-top:7px"><b>${esc(trial.title)}</b><br>${esc(trial.finding)}<br><b>Trial context:</b> ${esc(trial.context)}<br><b>Transfer limit:</b> ${esc(trial.transfer_limit)}${dates ? `<br><b>Dates tested:</b> ${esc(dates)}` : ''}${sources ? `<br><b>Evidence:</b> ${sources}` : ''}</div>`;
     }).join('')}</div>`;
   }
+  function sourceLinks(ids) {
+    return (ids || []).map(id => {
+      const source = global.FARM_KB?.sourceFor ? global.FARM_KB.sourceFor(id) : null;
+      const label = source ? `${source.title || id}${source.publisher ? ` · ${source.publisher}` : ''}` : id;
+      return source?.url ? `<a href="${esc(source.url)}" target="_blank" rel="noopener">${esc(label)}</a>` : esc(label);
+    }).join(' · ');
+  }
+  function decisionSupportHtml(decision, profile, sowDate, today) {
+    if (!decision) return '';
+    const stage = decision.activeStage, nextStage = decision.nextStage;
+    const phaseText = stage
+      ? `${esc(stage.name)} · guide day ${decision.elapsed}`
+      : nextStage ? `Before the guide’s ${esc(nextStage.name)} window · ${Math.max(0, Number(nextStage.start_day) - decision.elapsed)} days to its anchor` : 'No dated stage available';
+    const preferredCount = decision.preferredCount;
+    const local = decision.localCandidate;
+    const rank = local && (decision.rankBasis === 'cmip6_near_future' ? local.rank : local.historicalRank);
+    let verdict = 'Weather context only';
+    let verdictClass = 'neutral';
+    const modelsMostlyIncrease = decision.hazards.some(row => row.projected && row.projected.modelsIncreasing > row.projected.models / 2);
+    const nearForecastMarker = decision.hazards.some(row => row.forecastExposureDays > 0);
+    if (rank === 1 && preferredCount > 1 && (modelsMostlyIncrease || nearForecastMarker)) { verdict = 'Lowest relative exposure among tested dates, but a weather risk signal remains'; verdictClass = 'caution'; }
+    else if (rank === 1 && preferredCount > 1) { verdict = 'Lowest screened exposure among locally preferred dates'; verdictClass = 'positive'; }
+    else if (Number(rank) > 1) { verdict = 'Higher relative exposure than at least one locally preferred date'; verdictClass = 'caution'; }
+    else if (nearForecastMarker) { verdict = 'Loaded forecast reaches a source-defined crop-stage marker'; verdictClass = 'caution'; }
+    else if (modelsMostlyIncrease) { verdict = 'Most climate models increase a source-defined exposure marker'; verdictClass = 'caution'; }
+    else if (decision.hazards.some(row => row.historical?.eventSeasons > 0)) { verdict = 'A source-defined weather marker appears in the local history'; verdictClass = 'caution'; }
+    else if (decision.hazards.some(row => row.historical && row.historical.eventSeasons === 0)) { verdict = 'No source-defined marker observed in the matching archive'; verdictClass = 'positive'; }
+    const comparison = local && Number.isFinite(Number(rank))
+      ? `<div class="ct-kpi"><span>Date screen</span><b>${esc(verdict)}</b><small>${decision.rankBasis === 'cmip6_near_future' ? 'Near-future multi-model exposure' : 'Historical archive exposure'} · rank ${rank} of ${preferredCount}; a climate screen, not a yield or safety guarantee.</small></div>`
+      : `<div class="ct-kpi"><span>Date screen</span><b>${decision.selectedDateAnalyzed ? 'Selected date assessed' : 'No local date rank for this anchor'}</b><small>${decision.selectedDateAnalyzed ? 'This date has its own historical and multi-model summary below.' : 'Comparative ranks are shown only for dates included in the region-matched local trial.'}</small></div>`;
+    const stageWx = decision.stageHistory;
+    const stageWeather = stageWx && stageWx.seasonCount
+      ? `<div class="ct-kpi"><span>Historical weather at the estimated current phase</span><b>${stageWx.seasonCount} comparable seasons</b><small>Median daily max ${meanText(stageWx.medianTmax, stageWx.tmaxRange)} · min ${meanText(stageWx.medianTmin, stageWx.tminRange)} · phase rainfall ${Number.isFinite(stageWx.medianRain) ? `${stageWx.medianRain.toFixed(1)} mm` : '—'}. This is climate context, not a crop stress threshold.</small></div>`
+      : !stage ? `<div class="ct-kpi"><span>Crop-stage weather KPI</span><b>Outside the guide’s dated phase window</b><small>The selected anchor is ${esc(sowDate)}. Phase prompts begin at the guide’s first day; use the preparation guidance above until then.</small></div>`
+        : !decision.hasArchive ? `<div class="ct-kpi"><span>Historical weather at the estimated current phase</span><b>Archive not loaded</b><small>Load local history to calculate this crop-phase KPI. The field checklist is available above.</small></div>`
+          : `<div class="ct-kpi"><span>Historical weather at the estimated current phase</span><b>Not enough matching records</b><small>Load a longer local archive or confirm the crop’s actual stage. The phase is estimated from the selected anchor.</small></div>`;
+    const forecast = decision.forecastSummary;
+    const forecastKpi = forecast
+      ? `<div class="ct-kpi"><span>Next seven-day farm forecast</span><b>${forecast.days} days · ${esc(forecast.start)} to ${esc(forecast.end)}</b><small>Highest daily max ${forecast.maxTmax.toFixed(1)}°C${Number.isFinite(forecast.minTmin) ? ` · lowest min ${forecast.minTmin.toFixed(1)}°C` : ''}${Number.isFinite(forecast.totalRain) ? ` · total rain ${forecast.totalRain.toFixed(1)} mm` : ''}. Short-range forecast for the saved farm location; values can change.</small></div>`
+      : `<div class="ct-kpi"><span>Next seven-day farm forecast</span><b>Not loaded</b><small>Load the farm forecast in the weather dashboard to add a short-range weather KPI here.</small></div>`;
+    const hazardCards = decision.hazards.length ? decision.hazards.map(row => {
+      const history = row.historical;
+      const threshold = Number.isFinite(Number(row.rule.threshold_c)) ? ` at or above ${Number(row.rule.threshold_c)}°C` : '';
+      const historyText = history
+        ? `${history.eventSeasons} of ${history.seasons} comparable seasons recorded this marker${threshold} during ${esc(row.band?.name || row.rule.stage_id)}.`
+        : `This weather marker cannot be calculated from the matching archive for ${esc(row.band?.name || row.rule.stage_id)}.`;
+      const projection = row.projected;
+      const futureText = projection
+        ? `Climate screen: ${Math.round(projection.baselineFrequency * 100)}% baseline → ${Math.round(projection.futureFrequency * 100)}% near-future model frequency; ${esc(row.direction)}. These are model-year exposure shares, not event probabilities.`
+        : 'Run the sowing-window climate analysis for this exact anchor to add the multi-model direction.';
+      const forecastText = Number.isFinite(row.forecastExposureDays)
+        ? row.forecastStageDays
+          ? row.forecastExposureDays ? `Loaded forecast reaches the marker on ${row.forecastExposureDates.join(', ')} during the matching ${row.band?.name || 'crop'} window.` : `No loaded forecast day reaches this marker during the ${row.forecastStageDays} matching ${row.band?.name || 'crop'} forecast day(s).`
+          : `No dates for ${row.band?.name || 'this crop'} fall inside the loaded seven-day forecast window.`
+        : decision.forecastSummary ? 'The loaded forecast cannot be checked against this knowledge rule’s weather metric.' : 'Load the farm forecast to check this marker against the next seven days.';
+      const historyClass = history?.eventSeasons ? 'caution' : history ? 'positive' : 'neutral';
+      const ruleSources = sourceLinks(row.rule.source_ids || profile?.source_ids || []);
+      const weatherAction = row.weatherTask
+        ? `<small><b>Crop-guide response cue · ${esc(row.weatherTask.title || 'stage check')}:</b> ${esc(row.weatherTask.action || '')}${row.weatherTask.check ? `<br><b>Record/check:</b> ${esc(row.weatherTask.check)}` : ''}</small>`
+        : `<small>Use the field actions below for this guide phase; the knowledge base has no separate weather response task for it.</small>`;
+      return `<div class="ct-signal ct-signal--${historyClass}"><b>${esc(row.rule.label || 'Regional weather marker')}</b><span>${esc(historyText)}</span><small>${esc(row.rule.interpretation || 'This is a source-defined exposure marker, not a validated damage threshold.')}${ruleSources ? `<br>Evidence: ${ruleSources}` : ''}</small><small>${esc(futureText)}</small><small><b>Near-term forecast:</b> ${esc(forecastText)} This is an exposure marker, not a damage diagnosis.</small>${weatherAction}</div>`;
+    }).join('') : `<div class="ct-signal ct-signal--neutral"><b>No region-matched weather threshold is available</b><span>Use the historical stage values as descriptive context. This crop and region have no source-backed hazard rule here, so the app does not label conditions safe or risky.</span></div>`;
+    const priorities = stage ? `<div class="ct-priority-grid">
+      <div><span>Critical success factor</span><b>${esc(stage.objective || 'Confirm the crop stage in the field.')}</b><small><b>Trigger:</b> ${esc(stage.trigger || 'Use observed field conditions to confirm timing.')}</small></div>
+      <div><span>What to do next</span>${decision.upcomingTasks.length ? decision.upcomingTasks.map(task => `<small><b>${Number.isFinite(task.day) ? `Guide day ${task.day} · ` : ''}${esc(task.title || 'Field check')}</b><br>${esc(task.action || task.check || '')}${task.check && task.action ? `<br><b>Check:</b> ${esc(task.check)}` : ''}</small>`).join('') : `<small>${esc(stage.small_win || 'Confirm the phase in the field, then review its guide tasks.')}</small>`}</div>
+      <div><span>Guardrail</span><b>${esc(stage.avoid || 'Confirm conditions and local advice before acting.')}</b><small>Guide timing is a prompt; observed crop stage and field conditions decide the action.</small></div>
+    </div>` : `<div class="ct-priority-grid"><div><span>Preparation target</span><b>${esc(nextStage?.trigger || 'Use the crop guide to prepare when the anchor date approaches.')}</b><small>${esc(nextStage?.objective || '')}</small></div><div><span>What to prepare</span>${decision.upcomingTasks.length ? decision.upcomingTasks.slice(0, 2).map(task => `<small><b>${esc(task.title || 'Field check')}</b><br>${esc(task.action || task.check || '')}${task.check && task.action ? `<br><b>Check:</b> ${esc(task.check)}` : ''}</small>`).join('') : `<small>${esc(nextStage?.small_win || '')}</small>`}</div><div><span>Guardrail</span><b>${esc(nextStage?.avoid || 'Confirm field conditions before acting.')}</b></div></div>`;
+    const previous = decision.previousTasks.length ? `<div class="ct-verify"><b>Earlier checkpoints to verify</b><ul>${decision.previousTasks.map(task => `<li><b>${esc(task.title || task.stageName)}</b>: ${esc(task.check)}</li>`).join('')}</ul><small>These are prompts to check the field log or crop condition; the app does not assume they were completed.</small></div>` : '';
+    const projected = decision.hazards.map(row => row.projected).filter(Boolean)[0];
+    const sourceList = [...new Set([...(profile?.source_ids || []), ...(profile?.sowing_windows || []).flatMap(window => window.source_ids || [])])];
+    return `<div class="hf-sect">Weather decision brief · ${esc(profile?.region_id || 'crop guide scope')}</div><section class="hf-card ct-decision" aria-label="Climate decision support">
+      <div class="ct-decision-head"><div><b>${esc(verdict)}</b><span>Selected sowing anchor ${esc(sowDate)} · assessment date ${esc(today)}</span></div><strong class="ct-verdict ct-verdict--${verdictClass}">${esc(verdictClass === 'positive' ? 'RELATIVE ADVANTAGE' : verdictClass === 'caution' ? 'CHECK RISK SIGNAL' : 'CONTEXT')}</strong></div>
+      <div class="ct-subhead">Climate KPIs</div><div class="ct-kpi-grid"><div class="ct-kpi"><span>Estimated crop phase</span><b>${phaseText}</b><small>Estimated from the selected sowing date and this crop’s stage guide. Confirm the actual phase in the field.</small></div>${stageWeather}${forecastKpi}${comparison}</div>
+      <div class="ct-subhead">Weather signals</div>${hazardCards}
+      ${projected ? `<div class="ct-kpi ct-projection-meta"><span>Projection period</span><b>${esc((selectedProjection?.baselineYears || []).join('–') || 'Baseline')} → ${esc((selectedProjection?.futureYears || []).join('–') || 'near future')}</b><small>Seven-model CMIP6 screen, where available. It is not a seasonal forecast.</small></div>` : ''}
+      <div class="ct-subhead">Critical success factors and field actions</div>${priorities}${previous}
+      <details class="ct-limits"><summary>How to use this decision</summary><p>${esc(profile?.sowing_windows?.[0]?.transfer_limit || 'Regional climate patterns and guide-stage dates are decision prompts, not a field diagnosis or yield prediction.')}</p><p>“Good” means lower relative modeled exposure only where local trial dates can be compared. A weather marker reports exposure frequency; it does not estimate damage or prove a crop is stressed. Use the guide checks above, confirm crop stage and field conditions, and record the action taken.</p>${sourceList.length ? `<small>Knowledge sources: ${sourceLinks(sourceList)}</small>` : ''}</details>
+    </section>`;
+  }
   function forecastSowingDay(monthDay) {
     if (!monthDayValid(monthDay)) return null;
     const today = todayDate(); let date = makeDateForYear(Number(today.slice(0, 4)), monthDay);
@@ -497,7 +647,7 @@
     const status = result ? `<div class="sub" style="margin-top:7px">ERA5-Land seasons: ${esc(result.historicalStart || '—')} to ${esc(result.historicalEnd || '—')}. CMIP6 model baseline: ${result.baselineYears?.join('–') || '—'}; near-future model years: ${result.futureYears?.join('–') || '—'} (${result.modelCount || 0} models).</div>` : `<div class="sub" style="margin-top:7px">Build this assessment only when online. It uses the saved farm coordinates for the request, then stores a compact summary for offline viewing; raw climate model daily data is not retained.</div>`;
     const screenWinner = result?.candidates?.filter(candidate => candidate.supported && candidate.rank === 1) || [];
     const screenMessage = screenWinner.length ? `<div class="hf-card" style="margin-top:8px"><b>Climate-screen preference among locally tested dates</b><div class="sub">${screenWinner.map(candidate => `${esc(candidate.monthDay)} (${Number.isFinite(candidate.futureScore) ? `${Math.round(candidate.futureScore * 100)}% mean modeled near-future hazard frequency` : `${Math.round((candidate.historicalScore || 0) * 100)}% historical hazard frequency`})`).join(' · ')} ranked lowest by ${result.rankBasis === 'cmip6_near_future' ? 'median hazard frequency across the available CMIP6 models for the near-future period' : 'the multi-year ERA5-Land historical archive'}. This is a screen across dates in the local trial, not a guaranteed optimum or a season-specific forecast.</div></div>` : '';
-    return `<div class="hf-sect">Evidence-bounded sowing-window assessment</div><div class="hf-card"><b>${esc(window.title || 'Regional sowing-window comparison')}</b><div class="sub" style="margin-top:5px">The marked dates are the exact sow dates tested in the linked local trial. Historical hazard frequency is the share of complete ERA5-Land seasons with the source-defined stage exposure. The 7-model CMIP6 comparison shows a climate-shift direction across model years; those model years are not a weather forecast or formal event probabilities.${hazardLabel ? `<br><b>Screened marker:</b> ${esc(hazardLabel)}` : ''}</div>${screenMessage}${rows}${status}<div class="sub" style="margin-top:7px"><b>Interpretation limit:</b> ${esc(window.transfer_limit || 'Regional field results and climate screening do not guarantee yield or replace local crop advice.')}${sources ? `<br><b>Sources:</b> ${sources}` : ''}</div><button class="btn-p mt8" id="climate-window-analyze" onclick="FARM_CLIMATE_TIMING.analyzeSowingWindow()">${result ? 'Refresh multi-year and climate-shift assessment' : 'Build multi-year sowing-window assessment'}</button></div>`;
+    return `<div class="hf-sect">Evidence-bounded sowing-window assessment</div><div class="hf-card"><b>${esc(window.title || 'Regional sowing-window comparison')}</b><div class="sub" style="margin-top:5px">The marked dates are the exact sow dates tested in the linked local trial. Historical hazard frequency is the share of complete ERA5-Land seasons with the source-defined stage exposure. The 7-model CMIP6 comparison shows a climate-shift direction across model years; those model years are not a weather forecast or formal event probabilities.${hazardLabel ? `<br><b>Screened marker:</b> ${esc(hazardLabel)}` : ''}</div>${screenMessage}${rows}${status}<div class="sub" style="margin-top:7px"><b>Interpretation limit:</b> ${esc(window.transfer_limit || 'Regional field results and climate screening do not guarantee yield or replace local crop advice.')}${sources ? `<br><b>Sources:</b> ${sources}` : ''}</div><button class="btn-p mt8" id="climate-window-analyze" onclick="FARM_CLIMATE_TIMING.analyzeSowingWindow()">${result ? 'Refresh date and climate-shift decision' : 'Build date and climate-shift decision'}</button></div>`;
   }
   function gddHtml(profile, archive) {
     const models = profile && profile.thermal_models || [];
@@ -515,6 +665,16 @@
     const coords = selectedCoordinates();
     return validCoordinates(coords.latitude, coords.longitude) ? readCache(coords.latitude, coords.longitude, state.years) : null;
   }
+  function cachedWindowAssessment(profile, guide) {
+    const coords = selectedCoordinates();
+    if (!profile || !validCoordinates(coords.latitude, coords.longitude)) return null;
+    const currentYear = Number(todayDate().slice(0, 4));
+    const expectedCacheKey = windowCacheKey(coords.latitude, coords.longitude, profile, guide, state.years, currentYear);
+    const saved = state.windowResult?.cacheKey === expectedCacheKey
+      ? state.windowResult
+      : readWindowCache(coords.latitude, coords.longitude, profile, guide, state.years, currentYear);
+    return saved && saved.profileId === profile.id ? saved : null;
+  }
   function meanText(value, range) {
     if (!Number.isFinite(value)) return '—';
     return `${value.toFixed(1)}°C${range ? ` (${range[0].toFixed(1)}–${range[1].toFixed(1)}°C)` : ''}`;
@@ -525,14 +685,18 @@
     const guide = cycleGuide(crop);
     const bands = stageBands(guide);
     const profiles = profilesFor(crop.id, selectedRegion());
-    let html = sowingEvidenceHtml(profiles[0]);
+    const profile = profiles[0] || null;
     const windowProfile = profiles.find(profile => profile.sowing_windows?.length);
+    if (!bands.length) return sowingEvidenceHtml(profile) + (windowProfile ? sowingWindowHtml(windowProfile, guide, archive) : '') + `<div class="hf-card"><b>No staged crop guide is available for ${esc(crop.name)} yet.</b><div class="sub">The archive is ready, but a crop-stage overlay needs dated stages from the knowledge database.</div></div>`;
+    const savedAssessment = cachedWindowAssessment(windowProfile, guide);
+    const decision = buildDecisionSupport(archive, guide, date, todayDate(), profile, savedAssessment, state.years);
+    let html = decisionSupportHtml(decision, profile, date, todayDate()) + sowingEvidenceHtml(profile);
     if (windowProfile) html += sowingWindowHtml(windowProfile, guide, archive);
-    if (!archive) return html + `<div class="hf-card"><b>Choose “Load historical weather” to compare this crop's guide bands against past local weather.</b></div>`;
-    if (!bands.length) return html + `<div class="hf-card"><b>No staged crop guide is available for ${esc(crop.name)} yet.</b><div class="sub">The archive is ready, but a crop-stage overlay needs dated stages from the knowledge database.</div></div>`;
+    if (!archive) return html + `<div class="hf-card"><b>Load historical weather to add local climate KPIs.</b><div class="sub">The phase checklist above is already available from the crop knowledge guide. Historical exposure counts and stage weather summaries appear after loading this farm’s archive.</div></div>`;
     const results = getStageHistory(archive, guide, date, state.years);
-    if (!results.some(row => row.seasonCount)) return html + `<div class="hf-card"><b>Not enough matching historical seasons for this date and crop duration.</b></div>`;
-    html += `<div class="hf-sect">Past-weather context for ${esc(crop.name)} guide stages · anchor ${esc(date.slice(5))}</div><div class="hf-card"><div class="sub">For each guide band, the app matches the same sowing month/day across complete archived seasons. These are modeled reanalysis summaries, not field measurements or a prediction. Adjust the dates to the stage you actually observe.</div>${results.map(row => `<div style="border-top:1px solid var(--g1);padding:9px 0"><b>${esc(row.name)}</b> <span class="sub">· guide days ${row.startDay}–${row.endDay}${row.checkpointOnly ? ' · start-day checkpoint' : ''}</span><div class="sub">Median season daily max: ${meanText(row.medianTmax, row.tmaxRange)} · median daily min: ${meanText(row.medianTmin, row.tminRange)} · median total rain in band: ${Number.isFinite(row.medianRain) ? `${row.medianRain.toFixed(1)} mm` : '—'} · ${row.seasonCount} comparable seasons</div></div>`).join('')}<button class="btn-s mt8" onclick="FARM_CLIMATE_TIMING.saveComparisonDate()">Save this anchor date for comparison</button></div>`;
+    if (!results.some(row => row.seasonCount)) return html + `<div class="hf-card"><b>Not enough matching historical seasons for this date and crop duration.</b><div class="sub">The crop-phase checklist remains available above, but no weather KPI is calculated from incomplete records.</div></div>`;
+    const otherStageResults = results.filter(row => row.id !== decision?.activeStage?.id);
+    if (otherStageResults.length) html += `<div class="hf-sect">Other guide-stage weather context · anchor ${esc(date.slice(5))}</div><div class="hf-card"><div class="sub">The estimated current phase summary is above. These remaining bands show the same sowing month/day across complete archived seasons; they are reanalysis context, not field measurements or a prediction. Adjust the date to match the stage you actually observe.</div>${otherStageResults.map(row => `<div style="border-top:1px solid var(--g1);padding:9px 0"><b>${esc(row.name)}</b> <span class="sub">· guide days ${row.startDay}–${row.endDay}${row.checkpointOnly ? ' · start-day checkpoint' : ''}</span><div class="sub">Median season daily max: ${meanText(row.medianTmax, row.tmaxRange)} · median daily min: ${meanText(row.medianTmin, row.tminRange)} · median total rain in band: ${Number.isFinite(row.medianRain) ? `${row.medianRain.toFixed(1)} mm` : '—'} · ${row.seasonCount} comparable seasons</div></div>`).join('')}<button class="btn-s mt8" onclick="FARM_CLIMATE_TIMING.saveComparisonDate()">Save this anchor date for comparison</button></div>`;
     if (state.scenarios.length) html += `<div class="hf-sect">Saved date comparisons</div>${state.scenarios.map(scenario => {
       const rows = getStageHistory(archive, guide, scenario, state.years);
       return `<div class="hf-card"><b>${esc(crop.name)} · ${esc(scenario)}</b>${rows.map(row => `<div class="sub" style="padding:5px 0;border-top:1px solid var(--g1)">${esc(row.name)}: max ${meanText(row.medianTmax, row.tmaxRange)} · min ${meanText(row.medianTmin, row.tminRange)} · rain ${Number.isFinite(row.medianRain) ? `${row.medianRain.toFixed(1)} mm` : '—'} · ${row.seasonCount} seasons</div>`).join('')}<button class="btn-s mt8" onclick="FARM_CLIMATE_TIMING.removeComparisonDate(${jsq(scenario)})">Remove date</button></div>`;
@@ -610,11 +774,16 @@
       const futureStart = currentYear, futureEnd = Math.min(2048, futureStart + horizon - 1), requestEnd = Math.min(2049, futureEnd + 1);
       setStatus(`Comparing local history with seven CMIP6 models for ${futureStart}–${futureEnd}. This may take a little while…`);
       const projection = await fetchProjection({ latitude: coords.latitude, longitude: coords.longitude, startYear: Number(profile.sowing_windows[0].projection?.baseline_start_year || 1991), endYear: requestEnd, onStatus: setStatus });
-      const result = buildSowingWindowAssessment(archive, projection, guide, profile.sowing_windows[0], { currentYear, futureStartYear: futureStart });
-      const saved = { profileId: profile.id, cacheKey: windowCacheKey(coords.latitude, coords.longitude, profile, guide, state.years, currentYear), result };
+      const sowingWindow = profile.sowing_windows[0];
+      const result = buildSowingWindowAssessment(archive, projection, guide, sowingWindow, { currentYear, futureStartYear: futureStart });
+      const selectedWindow = Object.assign({}, sowingWindow, {
+        candidate_month_days: [state.sowDate.slice(5)], preferred_month_days: [state.sowDate.slice(5)]
+      });
+      const selected = buildSowingWindowAssessment(archive, projection, guide, selectedWindow, { currentYear, futureStartYear: futureStart });
+      const saved = { profileId: profile.id, cacheKey: windowCacheKey(coords.latitude, coords.longitude, profile, guide, state.years, currentYear), result, selectedSowDate: state.sowDate, selected };
       state.windowResult = saved;
       writeWindowCache(coords.latitude, coords.longitude, profile, guide, state.years, currentYear, saved);
-      state.gddResult = null; renderPage(); setStatus('Sowing-window assessment built and its compact summary saved for offline use.');
+      state.gddResult = null; renderPage(); setStatus(`Decision built for ${state.sowDate} and its compact summary saved for offline use.`);
     } catch (error) { setStatus(error.message || 'Sowing-window assessment could not be built.', true); }
     finally { if (button && button.isConnected) button.disabled = false; }
   }
@@ -646,7 +815,7 @@
 
   const API = {
     CACHE_KEY, WINDOW_CACHE_KEY, CACHE_MAX_AGE_DAYS, CLIMATE_MODELS, validCoordinates, archiveRange, archiveUrl, normalizeArchive, cacheKey, readCache, writeCache,
-    archiveChunks, projectionUrl, normalizeProjection, fetchProjection, cacheAgeDays, fetchArchive, stageBands, getStageHistory, hazardFrequency, buildSowingWindowAssessment, windowCacheKey, readWindowCache, writeWindowCache, calculateGdd,
+    archiveChunks, projectionUrl, normalizeProjection, fetchProjection, cacheAgeDays, fetchArchive, stageBands, getStageHistory, hazardFrequency, buildSowingWindowAssessment, buildDecisionSupport, windowCacheKey, readWindowCache, writeWindowCache, calculateGdd,
     renderPage, setCrop, setCycle, setSowDate, setYears, setGddModel, saveComparisonDate, removeComparisonDate,
     loadHistory, analyzeSowingWindow, useCache, calculateSelectedGdd, notifySettingsChanged,
     _state: state
