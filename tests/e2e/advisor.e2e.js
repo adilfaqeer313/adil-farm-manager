@@ -178,6 +178,13 @@ JSDOM.fromFile(require('path').join(__dirname, '..', '..', process.argv[2] || ''
   const gt = d.getElementById('engine-page-content').textContent;
   check('Chilli guide shows scoped crop evidence and local-validation limits', /Chilli pepper/i.test(gt)&&/reference|region|source/i.test(gt));
   check('Chilli guide shows staged work, do-not-do cautions and overlooked practices', /Field-side crop cycle/.test(gt)&&/Do not:/.test(gt)&&/Often-overlooked small practice/.test(gt)&&/Common misunderstandings/.test(gt));
+  const chilliStages=JSON.parse(ev(`JSON.stringify(FARM_KB.fieldGuide('chilli-pepper').stages.map(s=>({id:s.id,name:s.name})))`));
+  check('crop guide exposes a stage selector rather than dumping every stage at once', chilliStages.length>1&&d.querySelector('.adv-crop-guide select')?.options.length===chilliStages.length&&d.getElementById('engine-page-content').textContent.includes(chilliStages[0].name));
+  if(chilliStages.length>1){ev(`FARM_ADVISOR.setCropGuideStage('chilli-pepper',${JSON.stringify(chilliStages[1].id)})`);const cropCard=d.querySelector('.adv-crop-guide'),stageSelect=cropCard?.querySelector('select'),stageSummary=cropCard?.querySelector('details summary');check('choosing a crop stage changes the visible stage content',stageSelect?.value===chilliStages[1].id&&stageSummary?.textContent.includes(chilliStages[1].name)&&!stageSummary?.textContent.includes(chilliStages[0].name));}
+  ev(`S.cycles=[{id:'chilli-edit-test',cropId:'chilli-pepper',crop:'Chilli',fields:['Bans Wala'],fieldIds:['f1'],start:'2026-10-01',status:'active'}];FARM_ADVISOR.guide('Chilli')`);
+  check('crop guide gives an active cycle date-edit control for the selected crop',d.querySelector('.adv-crop-guide select option[value="chilli-edit-test"]')!==null);
+  ev(`openCycleModal('chilli-edit-test')`);
+  check('date-edit control opens the cycle form with its current sowing date',d.getElementById('cy-start')?.value==='2026-10-01');
   ev(`FARM_ADVISOR.guide('domain:goat-farming')`);
   const goatGuide=d.getElementById('engine-page-content').textContent;
   check('Goat guide covers enterprise stages, practical cautions, red flags and economics', /Enterprise work from setup through sale/.test(goatGuide)&&/Avoid:/.test(goatGuide)&&/Stop and get local expert help/.test(goatGuide)&&/Enterprise economics/.test(goatGuide));

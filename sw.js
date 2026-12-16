@@ -59,7 +59,6 @@ const SHELL = [
   '/livestock.js',
   '/livestock-intelligence.js',
   '/farm-advisor.js',
-  '/ai-crop-engine.js',
   '/crop-calendar.js',
   '/knowledge/crop-intelligence-database/villicus-crop-knowledge.json',
   '/knowledge/crop-intelligence-database/crop-operation-library.json',

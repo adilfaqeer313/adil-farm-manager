@@ -5,7 +5,6 @@
             and farmer-entered Local Market prices.
    Rules  : canonical crop-intelligence database with source and transfer limits.
    Output : Today list, Sow Now, Crop Guide, dashboard strip.
-   AI_INTEL is kept as the name the rest of the app calls.
    ================================================================ */
 
 const FARM_ADVISOR = (() => {
@@ -13,6 +12,7 @@ const FARM_ADVISOR = (() => {
   const ESC = s => (typeof esc === 'function' ? esc(s) : String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])));
   const cfg = () => { if(!S.advisor) S.advisor = {mode: 'irrigated'}; return S.advisor; };
   let _tab = 'today', _selectedCropIds = [], _guideDomainId = '', _guideFieldIds = [], _guideSearchQuery = '', _guideSearchResults = [];
+  const _cropGuideStageIds = {};
   const _domainGuideStageIds={};
   let _momentSessionSeed=Math.floor(Math.random()*2147483647);
   const _momentOverrides={};
@@ -251,7 +251,7 @@ const FARM_ADVISOR = (() => {
         return `<div class="hf-card"><h4>${cd.kb.emoji} ${ESC(cd.kb.name)} - ${ESC((cd.cycle.fields || []).join(', '))}</h4>
           <div class="sub">Day ${cd.das} after ${cd.kb.anchor === 'transplant' ? 'transplanting' : 'sowing'}${cd.stage ? ' - <b>' + ESC(cd.stage.label) + '</b>' : ''}${cd.harvest ? `<br>Expected harvest ${short(cd.harvest.from)} to ${short(cd.harvest.to)}${cd.harvest.planned ? ' (your plan ' + ESC(fmtDate(cd.harvest.planned)) + ')' : ''}` : ''}
           <br>${ESC(guide?.decision_focus||'Use the crop guide with this field’s actual soil and water records.')}
-          <br><button class="btn-s" onclick="FARM_ADVISOR.showTab('guide');FARM_ADVISOR.guide(${jsq('crop:' + cd.kb.id)})">Open sourced crop guide</button></div></div>`;
+          <br><button class="btn-s" onclick="openCycleModal(${jsq(cd.cycle.id)})">Edit crop dates</button> <button class="btn-s" onclick="FARM_ADVISOR.showTab('guide');FARM_ADVISOR.guide(${jsq('crop:' + cd.kb.id)})">Open sourced crop guide</button></div></div>`;
       }).join('');
     }
     el.innerHTML = html + '</div>';
@@ -467,7 +467,14 @@ const FARM_ADVISOR = (() => {
       <div class="sub"><b>${ESC(guide?.decision_focus||guide?.title||'Crop guidance')}</b><br>Region: ${ESC(region.label)} · Evidence: ${ESC(guide?.evidence||'Not rated')} · Status: ${ESC(guide?.status||'No guide record')}<br>${ESC(guide?.transferability||'Check current local sources and observed field conditions before acting.')}${guide?.status==='reference_only'?'<br><b>Reference material:</b> validate local cultivar, season, label and market fit before action.':''}</div>`;
     if(fieldGuide) {
       html+=`<div class="hf-sect">Field-side crop cycle · stage prompts, not fixed dates</div><div class="hf-calc"><b>Calendar anchor:</b> ${ESC(cycleAnchor.label)}. ${ESC(fieldGuide.region_note||'Verify dates, varieties and input choices with current local guidance.')} Use the stage cue and crop response to move forward; record when the field reaches each stage.</div>`;
-      (fieldGuide.stages||[]).forEach((stage,index)=>{
+      const guideStages=fieldGuide.stages||[];
+      const selectedStage=guideStages.find(stage=>stage.id===_cropGuideStageIds[crop.id])||guideStages[0];
+      if(selectedStage) {
+        _cropGuideStageIds[crop.id]=selectedStage.id;
+        const matchingCycles=(S.cycles||[]).filter(cycle=>String(cycle.cropId||FARM_KB.cropId(cycle.crop)||'')===crop.id&&cycle.status!=='completed'&&cycle.status!=='cancelled');
+        html+=`<div class="hf-split"><label class="fl">Show guidance for stage<select class="fsel" onchange="FARM_ADVISOR.setCropGuideStage(${jsq(crop.id)},this.value)">${guideStages.map(stage=>`<option value="${ESC(stage.id)}" ${stage.id===selectedStage.id?'selected':''}>${ESC(stage.name||stage.id)}</option>`).join('')}</select></label>${matchingCycles.length?`<label class="fl">Active crop cycle<select class="fsel" onchange="if(this.value)openCycleModal(this.value)"><option value="">Choose cycle to edit dates…</option>${matchingCycles.map(cycle=>`<option value="${ESC(cycle.id)}">${ESC((cycle.fields||[]).join(', '))} · ${ESC(cycle.start||'sowing date missing')}</option>`).join('')}</select></label>`:''}</div>`;
+      }
+      guideStages.filter(stage=>!selectedStage||stage.id===selectedStage.id).forEach((stage,index)=>{
         html+=`<details class="hf-card" ${index===0?'open':''}><summary style="cursor:pointer;font-weight:700;color:var(--gd)">${ESC(stage.name||stage.id)} · ${stage.tasks?.length||0} guided checks</summary>
           <div class="sub" style="margin-top:8px"><b>Window:</b> ${ESC(stage.window||'Use crop stage and field condition')}<br><b>Stage trigger:</b> ${ESC(stage.trigger||'Confirm visually in the field')}<br><b>Objective:</b> ${ESC(stage.objective||'Protect crop establishment and avoid preventable loss.')}</div>
           <ol style="padding-left:20px">${(stage.tasks||[]).map(task=>{const day=(Number(task.day)||0)+cycleAnchor.dayOffset;return `<li style="margin:8px 0"><b>${ESC(task.title||'Field check')}</b> <span class="hr-badge">Day ${day>=0?'+':''}${ESC(day)}</span><div class="sub">${ESC(task.action||'')}<br><b>Check:</b> ${ESC(task.check||'Record what you observe.')}</div></li>`;}).join('')}</ol>
@@ -627,6 +634,11 @@ const FARM_ADVISOR = (() => {
     if(!stage)return;
     _domainGuideStageIds[_guideDomainId]=stage.id;_guideSearchResults=[];renderIntelligencePage();
   }
+  function setCropGuideStage(cropId,stageId){
+    const guide=FARM_KB.fieldGuide(cropId),stage=(guide?.stages||[]).find(item=>item.id===String(stageId||''));
+    if(!stage)return;
+    _cropGuideStageIds[cropId]=stage.id;_guideSearchResults=[];renderIntelligencePage();
+  }
   function renderDashStrip() {
     const el = document.getElementById('engine-dash-strip'); if(!el) return;
     try {
@@ -664,7 +676,7 @@ const FARM_ADVISOR = (() => {
     } catch(e) { return false; }
   }
   return {
-    seedCrops, compute, sowNow, renderToday, renderIntelligencePage, renderDashStrip, showTab,
+    seedCrops, compute, sowNow, renderToday, renderIntelligencePage, renderDashStrip, showTab, setCropGuideStage,
     weatherSnapshot: weather,
     invalidateCache() {},                       // nothing is cached: rules run on live data
     set(k, v) { cfg()[k] = v; save(); renderIntelligencePage(); },
@@ -691,11 +703,7 @@ const FARM_ADVISOR = (() => {
   };
 })();
 
-// The rest of the app calls this name. It now points at the in-house advisor.
-const AI_INTEL = FARM_ADVISOR;
-// Keep the advisor API available to separately loaded modules and integrations.
 if (typeof window !== 'undefined') {
   window.FARM_ADVISOR = FARM_ADVISOR;
-  window.AI_INTEL = FARM_ADVISOR;
 }
 

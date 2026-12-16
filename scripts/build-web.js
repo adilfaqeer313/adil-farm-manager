@@ -28,7 +28,6 @@ const entries = [
   'livestock-intelligence.js',
   'livestock.js',
   'farm-advisor.js',
-  'ai-crop-engine.js',
   'crop-calendar.js',
   'crop-tracker.js',
   'plans-v2.js',
@@ -91,7 +90,7 @@ fs.writeFileSync(
 // Top-level names are not mangled, so inline onclick="..." handlers keep working; function names are kept.
 // sw.js and the already-minified vendor/ libraries are left untouched. Skip with: node scripts/build-web.js --no-minify
 const minifyTargets = [
-  'app.js', 'theme-adapter.js', 'khata.js', 'bank-statement.js', 'personal-expenses.js', 'harvest-flow.js', 'seed-grain.js', 'engine.js', 'price-book.js', 'input-purchases.js', 'partner-reconciliation.js', 'farm-knowledge-data.js', 'farm-knowledge.js', 'climate-timing.js', 'farm-operations.js', 'livestock-core.js', 'livestock-intelligence.js', 'livestock.js', 'farm-advisor.js', 'ai-crop-engine.js',
+  'app.js', 'theme-adapter.js', 'khata.js', 'bank-statement.js', 'personal-expenses.js', 'harvest-flow.js', 'seed-grain.js', 'engine.js', 'price-book.js', 'input-purchases.js', 'partner-reconciliation.js', 'farm-knowledge-data.js', 'farm-knowledge.js', 'climate-timing.js', 'farm-operations.js', 'livestock-core.js', 'livestock-intelligence.js', 'livestock.js', 'farm-advisor.js',
   'crop-tracker.js', 'plans-v2.js', 'settings.js', 'cloud-merge.js', 'cloud-sync.js', 'lazy-libs.js', 'a11y.js'
 ];
 

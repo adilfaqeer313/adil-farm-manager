@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- script-src keeps 'unsafe-inline' only because the pages still use inline on*= handlers (about 880 sites). Every value placed inside a handler goes through jsq() and tests/inline-handlers.test.js enforces it. Dropping 'unsafe-inline' means moving those handlers to delegated listeners first. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' capacitor: blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: capacitor: https:; connect-src 'self' https://*.supabase.co https://api.github.com https://api.open-meteo.com https://nominatim.openstreetmap.org https://generativelanguage.googleapis.com https://api.groq.com https://openrouter.ai; font-src 'self' data:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' capacitor: blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: capacitor: https:; connect-src 'self' https://*.supabase.co https://api.github.com https://api.open-meteo.com https://nominatim.openstreetmap.org; font-src 'self' data:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'self' blob:">
 <meta name="theme-color" content="#071510">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -92,8 +92,6 @@
   </div>
   <div class="sh"><div class="st">Today Operations</div><div class="sl2" onclick="showPage('operations')">Operations</div></div>
   <div class="erp-list" id="dash-today-ops"></div>
-  <div class="sh"><div class="st">🌱 AI Field Brief</div><div class="sl2" onclick="showPage('engine')">Open guide ›</div></div>
-  <div id="ai-dash-insight" style="padding:0 12px 4px"></div>
   <!-- ENGINE: Unified Operations Strip -->
   <div class="sh"><div class="st">🧠 Farm Intelligence</div><div class="sl2" onclick="showPage('engine')">Full View ›</div></div>
   <div style="padding:0 12px 4px" id="engine-dash-strip">
@@ -934,7 +932,6 @@
     <div style="padding:32px;text-align:center;color:var(--g4)">⏳ Loading intelligence engine…</div>
   </div>
 
-  <div id="ai-crop-engine" aria-live="polite"></div>
 
   <!-- Engine key -->
   <div style="margin:4px 12px 16px;padding:10px 12px;background:var(--g1);border-radius:10px;font-size:12px;color:var(--g4);line-height:1.8">
@@ -1289,13 +1286,7 @@ if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.is
       clearTimeout(_recomputeTimer);
       _recomputeTimer = setTimeout(function() {
         ENGINE.recompute();
-        // Use AI_INTEL for dash strip if available, else fall back to ENGINE
-        if (typeof AI_INTEL !== 'undefined') {
-          AI_INTEL.invalidateCache();
-          AI_INTEL.renderDashStrip();
-        } else {
-          ENGINE.renderEngineDashStrip();
-        }
+        FARM_ADVISOR.renderDashStrip();
       }, 200);
     };
   }
@@ -1307,11 +1298,7 @@ if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.is
       _origShowPage(p);
       if (p === 'engine') {
         ENGINE.recompute();
-        if (typeof AI_INTEL !== 'undefined') {
-          AI_INTEL.renderIntelligencePage();
-        } else {
-          ENGINE.renderEnginePage();
-        }
+        FARM_ADVISOR.renderIntelligencePage();
       }
       if (p === 'market' && typeof MARKET_INTEL !== 'undefined') {
         MARKET_INTEL.renderFullPage('market-page-body');
@@ -1369,11 +1356,7 @@ if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.is
   // Initial compute on load
   setTimeout(function() {
     ENGINE.recompute();
-    if (typeof AI_INTEL !== 'undefined') {
-      AI_INTEL.renderDashStrip();
-    } else {
-      ENGINE.renderEngineDashStrip();
-    }
+    FARM_ADVISOR.renderDashStrip();
     if (typeof MARKET_INTEL !== 'undefined') {
       MARKET_INTEL.renderDashStrip('market-dash-strip');
     }
@@ -1398,6 +1381,5 @@ if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.is
 <script src="plans-v2.js"></script>
 <script src="lazy-libs.js"></script>
 <script src="a11y.js"></script>
-<script src="ai-crop-engine.js"></script>
 </body>
 </html>

@@ -2311,7 +2311,6 @@ function showPageNow(p) {
   }
   if(p==='wx-action-log') renderWxActionLog();
   if(p==='crop-calendar') renderCropCalendar();
-  if((p==='dash' || p==='engine') && typeof AI_CROP_ENGINE !== 'undefined') AI_CROP_ENGINE.onPageChange(p);
 }
 
 // ================================================================
@@ -3121,7 +3120,6 @@ function renderDash() {
   if(el('dash-partner-share')) el('dash-partner-share').textContent = fmtRs(fin.partnerNet);
   if(typeof bankRenderDashboardBalance === 'function') bankRenderDashboardBalance();
   renderDashboardOps();
-  if(typeof AI_CROP_ENGINE !== 'undefined') AI_CROP_ENGINE.renderDashboard();
 
   renderBackupBanner();
   if(typeof renderKhataDashCard === 'function') renderKhataDashCard();
@@ -10466,8 +10464,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const de=document.getElementById('act-date'); if(de) de.value=todayStr();
   rebuildFieldChips();
   fetchWeather(false);
-  if(typeof AI_CROP_ENGINE !== 'undefined') AI_CROP_ENGINE.render();
-  if(typeof AI_CROP_ENGINE !== 'undefined') AI_CROP_ENGINE.onPageChange('dash');
   if(window.FARM_APP_UPDATES) void window.FARM_APP_UPDATES.initialize();
 });
 // Weather is context only. Show source-bound threshold examples without scoring

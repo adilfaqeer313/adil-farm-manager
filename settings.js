@@ -487,13 +487,6 @@ const FARM_SETTINGS = (() => {
         <div style="font-size:12px;color:var(--g4);line-height:1.6">The advisor combines your crop cycles and field records with this region's sourced knowledge, soil texture and salinity notes, available weather, and prices you enter in Local Market. Evidence status and transfer limits stay visible. Use the selected field's actual soil and water tests for input decisions; the app does not infer a fertilizer recipe from a generic soil label.</div>
       </div>
 
-      <!-- AI provider setup -->
-      <div class="settings-card" id="st-ai-provider">
-        <div class="settings-card-title">🤖 AI provider setup</div>
-        <div style="font-size:12px;color:var(--g4);line-height:1.5;margin-bottom:10px">Choose Gemini, Groq or OpenRouter and enter the model, endpoint and API key used by the AI farm guide. Provider calls are user initiated unless you separately enable daily AI updates in the guide.</div>
-        <div id="ai-provider-settings"></div>
-      </div>
-
       <!-- Farm Intelligence knowledge data -->
       <div class="settings-card" id="st-knowledge">
         <div class="settings-card-title">📚 Farm Intelligence knowledge data</div>
@@ -535,7 +528,6 @@ const FARM_SETTINGS = (() => {
 
     if (typeof AFM_CLOUD !== 'undefined') AFM_CLOUD.renderControls();
     if (typeof FARM_ADVISOR !== 'undefined') FARM_ADVISOR.renderKnowledgeSettings();
-    if (typeof AI_CROP_ENGINE !== 'undefined') AI_CROP_ENGINE.renderProviderSettings();
     if (typeof FARM_APP_UPDATES !== 'undefined') FARM_APP_UPDATES.render();
   }
 
