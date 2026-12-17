@@ -39,6 +39,7 @@ const entries = [
   'cloud-sync.js',
   'live-updates.js',
   'reports.js',
+  'analytics-insights.js',
   'sw.js',
   'manifest.json',
   'knowledge/crop-intelligence-database/villicus-crop-knowledge.json',

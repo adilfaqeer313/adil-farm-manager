@@ -1711,3 +1711,33 @@ html[data-theme="light"] .net-pill.offline{background:var(--status-danger-bg);co
 @media(hover:none){.erp-hub-card:hover{transform:none}.erp-hub-card:active{transform:scale(.985);background:var(--g0)}}
 
 #field-bench-chart{margin-top:24px}
+
+/* ===== Analytics insights ===== */
+/* Floating nav no longer hides the end of the Analytics page */
+#page-analytics{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+.ins-sub{font-size:12px;color:var(--g4);margin:0 0 10px;line-height:1.5}
+.ins-empty{padding:12px 0;font-size:13px;color:var(--g4);line-height:1.5}
+.ins-item{display:flex;gap:9px;padding:9px 0;border-bottom:1px solid var(--g1);font-size:13px;line-height:1.5;color:var(--g7)}
+.ins-item:last-child{border-bottom:0}
+.ins-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:10px}
+.ins-kpi{background:var(--g1);border-radius:12px;padding:10px 12px;min-width:0}
+.ins-kl{font-size:12px;color:var(--g4)}
+.ins-kv{font-size:16px;font-weight:800;color:var(--g7);margin-top:2px;overflow-wrap:anywhere}
+.ins-up{color:var(--gm)}.ins-dn{color:var(--rd)}
+.ins-hrow{margin-bottom:11px}
+.ins-hl{display:flex;justify-content:space-between;gap:10px;font-size:13px;align-items:baseline}
+.ins-hn{min-width:0;overflow-wrap:anywhere;color:var(--g7);font-weight:600}
+.ins-hv{font-weight:700;white-space:nowrap}.ins-hv small{font-weight:400;color:var(--g4);font-size:12px}
+.ins-track{height:8px;background:var(--g1);border-radius:6px;overflow:hidden;margin-top:5px}
+.ins-track i{display:block;height:100%;border-radius:6px}
+.ins-table{width:100%;border-collapse:collapse;font-size:12px;min-width:420px}
+.ins-table th{font-size:12px;color:var(--g4);text-align:right;padding:6px 6px;font-weight:600}
+.ins-table td{padding:8px 6px;text-align:right;border-top:1px solid var(--g1);color:var(--g7)}
+.ins-table th:first-child,.ins-table td:first-child{text-align:left;font-weight:600}
+.ins-table th:last-child,.ins-table td:last-child{text-align:left;color:var(--g4)}
+.ins-line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--g1);font-size:13px;color:var(--g7)}
+.ins-cf{display:grid;grid-template-columns:62px 1fr 58px;gap:8px;align-items:center;margin-bottom:8px;font-size:12px}
+.ins-cfm{color:var(--g4)}.ins-cfv{text-align:right;font-weight:700}
+.ins-cfb{display:flex;flex-direction:column;gap:3px}.ins-cfb i{display:block;height:7px;border-radius:5px;min-width:2px}
+/* Shared bar charts: tallest bar + value label can no longer spill over the card title */
+.bar-chart{padding-top:20px;box-sizing:content-box}

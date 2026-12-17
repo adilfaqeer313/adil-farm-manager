@@ -62,6 +62,13 @@ JSDOM.fromFile(require('path').join(__dirname, '..', '..', process.argv[2] || ''
   check('season filters offer recorded seasons and stay in sync across Dashboard and Analytics',
     [...w.document.getElementById('dash-season-filter').options].some(o=>o.value==='Kharif 2026')
       && [...w.document.getElementById('an-season-filter').options].some(o=>o.value==='Kharif 2026'));
+  const insHtml = w.document.getElementById('an-insights')?.textContent || '', benchEl = w.document.getElementById('field-bench-chart');
+  check('Analytics insights are built from the selected season ledger (insights, scorecard, spending breakdown, cash flow)',
+    /Key Insights/.test(insHtml) && /Season Scorecard/.test(insHtml) && /Where the Money Went/.test(insHtml) && /Cash Flow by Month/.test(insHtml) && /Fertilizer/.test(insHtml));
+  check('Field Profit/Acre shows ledger profit by field name (a field with only expenses is a loss), not typed-in estimates',
+    !!benchEl?.querySelector('.ins-hrow') && /Bans Wala/.test(benchEl.textContent) && /−/.test(benchEl.textContent) && !benchEl.querySelector('.bar'));
+  check('partner share labels follow the recorded split instead of a fixed 50%',
+    w.document.getElementById('pr-share-pct')?.textContent === '50' && w.document.getElementById('pr-share-pct2')?.textContent === '50');
   ev(`afmSetReportSeason('Kharif 2026')`);
   check('selecting another season updates both small reports and the overview',
     w.document.getElementById('dash-total-rev')?.textContent === ev(`fmtRs(700)`)

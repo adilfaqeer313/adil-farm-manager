@@ -2319,7 +2319,7 @@ function showPageNow(p, requestedNavParent) {
     crops:'admin', mgmt:'admin', tubewell:'admin',
     datasync:'admin', settings:'admin', nb:'admin'
   };
-  const _fab = document.querySelector('.fab'); if(_fab) _fab.style.display = (p === 'khata' || p === 'khata-party' || p === 'livestock' || p === 'inventory' || p === 'settings' || p === 'datasync') ? 'none' : '';
+  const _fab = document.querySelector('.fab'); if(_fab) _fab.style.display = (p === 'khata' || p === 'khata-party' || p === 'livestock' || p === 'inventory' || p === 'settings' || p === 'datasync' || p === 'analytics') ? 'none' : '';
   const activeNavParent=route==='ledger'&&(requestedNavParent==='finance'||requestedNavParent==='operations')?requestedNavParent:(navParent[route]||route);
   const nb = document.getElementById('nav-'+activeNavParent);
   if(nb) nb.classList.add('active');
@@ -6791,25 +6791,26 @@ function renderAnalytics() {
   document.getElementById('an-expenses').textContent=fmtRs(fin.totalExp);
   document.getElementById('an-profit').textContent=fmtRs(fin.net);
   document.getElementById('an-roi').textContent=(fin.totalExp>0?Math.round(fin.net/fin.totalExp*100):0)+'%';
+  const rep = typeof afmInsightsBuild === 'function' ? afmInsightsBuild(S, season) : null;
+  const sharePct = rep?.partner ? String(Math.round(rep.partner.pct * 10) / 10) : '50';
+  ['pr-share-pct', 'pr-share-pct2'].forEach(id => { const n = document.getElementById(id); if(n) n.textContent = sharePct; });
   document.getElementById('pr-produce').textContent=fmtRs(fin.partnerRev);
   document.getElementById('pr-exp').textContent='-'+fmtRs(fin.partnerExp-fin.pLab);
   document.getElementById('pr-labor').textContent='-'+fmtRs(fin.pLab);
   document.getElementById('pr-net').innerHTML='<strong>'+fmtRs(fin.partnerNet)+'</strong>';
+  if(typeof afmInsightsRender === 'function') afmInsightsRender(rep);
   renderMandiPrices();
-  renderFieldBenchmarkChart();
+  renderFieldBenchmarkChart(rep);
   renderFieldPL();
   renderSeasonYieldComparison();
 }
 
-function renderFieldBenchmarkChart() {
-  const sorted = S.fields.filter(f => Number.isFinite(f.profitPerAcre)).sort((a,b) => b.profitPerAcre-a.profitPerAcre);
-  const max = sorted[0]?.profitPerAcre||1;
-  const html = sorted.map((f,i) => {
-    const h = Math.round(f.profitPerAcre/max*90);
-    const color = i===sorted.length-1 ? 'var(--rd)' : (i<=1 ? 'var(--gl)' : 'var(--am)');
-    return `<div class="bar-group"><div class="bvx">${afmFmtK(f.profitPerAcre)}</div><div class="bar" style="height:${h}px;background:${color}"></div><div class="blx">${f.name.split(' ')[0]}</div></div>`;
-  }).join('');
-  document.getElementById('field-bench-chart').innerHTML = html;
+// Field Profit/Acre comes from recorded sales and expenses for the selected season (never from typed-in field figures).
+function renderFieldBenchmarkChart(rep) {
+  const el = document.getElementById('field-bench-chart'); if(!el) return;
+  const label = document.getElementById('field-bench-season');
+  if(label) label.textContent = rep?.season === 'all' ? 'All seasons' : (rep?.season || '');
+  el.innerHTML = typeof afmInsFieldBarsHtml === 'function' ? afmInsFieldBarsHtml(rep) : '';
 }
 
 // The analytics mandi panel is a view of the same farmer-maintained Local Market price book.
@@ -6836,16 +6837,22 @@ function editMandi(crop) {
 // ================================================================
 function copyWhatsAppReport() {
   const today = new Date().toLocaleDateString('en-PK',{day:'numeric',month:'long',year:'numeric'});
-  const fin = farmFinancialSummary();
+  const season = afmSelectedReportSeason();
+  const fin = farmFinancialSummary(afmActivitiesForReportSeason(season));
+  const rep = typeof afmInsightsBuild === 'function' ? afmInsightsBuild(S, season) : null;
   const partnerName = afmPartnerLabel();
   let r = `🌾 *${(typeof FARM_SETTINGS!=='undefined'?FARM_SETTINGS.get('farmName'):'Villicus')} — Partner Report*\n`;
-  r += `📅 ${today} | ${S.season}\n\n`;
+  r += `📅 ${today} | ${season === 'all' ? 'All seasons' : season}\n\n`;
   r += `👤 Partner: ${partnerName}\n\n`;
   r += `📊 *Settlement Summary*\n━━━━━━━━━━━━━━━━━\n`;
   r += `Partner Produce Share: ${fmtRs(fin.partnerRev)}\n`;
   r += `Less Expense Share: -${fmtRs(fin.partnerExp-fin.pLab)}\n`;
   r += `Less Labor Deductions: -${fmtRs(fin.pLab)}\n`;
   r += `━━━━━━━━━━━━━━━━━\n*Net Partner: ${fmtRs(fin.partnerNet)}*\n\n`;
+  r += `🌾 *Farm Result*\nSales: ${fmtRs(fin.rev)} | Spending: ${fmtRs(fin.totalExp)}\n${fin.net>=0?'Profit':'Loss'}: ${fmtRs(Math.abs(fin.net))}${fin.rev>0?` (${(fin.net/fin.rev*100).toFixed(1)}% margin)`:''}\n\n`;
+  if(rep?.categories?.length) { r += `💸 *Top Expenses*\n`; rep.categories.slice(0,4).forEach(c=>{r+=`• ${c.name}: ${fmtRs(c.v)} (${c.share.toFixed(0)}%)\n`;}); r+='\n'; }
+  const fieldRows = (rep?.fields||[]).filter(f=>f.ppa!=null);
+  if(fieldRows.length) { r += `📍 *Profit per Acre*\n`; fieldRows.forEach(f=>{r+=`• ${f.label}: ${f.ppa<0?'-':''}${fmtRs(Math.abs(f.ppa))}\n`;}); r+='\n'; }
   const active = S.cycles.filter(c=>c.status!=='completed');
   if(active.length) { r += `🌱 *Active Crops:*\n`; active.forEach(c=>{r+=`• ${c.emoji} ${c.crop} — ${c.fields.join('+')} [${STATUS_LABEL[c.status]}]\n`;}); r+='\n'; }
   r += `📝 *Last 5 Activities:*\n`;
@@ -8956,11 +8963,12 @@ function renderFieldPL() {
   if(!el) return;
   if(!(S.fields||[]).length) { el.innerHTML='<div  class="u-meta-block">No fields configured.</div>'; return; }
 
-  const plData = afmFieldPLData(S);
+  const plSeason = afmSelectedReportSeason(), plRange = plSeason === 'all' ? null : afmSeasonDateRange(plSeason);
+  const plData = afmFieldPLData({...S, activities: afmActivitiesForReportSeason(plSeason)});
   const rows = S.fields.map(f => {
     const { rev, exp } = plData.byField.get(String(f.id)) || {rev: 0, exp: 0};
     // Yield from harvest logs linked to this field
-    const hLogs = (S.harvestLogs||[]).filter(l => afmFieldIdsFor(l).includes(String(f.id)));
+    const hLogs = (S.harvestLogs||[]).filter(l => !l.voidedAt && (!plRange || (String(l.date||'') >= plRange.start && String(l.date||'') <= plRange.end)) && afmFieldIdsFor(l).includes(String(f.id)));
     const yieldKg = hLogs.reduce((s,l) => s + harvestTotalKg(l), 0);
     const yieldMnd = Math.round(yieldKg/AFM_KG_PER_MAUND*10)/10;
     const net = rev - exp;
