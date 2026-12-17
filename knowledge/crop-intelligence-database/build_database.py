@@ -347,17 +347,24 @@ def validate(data: dict[str, Any]) -> list[str]:
     def check_context_record(record: dict[str, Any], label: str) -> None:
         scope = record.get("scope", "crop")
         crop_id, domain_id = record.get("crop_id"), record.get("domain_id")
-        if scope == "crop":
-            if crop_id not in crop_ids or domain_id:
-                errors.append(f"{label} {record.get('id')} has invalid crop scope")
-        elif scope == "production_domain":
-            if domain_id not in domain_ids or crop_id:
-                errors.append(f"{label} {record.get('id')} has invalid production-domain scope")
-            related_domains = record.get("related_domain_ids", [])
-            if any(value not in domain_ids for value in related_domains):
-                errors.append(f"{label} {record.get('id')} references an unknown related production domain")
-        else:
-            errors.append(f"{label} {record.get('id')} has invalid scope {scope}")
+        unscoped_culture = (
+            record.get("story_type") == "documented_cultural_record"
+            and not crop_id and not domain_id
+            and "*" in record.get("stage_ids", [])
+            and bool(record.get("region_ids", []))
+        )
+        if not unscoped_culture:
+            if scope == "crop":
+                if crop_id not in crop_ids or domain_id:
+                    errors.append(f"{label} {record.get('id')} has invalid crop scope")
+            elif scope == "production_domain":
+                if domain_id not in domain_ids or crop_id:
+                    errors.append(f"{label} {record.get('id')} has invalid production-domain scope")
+                related_domains = record.get("related_domain_ids", [])
+                if any(value not in domain_ids for value in related_domains):
+                    errors.append(f"{label} {record.get('id')} references an unknown related production domain")
+            else:
+                errors.append(f"{label} {record.get('id')} has invalid scope {scope}")
         scope_key = (scope, crop_id or domain_id)
         known_stages = set(stage_ids_by_scope.get(scope_key, set()))
         if scope == "production_domain":

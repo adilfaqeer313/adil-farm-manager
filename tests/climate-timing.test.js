@@ -162,6 +162,23 @@ test('sowing-window assessment reports historical exposure frequency and multi-m
   assert.equal(result.candidates[1].historicalRank, result.candidates[0].historicalRank, 'the historical comparison remains separately visible');
 });
 
+test('a crop without a sourced stage threshold gets no safe/risky weather score or sow-date rank', () => {
+  const archive = CLIMATE.normalizeArchive(archivePayload('2019-01-01', '2026-12-31', () => ({ max: 48, min: 25, rain: 0 })));
+  const guide = { stages: [{ id: 'flowering', name: 'Flowering', start_day: 0 }, { id: 'harvest', name: 'Harvest', start_day: 8 }] };
+  const window = {
+    id: 'unclassified-window', candidate_month_days: ['03-01', '03-15'], preferred_month_days: ['03-01'],
+    hazard_rules: [], projection: { baseline_start_year: 2000, baseline_end_year: 2002, future_years: 3 },
+    transfer_limit: 'No source-reviewed crop-stage temperature threshold is available for this crop/region.'
+  };
+  const result = CLIMATE.buildSowingWindowAssessment(archive, null, guide, window, { currentYear: 2026, futureStartYear: 2026 });
+  assert.deepEqual(result.candidates.map(row => row.hazards), [[], []]);
+  assert.ok(result.candidates.every(row => row.historicalScore === null && row.futureScore === null && row.rank === null));
+  const profile = { id: 'unclassified-crop', region_id: 'PK-PB-SP', status: 'regional_calendar_no_validated_temperature_threshold', source_ids: [], sowing_windows: [window] };
+  const decision = CLIMATE.buildDecisionSupport(archive, guide, '2026-03-01', '2026-03-05', profile, null, 3);
+  assert.deepEqual(decision.hazards, []);
+  assert.equal(decision.localCandidate, null);
+});
+
 test('decision support turns the selected anchor into phase checkpoints and source-bounded climate KPIs', () => {
   const hotYears = new Set([2020, 2022, 2023]);
   const archive = CLIMATE.normalizeArchive(archivePayload('2017-01-01', '2027-12-31', date => {
@@ -197,7 +214,7 @@ test('decision support turns the selected anchor into phase checkpoints and sour
   assert.equal(result.previousTasks[0].title, 'Check moisture');
 
   const untestedDate = CLIMATE.buildDecisionSupport(archive, guide, '2026-11-02', '2026-12-16', profile, assessment, 10);
-  assert.equal(untestedDate.localCandidate, null, 'dates outside the local trial are not given a comparative rank');
+  assert.equal(untestedDate.localCandidate, null, 'dates outside the source-listed preferred dates are not given a comparative rank');
   assert.equal(untestedDate.selectedDateAnalyzed, false, 'model results for another sowing date are not reused');
 
   const priorAdvisor = global.FARM_ADVISOR;

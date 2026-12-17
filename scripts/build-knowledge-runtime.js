@@ -93,7 +93,8 @@ function buildKnowledgeRuntime() {
       if (!Number.isInteger(Number(projection.baseline_start_year)) || !Number.isInteger(Number(projection.baseline_end_year)) || Number(projection.baseline_end_year) < Number(projection.baseline_start_year) || !Number.isInteger(Number(projection.future_years)) || Number(projection.future_years) < 1) throw new Error(`Climate sowing window has invalid projection years: ${profile.id}/${window.id}`);
       for (const sourceId of projection.source_ids || []) if (!sourceIds.has(sourceId)) throw new Error(`Climate projection references unknown source: ${profile.id}/${window.id}/${sourceId}`);
       unique(window.hazard_rules || [], 'id', `${profile.id}/${window.id} climate hazard`);
-      if (!(window.hazard_rules || []).length) throw new Error(`Climate sowing window has no hazard rule: ${profile.id}/${window.id}`);
+      const explicitlyUnclassified = profile.status === 'regional_calendar_no_validated_temperature_threshold' && String(window.transfer_limit || '').includes('No source-reviewed crop-stage temperature threshold');
+      if (!(window.hazard_rules || []).length && !explicitlyUnclassified) throw new Error(`Climate sowing window has no sourced hazard rule or explicit no-threshold status: ${profile.id}/${window.id}`);
       for (const hazard of window.hazard_rules || []) {
         if (!stageIds.has(hazard.stage_id) || hazard.metric !== 'tmax_c' || hazard.operator !== 'gte' || hazard.event !== 'any_day' || !Number.isFinite(Number(hazard.threshold_c)) || !String(hazard.label || '').trim() || !String(hazard.interpretation || '').trim()) throw new Error(`Climate hazard rule is incomplete or unsupported: ${profile.id}/${window.id}/${hazard.id}`);
         for (const sourceId of hazard.source_ids || []) if (!sourceIds.has(sourceId)) throw new Error(`Climate hazard references unknown source: ${profile.id}/${window.id}/${hazard.id}/${sourceId}`);

@@ -10935,7 +10935,7 @@ function afmInstallCropDefaults() {
     const guide = FARM_KB.getGuide(c.knowledgeId);
     const windows = tpl && tpl.locallyApplicable ? Object.values(tpl.sowing || {}).flat() : [];
     const sow = windows.map(w => `${w.from}–${w.to}`).join(' · ') || 'No current regional window';
-    const days = c.days ? `${c.days} (legacy estimate)` : 'Not established';
+    const days = c.days ? `${c.days} (crop-calendar reference)` : 'Not established';
     return {
       name:c.name, emoji:c.emoji, fit:'review', sow, days,
       yield:'Use this farm\'s recorded yield', water:'Use field and irrigation records',

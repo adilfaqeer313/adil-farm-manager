@@ -92,7 +92,7 @@ const ENGINE = {};
   function getStageTemplates(crop) {
     const c = canonicalCrop(crop);
     const schedule=FARM_KB.scheduleFor(c);
-    const referenceOnly=!!schedule && schedule.status !== 'active';
+    const referenceOnly=!schedule || !schedule.locallyApplicable || schedule.status !== 'active';
     return (FARM_KB.engineStagesFor(c) || []).map(stage=>({...stage,referenceOnly}));
   }
   function getIrrIntervals(crop) {
@@ -193,16 +193,25 @@ const ENGINE = {};
     const start = cycle.start;
     const stages = getStageTemplates(cycle.crop);
     const tod = today();
-    if(!start) return { currentStage:'Not scheduled', daysSinceSow:null, daysToHarvest:null, stageTimeline:[], stageProgress:0, totalDays:cycle.days || 0 };
+    if(!start) return { currentStage:'Not scheduled', daysSinceSow:null, daysToHarvest:null, stageTimeline:[], stageProgress:null, totalDays:null };
     const dss = daysBetween(start, tod);
-    const total = cycle.harvest ? daysBetween(start, cycle.harvest) : (stages[stages.length - 1]?.end || 100);
-    const timeline = stages.map(s => ({
-      ...s,
-      startDate:addDays(start, s.start),
-      endDate:addDays(start, s.end),
-      isActive:dss !== null && dss >= s.start && dss < s.end,
-      isPast:dss !== null && dss >= s.end,
-    }));
+    const schedule=FARM_KB.scheduleFor(cycle.crop),guideFallback=stages.some(stage=>stage.fieldGuideReference);
+    const scheduledDuration=schedule?.locallyApplicable&&schedule.duration&&Number(schedule.duration.max)>0?Number(schedule.duration.max):null;
+    const harvestOffset=cycle.harvest?daysBetween(start,cycle.harvest):null;
+    const cycleDuration=Number(cycle.days)>0?Number(cycle.days):null;
+    const total=harvestOffset>0?harvestOffset:(cycleDuration||scheduledDuration||(!guideFallback?stages[stages.length-1]?.end:null));
+    const timeline = stages.map((s,index) => {
+      const openEnded=s.end===null||s.end===''||!Number.isFinite(Number(s.end));
+      const endOffset=openEnded&&harvestOffset>Number(s.start)?harvestOffset:Number(s.end);
+      const hasEnd=Number.isFinite(endOffset);
+      return {
+        ...s,
+        startDate:addDays(start, s.start),
+        endDate:hasEnd?addDays(start,endOffset):null,
+        isActive:dss !== null && dss >= s.start && (!hasEnd||dss < endOffset),
+        isPast:dss !== null && hasEnd && dss >= endOffset,
+      };
+    });
     const active = timeline.find(s => s.isActive);
     return {
       currentStage:active?.label || (dss < 0 ? 'Pre-sowing' : 'Mature / Ready'),
@@ -212,7 +221,7 @@ const ENGINE = {};
       activeStage:active,
       totalDays:total,
       referenceOnly:stages.some(s=>s.referenceOnly),
-      stageProgress:total > 0 && dss !== null ? Math.max(0, Math.min(100, Math.round(dss / total * 100))) : 0,
+      stageProgress:total > 0 && dss !== null ? Math.max(0, Math.min(100, Math.round(dss / total * 100))) : null,
     };
   }
 
@@ -431,7 +440,7 @@ const ENGINE = {};
         events.push(makeEvent({
           type:'STAGE', severity:'INFO', cycle:cycle.id, crop:cycle.crop, fields:cycle.fields, date:s.startDate,
           operation:'Stage Check', title:`${s.referenceOnly ? 'Reference stage window: ' : ''}${s.label} begins in ${d}d`,
-          detail:s.referenceOnly ? `Legacy calendar estimate from actual sowing date ${fmtDateShort(cycle.start)}. Confirm the crop stage in the field.` : `Biological timeline from actual sowing date ${fmtDateShort(cycle.start)}.`,
+          detail:s.referenceOnly ? `${s.fieldGuideReference?'Crop-guide planning estimate':'Reference calendar estimate'} from ${fmtDateShort(cycle.start)}. Confirm the crop stage in the field.` : `Biological timeline from actual sowing date ${fmtDateShort(cycle.start)}.`,
         }));
       }
     });
@@ -510,7 +519,7 @@ const ENGINE = {};
     const cal = { stageCal:[], irrigationCal:[], fertilizerCal:[], sprayCal:[], scoutingCal:[], diseaseCal:[], climateCal:[], weedCal:[], harvestCal:[] };
     comps.forEach(cc => {
       const cycle = cc.cycle;
-      (cc.stages.stageTimeline || []).filter(s => !s.isPast).forEach(s => cal.stageCal.push({ date:s.startDate, crop:cycle.crop, fields:cycle.fields, label:`${s.referenceOnly?'Reference stage · ':''}${cycle.crop}: ${s.label}`, detail:`${fmtDateShort(s.startDate)} to ${fmtDateShort(s.endDate)}${s.referenceOnly?' · verify against observed crop stage':''}`, eventKey:'' }));
+      (cc.stages.stageTimeline || []).filter(s => !s.isPast).forEach(s => cal.stageCal.push({ date:s.startDate, crop:cycle.crop, fields:cycle.fields, label:`${s.referenceOnly?'Reference stage · ':''}${cycle.crop}: ${s.label}`, detail:`${fmtDateShort(s.startDate)}${s.endDate?` to ${fmtDateShort(s.endDate)}`:' · open until the farmer records crop close'}${s.referenceOnly?' · verify against observed crop stage':''}`, eventKey:'' }));
       if(cc.irrigation) {
         let d = cc.irrigation.nextDate;
         for(let i = 0; i < 3; i++) {
@@ -761,8 +770,7 @@ const ENGINE = {};
           <div><div style="font-size:15px;font-weight:800">${cropEmoji(c.crop)} ${escHtml(c.crop)}</div><div  class="u-meta">${escHtml(c.fields.join(', '))}</div></div>
           <div  class="u-text-right"><div style="font-size:12px;font-weight:800;color:var(--bl)">${escHtml(st.currentStage)}</div><div  class="u-meta">${st.referenceOnly?'Reference stage · verify in field<br>':''}Day ${st.daysSinceSow ?? '-'}</div></div>
         </div>
-        <div style="height:6px;background:var(--g2);border-radius:4px;margin:9px 0 4px;overflow:hidden"><div style="height:100%;width:${st.stageProgress}%;background:var(--gl)"></div></div>
-        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--g4)"><span>${st.stageProgress}% complete</span><span>${st.daysToHarvest !== null ? st.daysToHarvest + 'd to harvest' : 'Harvest not set'}</span></div>
+          ${Number.isFinite(st.stageProgress)?`<div style="height:6px;background:var(--g2);border-radius:4px;margin:9px 0 4px;overflow:hidden"><div style="height:100%;width:${st.stageProgress}%;background:var(--gl)"></div></div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--g4)"><span>${st.stageProgress}% complete${st.referenceOnly?' · reference estimate':''}</span><span>${st.daysToHarvest !== null ? st.daysToHarvest + 'd to harvest' : 'Harvest not set'}</span></div>`:`<div class="u-meta">Stage timing is a planning estimate; crop duration is not established. Confirm the phase in the field.</div>`}
         <div style="font-size:12px;color:var(--g7);line-height:1.5;margin-top:8px"><b>Crop focus:</b> ${escHtml(prof.focus)}<br><b>Rule:</b> ${escHtml(prof.sprayRule)}</div>
         <div style="font-size:12px;color:var(--g4);line-height:1.5;margin-top:5px">${prof.sensitivities.map(escHtml).join(' · ')}</div>
         <div style="font-size:12px;margin-top:8px;background:var(--g1);border-radius:8px;padding:7px 8px;color:var(--g7)">

@@ -674,7 +674,7 @@ const FARM_SETTINGS = (() => {
   }
 
   // Public API
-  return {
+  const api = {
     get,
     set,
     setAll,
@@ -697,6 +697,11 @@ const FARM_SETTINGS = (() => {
     renderSettingsPage,
     maybeShowSetupPrompt,
   };
+
+  // The knowledge module reads settings through the shared global API so that
+  // region changes immediately affect crop, stage and soil evidence filters.
+  if (typeof globalThis !== 'undefined') globalThis.FARM_SETTINGS = api;
+  return api;
 
 
 })();

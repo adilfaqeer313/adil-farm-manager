@@ -71,7 +71,8 @@
     return {
       id: `crop-${c.id}`, knowledgeId: c.id, name: DISPLAY_NAMES[c.id] || c.name,
       emoji: EMOJI[c.id] || '🌱', season: tpl.season || '',
-      days: tpl.duration ? Math.round(((Number(tpl.duration.min) || 0) + (Number(tpl.duration.max) || 0)) / 2) || 0 : 0,
+      days: tpl.duration && tpl.duration.min !== null && tpl.duration.min !== '' && tpl.duration.max !== null && tpl.duration.max !== '' && Number.isFinite(Number(tpl.duration.min)) && Number.isFinite(Number(tpl.duration.max))
+        ? Math.round((Number(tpl.duration.min) + Number(tpl.duration.max)) / 2) : null,
       scientific: c.scientific || '', type: c.type || '', aliases: c.aliases || [], coverage: c.coverage || '',
     };
   });
@@ -163,7 +164,7 @@
     if(!timing.active||!hasTimingChange(timing))return list;
     const id=cropId((cycle&&(cycle.cropId||cycle.crop))||''),model=(fieldGuide(id)||{}).timing_model||{},direct=timing.method==='direct';
     const drop=direct?((model.direct_seeded&&model.direct_seeded.engine_drop)||[]):[],rename=direct?((model.direct_seeded&&model.direct_seeded.engine_rename)||{}):{};
-    return list.filter(stage=>!drop.includes(stage.label)).map(stage=>Object.assign({},stage,{label:rename[stage.label]||stage.label,start:timedDay(timing,stage.start),end:timedDay(timing,stage.end)}));
+    return list.filter(stage=>!drop.includes(stage.label)).map(stage=>Object.assign({},stage,{label:rename[stage.label]||stage.label,start:timedDay(timing,stage.start),end:stage.end!==null&&stage.end!==''&&Number.isFinite(Number(stage.end))?timedDay(timing,stage.end):stage.end}));
   }
   function timedGuide(cycle,guide) {
     const timing=cycleTiming(cycle);
@@ -218,6 +219,34 @@
       parent=REGION_BY_ID.get(parent)?.parent||'';
     }
     return false;
+  }
+  function regionsRelated(firstId, secondId) {
+    if (!firstId || !secondId) return false;
+    if (firstId === secondId || firstId === 'global' || secondId === 'global') return true;
+    const walksUp = id => {
+      const chain = [];
+      let current = REGION_BY_ID.get(id)?.parent || '';
+      while (current) { chain.push(current); current = REGION_BY_ID.get(current)?.parent || ''; }
+      return chain;
+    };
+    return walksUp(firstId).includes(secondId) || walksUp(secondId).includes(firstId);
+  }
+  function momentRegionEvidence(moment, context) {
+    const ids = (moment.region_ids || []).filter(id => id && id !== '*');
+    if (!ids.length) return { regionFit: 'global', regionEvidenceLabel: 'Broad or global reference; confirm local fit.' };
+    const selected = typeof context === 'string' ? context : context?.id || regionContext().id;
+    const names = ids.map(id => REGION_BY_ID.get(id)?.name || id);
+    if (ids.some(id => regionsRelated(id, selected))) {
+      return { regionFit: 'regional', regionEvidenceLabel: `Evidence from ${names.join(', ')}` };
+    }
+    const countryName = value => ({PK:'Pakistan',IN:'India',US:'United States',CA:'Canada',AU:'Australia',GB:'United Kingdom',AE:'United Arab Emirates',BD:'Bangladesh',LK:'Sri Lanka'})[String(value||'').toUpperCase()] || String(value||'');
+    const countryFor = id => countryName(REGION_BY_ID.get(id)?.country || String(id).match(/^([A-Z]{2})(?:-|$)/)?.[1] || '');
+    const selectedCountry = countryFor(selected) || countryName(typeof context === 'object' ? context?.country : '');
+    const sourceCountries = ids.map(countryFor).filter(Boolean);
+    if (selectedCountry && sourceCountries.includes(selectedCountry)) {
+      return { regionFit: 'same-country', regionEvidenceLabel: `Other region in the same country: ${names.join(', ')}` };
+    }
+    return { regionFit: 'international', regionEvidenceLabel: `International comparison: ${names.join(', ')}` };
   }
   function scheduleFor(value, context) {
     const c = crop(value), tpl = c && c.calendar_template;
@@ -328,12 +357,11 @@
       if(!(moment.stage_ids||[]).includes('*')&&!stageId)return false;
       if((moment.establishment_methods||[]).length&&!moment.establishment_methods.includes(String(ctx.establishment||'transplant')))return false;
       if((moment.cycle_profiles||[]).length&&!moment.cycle_profiles.includes(String(ctx.profile||'')))return false;
-      if((moment.region_ids||[]).length&&!moment.region_ids.includes('*')&&!(moment.region_ids||[]).some(id=>regionMatches(id,region)))return false;
       if((moment.soil_texture_ids||[]).length&&!moment.soil_texture_ids.includes('*')&&!(moment.soil_texture_ids||[]).some(value=>value===profile.texture||value===profile.textureGroup))return false;
       if((moment.salinity_class_ids||[]).length&&!moment.salinity_class_ids.includes('*')&&!(moment.salinity_class_ids||[]).includes(profile.salinityClass||'unknown'))return false;
       if((moment.sodicity_class_ids||[]).length&&!moment.sodicity_class_ids.includes('*')&&!(moment.sodicity_class_ids||[]).includes(profile.sodicityClass||'unknown'))return false;
       return true;
-    });
+    }).map(moment=>Object.assign({},moment,momentRegionEvidence(moment,region)));
   }
   function cropIdFrom(value){const key=NORMALIZE(value);return CROP_INDEX.get(key)||'';}
   function storyForMoment(id){return (DATA.farmerStories||[]).find(story=>story.id===id)||null;}
@@ -383,9 +411,20 @@
   function engineStagesFor(value) {
     const c=get(value); if(!c)return [];
     const tpl=scheduleFor(value);
-    if(!tpl || !tpl.locallyApplicable)return [];
-    if(tpl.engine_stages && tpl.engine_stages.length)return tpl.engine_stages.slice();
-    return (tpl.stages || []).map(s=>({label:s.label,start:Number(s.from),end:Number(s.to),icon:'🌱',color:'var(--gm)'}));
+    if(tpl && tpl.locallyApplicable) {
+      if(tpl.engine_stages && tpl.engine_stages.length)return tpl.engine_stages.slice();
+      if(tpl.stages && tpl.stages.length)return tpl.stages.map(s=>({label:s.label,start:Number(s.from),end:Number(s.to),icon:'🌱',color:'var(--gm)'}));
+    }
+    // Every named crop has a field guide. Use its stage anchors as a reference
+    // timeline when no region-matched calendar exists; never invent a maturity
+    // date for the final stage. Farm Intelligence labels these as estimates.
+    const guide=fieldGuide(value),guideStages=guide&&Array.isArray(guide.stages)?guide.stages:[];
+    return guideStages.map((stage,index)=>({
+      label:stage.name||stage.id,
+      start:Number(stage.start_day),
+      end:index+1<guideStages.length?Number(guideStages[index+1].start_day):null,
+      icon:'🌱',color:'var(--gm)',referenceOnly:true,fieldGuideReference:true,
+    })).filter(stage=>Number.isFinite(stage.start));
   }
   function irrigationIntervalsFor(value) {
     const c=get(value),tpl=scheduleFor(value);
@@ -420,9 +459,25 @@
   }
   function searchRegionMatch(row, source, context) {
     const declared=[row.region_id,row.region,source?.region_id,source?.region].filter(Boolean);
-    if(declared.length) return declared.some(value=>regionMatches(value,context));
+    if(declared.length) {
+      const matched=declared.some(value=>regionMatches(value,context));
+      if(matched)return {match:true,regionFit:'regional',regionEvidenceLabel:`Evidence tagged to ${declared.join(', ')}`};
+      const names=declared.map(value=>REGION_BY_ID.get(value)?.name||value).join(', ');
+      const countryFor=id=>{
+        const record=REGION_BY_ID.get(String(id));
+        if(record?.country)return String(record.country);
+        const code=String(id).match(/^([A-Z]{2})(?:-|$)/)?.[1];
+        return ({PK:'Pakistan',IN:'India',US:'United States',CA:'Canada',AU:'Australia',GB:'United Kingdom',AE:'United Arab Emirates',BD:'Bangladesh',LK:'Sri Lanka'})[code]||'';
+      };
+      const selected=typeof context==='string'?context:context?.id||'';
+      const selectedCountry=countryFor(selected)||(typeof context==='object'?String(context?.country||''):'');
+      if(selectedCountry&&declared.some(value=>countryFor(value)===selectedCountry))
+        return {match:true,regionFit:'same-country',regionEvidenceLabel:`Other ${selectedCountry} region: ${names}`};
+      return {match:true,regionFit:'international',regionEvidenceLabel:`International comparison tagged to ${names}`};
+    }
     const geo=String(row.geography||row.geographic_scope||source?.geography||'').trim();
-    if(!geo || context.id==='global') return {match:true,uncertain:!geo};
+    if(!geo) return {match:true,regionFit:'global',uncertain:true,regionEvidenceLabel:'The source does not identify its geography.'};
+    if(context.id==='global') return {match:true,regionFit:'regional',uncertain:false,regionEvidenceLabel:geo};
     const text=geo.toLowerCase();
     const countryMatches=[
       ['Pakistan',/pakistan|pakistani|\bpk\b/],['India',/india|indian/],['United States',/united states|\busa\b|\bus\b/],
@@ -430,16 +485,16 @@
       ['United Arab Emirates',/united arab emirates|\buae\b/],['Bangladesh',/bangladesh/],['Sri Lanka',/sri lanka/]
     ].filter(([,re])=>re.test(text)).map(([country])=>country);
     const countryName=({PK:'Pakistan',IN:'India',US:'United States',CA:'Canada',AU:'Australia',GB:'United Kingdom',AE:'United Arab Emirates',BD:'Bangladesh',LK:'Sri Lanka'})[String(context.country||'').toUpperCase()]||context.country;
-    if(countryName && countryMatches.length && !countryMatches.includes(countryName)) return {match:false,uncertain:false};
+    if(countryName && countryMatches.length && !countryMatches.includes(countryName)) return {match:true,regionFit:'international',uncertain:false,regionEvidenceLabel:geo};
     if(context.id.startsWith('PK-PB-SP')) {
-      if(/south\s*punjab|taunsa|dera ghazi khan|d\.?\s*g\.?\s*khan|multan|rajanpur|layyah|bahawalpur/.test(text)) return {match:true,uncertain:false};
-      if(countryMatches.includes('Pakistan')) return {match:true,uncertain:false};
-      return {match:true,uncertain:true};
+      if(/south\s*punjab|taunsa|dera ghazi khan|d\.?\s*g\.?\s*khan|multan|rajanpur|layyah|bahawalpur/.test(text)) return {match:true,regionFit:'regional',uncertain:false,regionEvidenceLabel:geo};
+      if(countryMatches.includes('Pakistan')) return {match:true,regionFit:'same-country',uncertain:false,regionEvidenceLabel:geo};
+      return {match:true,regionFit:'global',uncertain:true,regionEvidenceLabel:geo};
     }
-    if(context.id==='PK-PB' && /punjab/.test(text) && (!countryMatches.length||countryMatches.includes('Pakistan'))) return {match:true,uncertain:false};
-    if(context.id==='IN-PB' && /punjab/.test(text) && (!countryMatches.length||countryMatches.includes('India'))) return {match:true,uncertain:false};
-    if(countryName && countryMatches.length) return {match:true,uncertain:false};
-    return {match:true,uncertain:true};
+    if(context.id==='PK-PB' && /punjab/.test(text) && (!countryMatches.length||countryMatches.includes('Pakistan'))) return {match:true,regionFit:'regional',uncertain:false,regionEvidenceLabel:geo};
+    if(context.id==='IN-PB' && /punjab/.test(text) && (!countryMatches.length||countryMatches.includes('India'))) return {match:true,regionFit:'regional',uncertain:false,regionEvidenceLabel:geo};
+    if(countryName && countryMatches.length) return {match:true,regionFit:countryMatches.includes(countryName)?'same-country':'international',uncertain:false,regionEvidenceLabel:geo};
+    return {match:true,regionFit:'global',uncertain:true,regionEvidenceLabel:geo};
   }
   async function searchKnowledge(query,limit,scope) {
     const terms=NORMALIZE(query).split(' ').filter(Boolean);
@@ -459,21 +514,24 @@
     (db.source_documents || []).forEach(doc=>{
       if(!matchesScope(doc)) return;
       const source=sourceFor(doc.source_id), regionResult=searchRegionMatch(doc,source,region);
-      if(regionResult===false||regionResult?.match===false) return;
+      if(regionResult===false) return;
       const text=[doc.title,doc.summary,doc.content_text].filter(Boolean).join('\n'), hay=NORMALIZE(text);
       if (!terms.every(t=>hay.includes(t))) return;
       const lower=text.toLowerCase(), at=lower.indexOf(terms[0]), start=Math.max(0,at-110), excerpt=text.slice(start,start+260).replace(/\s+/g,' ').trim();
-      rows.push({id:doc.source_id,title:doc.title,summary:doc.summary||'',excerpt,source,scopeNotice:regionResult?.uncertain?`Geographic scope is not tagged precisely for ${region.label}; verify before transferring this information.`:''});
+      const scopeNotice=regionResult?.regionFit==='regional'?'':regionResult?.regionFit==='same-country'?`Same-country comparison from ${regionResult.regionEvidenceLabel}; check its source limits before adapting it.`:regionResult?.regionFit==='international'?`International comparison from ${regionResult.regionEvidenceLabel}; check its source limits before adapting it.`:`Geographic scope is not tagged precisely for ${region.label}; verify before transferring this information.`;
+      rows.push({id:doc.source_id,title:doc.title,summary:doc.summary||'',excerpt,source,regionFit:regionResult?.regionFit||'global',scopeNotice});
     });
     (db.source_claims || []).forEach(claim=>{
       if(!matchesScope(claim)) return;
       const source=sourceFor(claim.source_id), regionResult=searchRegionMatch(claim,source,region);
-      if(regionResult===false||regionResult?.match===false) return;
+      if(regionResult===false) return;
       const text=[claim.statement,claim.period,claim.geography].filter(Boolean).join(' '),hay=NORMALIZE(text);
       if (!terms.every(t=>hay.includes(t))) return;
-      rows.push({id:claim.id,title:`Source claim · ${claim.status}`,summary:text,excerpt:text,source,scopeNotice:regionResult?.uncertain?`Geographic scope is not tagged precisely for ${region.label}; verify before transferring this information.`:''});
+      const scopeNotice=regionResult?.regionFit==='regional'?'':regionResult?.regionFit==='same-country'?`Same-country comparison from ${regionResult.regionEvidenceLabel}; check its source limits before adapting it.`:regionResult?.regionFit==='international'?`International comparison from ${regionResult.regionEvidenceLabel}; check its source limits before adapting it.`:`Geographic scope is not tagged precisely for ${region.label}; verify before transferring this information.`;
+      rows.push({id:claim.id,title:`Source claim · ${claim.status}`,summary:text,excerpt:text,source,regionFit:regionResult?.regionFit||'global',scopeNotice});
     });
-    return rows.slice(0,Math.max(1,Number(limit)||20));
+    const relevance={regional:0,'same-country':1,global:2,international:3};
+    return rows.sort((a,b)=>(relevance[a.regionFit]??4)-(relevance[b.regionFit]??4)).slice(0,Math.max(1,Number(limit)||20));
   }
 
   const API={
@@ -539,7 +597,8 @@
       for(const region of guide.region_ids||[])if(!regions.has(region))throw new Error(`Field guide ${guide.id} references unknown region ${region}.`);
     }
     for(const story of db.farmer_stories){
-      if(story.crop_id?!crops.has(story.crop_id):!domains.has(story.domain_id))throw new Error(`Farmer story ${story.id} has an invalid crop/domain link.`);
+      const unscopedCulture=story.story_type==='documented_cultural_record'&&!story.crop_id&&!story.domain_id&&(story.stage_ids||[]).includes('*')&&(story.region_ids||[]).length>0;
+      if(!unscopedCulture&&(story.crop_id?!crops.has(story.crop_id):!domains.has(story.domain_id)))throw new Error(`Farmer story ${story.id} has an invalid crop/domain link.`);
       for(const source of story.source_ids||[])if(!sourceIds.has(source))throw new Error(`Farmer story ${story.id} references unknown source ${source}.`);
       for(const region of story.region_ids||[])if(region!=='*'&&!regions.has(region))throw new Error(`Farmer story ${story.id} references unknown region ${region}.`);
     }
@@ -616,7 +675,8 @@
         if(!Number.isInteger(Number(projection.baseline_start_year))||!Number.isInteger(Number(projection.baseline_end_year))||Number(projection.baseline_end_year)<Number(projection.baseline_start_year)||!Number.isInteger(Number(projection.future_years))||Number(projection.future_years)<1)throw new Error(`Climate sowing window ${profile.id}/${window.id} has an invalid projection period.`);
         for(const source of projection.source_ids||[])if(!sourceIds.has(source))throw new Error(`Climate projection ${profile.id}/${window.id} references unknown source ${source}.`);
         const hazards=window.hazard_rules||[];ids(hazards);
-        if(!hazards.length)throw new Error(`Climate sowing window ${profile.id}/${window.id} has no sourced hazard rule.`);
+        const explicitlyUnclassified=profile.status==='regional_calendar_no_validated_temperature_threshold'&&String(window.transfer_limit||'').includes('No source-reviewed crop-stage temperature threshold');
+        if(!hazards.length&&!explicitlyUnclassified)throw new Error(`Climate sowing window ${profile.id}/${window.id} has no sourced hazard rule or explicit no-threshold status.`);
         for(const hazard of hazards){
           if(!guideStages.has(hazard.stage_id)||hazard.metric!=='tmax_c'||hazard.operator!=='gte'||hazard.event!=='any_day'||!Number.isFinite(Number(hazard.threshold_c))||!String(hazard.label||'').trim()||!String(hazard.interpretation||'').trim())throw new Error(`Climate hazard ${profile.id}/${window.id}/${hazard.id} is incomplete or unsupported.`);
           for(const source of hazard.source_ids||[])if(!sourceIds.has(source))throw new Error(`Climate hazard ${profile.id}/${window.id}/${hazard.id} references unknown source ${source}.`);

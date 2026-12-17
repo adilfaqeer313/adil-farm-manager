@@ -457,6 +457,9 @@ const FARM_ADVISOR = (() => {
     const status=String(story.verification_status||'');
     if(story.story_type==='illustrative_vignette')return 'Illustrative teaching story';
     if(story.story_type==='reported_farmer_case')return status.startsWith('source_reviewed_')?'Farmer case: source reviewed':'Farmer story: citation unverified';
+    if(story.story_type==='documented_programme_case')return status.startsWith('source_reviewed_')?'Programme case: source reviewed':'Programme case: source unverified';
+    if(story.story_type==='documented_agricultural_humour')return 'Farmer humour: cultural record';
+    if(story.story_type==='documented_cultural_record')return 'Cultural record: not agronomic evidence';
     if(story.story_type==='official_registry_record')return status.startsWith('source_reviewed_')?'Official record: source reviewed':'Official record: source unverified';
     if(story.story_type==='peer_reviewed_field_demonstration')return status.startsWith('source_reviewed_')?'Field study: source reviewed':'Field study: source unverified';
     return `Evidence ${story.evidence_grade||'unrated'}`;
@@ -467,6 +470,19 @@ const FARM_ADVISOR = (() => {
       case 'user_compilation_missing_original_citation': return 'User-supplied teaching account; its original citation was not verified.';
       case 'source_reviewed_institutional_case_report': return 'Institutional case report source reviewed; outcomes remain as reported, with no independent yield or machinery-cost comparison.';
       case 'source_reviewed_development_program_case_report': return 'Development-program case report source reviewed; the bundled comparison has no independent measured yield or cost.';
+      case 'source_reviewed_programme_comparison': return 'Programme comparison source reviewed; finance, input access, advice and buyer access were bundled, so one practice cannot be credited alone.';
+      case 'source_reviewed_randomized_block_trial': return 'Replicated field-trial source reviewed; results are limited to the reported site, season, treatments and measured outcomes.';
+      case 'source_reviewed_field_survey': return 'Field-survey source reviewed; prevalence does not mean every plant or the whole crop was lost.';
+      case 'source_reviewed_official_field_survey': return 'Official field-survey source reviewed; observational results do not establish a single causal practice or farm forecast.';
+      case 'source_reviewed_observational_survey': return 'Observational survey source reviewed; participation and practices were not randomized, so the association is not a guaranteed effect.';
+      case 'source_reviewed_multi_location_farmer_trial': return 'Farmer-participatory trial source reviewed; its system and locations limit transfer to other farms.';
+      case 'source_reviewed_single_site_single_season_trial': return 'Single-site, single-season trial source reviewed; use as a comparison to test locally, not a regional guarantee.';
+      case 'source_reviewed_single_site_single_variety_trial': return 'Single-site trial on one variety source reviewed; validate storage, climate and cultivar fit locally.';
+      case 'source_reviewed_cultural_record': return 'Cultural or humour record source reviewed; it is not evidence that a ritual changes crop health, yield or profit.';
+      case 'source_reviewed_press_report': return 'Press-reported farmer case source reviewed; it describes one dated event, not a current price or typical margin.';
+      case 'source_reviewed_government_extension_case': return 'Government extension case source reviewed; this participant report is not an independent trial or current cost estimate.';
+      case 'source_reviewed_single_farmer_programme_case': return 'Single-farmer programme case source reviewed; reported sale and retained seed do not establish yield or profit without area and full costs.';
+      case 'source_reviewed_institutional_case_report': return 'Institutional farmer case source reviewed; reported results have no independent yield or full-cost comparison.';
       case 'source_reviewed_official_registry': return 'Official registry source reviewed; this record does not establish variety performance.';
       case 'source_reviewed_smallholder_comparison': return 'Source-reviewed comparison reported for participating households; the factsheet does not establish that one practice alone caused the difference.';
       case 'source_reviewed_extension_program_outcome': return 'Source-reviewed extension-program result; study setting and implementation limit transfer to other farms.';
@@ -500,21 +516,26 @@ const FARM_ADVISOR = (() => {
         const fieldIds=group.fields.map(field=>String(field.id));
         const candidates=FARM_KB.matchFieldMoments({cropId,stageId:stage.id,soil:group.soil,region:FARM_KB.regionContext(),establishment:cycle.establishment==='direct'?'direct':'transplant',profile:profileId})
           .filter(moment=>!fieldMomentAlreadyHandled(cycle.id,fieldIds,moment.id,today))
-          .sort((a,b)=>({critical:0,high:1,medium:2,low:3}[a.priority]??4)-({critical:0,high:1,medium:2,low:3}[b.priority]??4));
+          .sort((a,b)=>({regional:0,'same-country':1,global:2,international:3}[a.regionFit]??4)-({regional:0,'same-country':1,global:2,international:3}[b.regionFit]??4)||({critical:0,high:1,medium:2,low:3}[a.priority]??4)-({critical:0,high:1,medium:2,low:3}[b.priority]??4));
         if(!candidates.length)return;
         const groupKey=fieldMomentKey(cycle,group),hash=[...groupKey].reduce((value,char)=>((value*31)+char.charCodeAt(0))>>>0,0);
-        const index=((hash+_momentSessionSeed+(_momentOverrides[groupKey]||0))>>>0)%candidates.length;
+        const regionalCount=candidates.filter(candidate=>candidate.regionFit==='regional').length,override=_momentOverrides[groupKey]||0;
+        const firstIndex=regionalCount?hash%regionalCount:((hash+_momentSessionSeed)>>>0)%candidates.length;
+        const index=(firstIndex+override)%candidates.length;
         const moment=candidates[index],story=moment.story_id?FARM_KB.storyForMoment(moment.story_id):null;
         const fieldNames=group.fields.map(field=>field.name).join(', ')||'Field profile not recorded';
         const sources=FARM_KB.getSources(moment.source_ids||[]);
         const sourceLinks=sources.map(source=>source.url?`<a href="${ESC(source.url)}" target="_blank" rel="noopener">${ESC(source.title||source.id)}</a>`:ESC(source.title||source.id)).join(' · ');
         const evidenceLabel=moment.verification_status==='peer_reviewed_region_bound_result'?'Research result: region-bound':storyEvidenceLabel(story)||`Evidence ${moment.evidence_grade||'unrated'}`;
-        const effects=(moment.measured_effects||story?.measured_effects||[]).map(effect=>`<div class="sub"><b>Reported comparison:</b> ${ESC(effect.value)} ${ESC(effect.unit)} · ${ESC(effect.context||effect.comparison||'')} ${effect.not_a_forecast?'· Not a local forecast':''}</div>`).join('');
+        const effectData=(moment.measured_effects||[]).length?moment.measured_effects:(story?.measured_effects||[]);
+        const effects=effectData.map(effect=>`<div class="sub"><b>Reported comparison:</b> ${ESC(effect.value)} ${ESC(effect.unit)} · ${ESC(effect.context||effect.comparison||'')} ${effect.not_a_forecast?'· Not a local forecast':''}</div>`).join('');
+        const regionNote=moment.regionFit==='regional'?'':`<div class="sub"><b>Comparative evidence · ${ESC(moment.regionEvidenceLabel||'Other-region reference')}.</b> Treat it as a comparison, and check the source limits and local conditions before adapting it.</div>`;
         const priceLines=fieldMomentPriceLines(moment);
         cards.push(`<article class="hf-card field-moment-card" style="border-left:4px solid ${moment.priority==='critical'?'#b42318':'#237a57'}">
           <div  class="u-row-between-start"><h4>🌱 ${ESC(moment.title)}</h4><span class="hr-badge">${ESC(evidenceLabel)}</span></div>
-          <div class="sub"><b>${ESC(cycle.crop)} · ${cycleProfile?ESC(cycleProfile.short||cycleProfile.label)+' · ':''}${ESC(stage.name)} · ${ESC(fieldNames)}</b><br><b>Why now:</b> ${ESC(moment.trigger||'This crop stage is active.')}<br><b>Check:</b> ${ESC(moment.check)}<br><b>Do:</b> ${ESC(moment.do)}<br><b>Avoid:</b> ${ESC(moment.avoid)}<br><b>Why it matters:</b> ${ESC(moment.why)}<br><b>If missed:</b> ${ESC(moment.risk_if_missed||'Record the field result and ask for locally matched guidance.')}<br><b>Can the loss be reversed?</b> ${ESC(moment.reversibility||'Not established for this field and source.')}<br><b>Economic check:</b> ${ESC(moment.economic_check||'Compare expected benefit with current input, labor and water costs.')} ${effects}${priceLines}
+          <div class="sub"><b>${ESC(cycle.crop)} · ${cycleProfile?ESC(cycleProfile.short||cycleProfile.label)+' · ':''}${ESC(stage.name)} · ${ESC(fieldNames)}</b><br><b>Why now:</b> ${ESC(moment.trigger||'This crop stage is active.')}<br><b>Check:</b> ${ESC(moment.check)}<br><b>Do:</b> ${ESC(moment.do)}<br><b>Avoid:</b> ${ESC(moment.avoid)}<br><b>Why it matters:</b> ${ESC(moment.why)}<br><b>If missed:</b> ${ESC(moment.risk_if_missed||'Record the field result and ask for locally matched guidance.')}<br><b>Can the loss be reversed?</b> ${ESC(moment.reversibility||'Not established for this field and source.')}<br><b>Economic check:</b> ${ESC(moment.economic_check||'Compare expected benefit with current input, labor and water costs.')} ${effects}${priceLines}</div>
           ${fieldMomentQualityHtml(moment)}
+          ${regionNote}
           ${story?`<details  class="u-mt-7"><summary><b>Farmer story: ${ESC(story.title)}</b></summary><div class="sub">${ESC(story.story)}<br><b>Take-away:</b> ${ESC(story.lesson)}${story.discussion_question?`<br><b>Ask yourself:</b> ${ESC(story.discussion_question)}`:''}<br><b>Evidence note:</b> ${ESC(storyStatusText(story))}</div></details>`:''}
           ${sourceLinks?`<div  class="u-mt-5">Evidence: ${sourceLinks}</div>`:''}
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px"><button class="btn-s" onclick="FARM_ADVISOR.respondToFieldMoment(${jsq(moment.id)},${jsq(cycle.id)},${jsq(fieldIds.join(','))},'checked')">Checked this</button><button class="btn-s" onclick="FARM_ADVISOR.respondToFieldMoment(${jsq(moment.id)},${jsq(cycle.id)},${jsq(fieldIds.join(','))},'not_applicable')">Not relevant today</button><button class="btn-s" onclick="FARM_ADVISOR.respondToFieldMoment(${jsq(moment.id)},${jsq(cycle.id)},${jsq(fieldIds.join(','))},'mismatch')">This does not fit</button><button class="btn-s" onclick="FARM_ADVISOR.anotherFieldMoment(${jsq(groupKey)})">Another field tip</button></div>
@@ -531,7 +552,7 @@ const FARM_ADVISOR = (() => {
       const fieldIds=group.fields.map(field=>String(field.id)),cycleId=`domain:${domainId}:${stageId}`;
       const candidates=FARM_KB.matchFieldMoments({domainId,stageId,soil:group.soil,region})
         .filter(moment=>!fieldMomentAlreadyHandled(cycleId,fieldIds,moment.id,todayStr()))
-        .sort((a,b)=>({critical:0,high:1,medium:2,low:3}[a.priority]??4)-({critical:0,high:1,medium:2,low:3}[b.priority]??4));
+        .sort((a,b)=>({regional:0,'same-country':1,global:2,international:3}[a.regionFit]??4)-({regional:0,'same-country':1,global:2,international:3}[b.regionFit]??4)||({critical:0,high:1,medium:2,low:3}[a.priority]??4)-({critical:0,high:1,medium:2,low:3}[b.priority]??4));
       if(!candidates.length)return;
       const groupKey=`${cycleId}:${fieldIds.sort().join(',')}`,hash=[...groupKey].reduce((value,char)=>((value*31)+char.charCodeAt(0))>>>0,0);
       const startIndex=((hash+_momentSessionSeed+(_momentOverrides[groupKey]||0))>>>0)%candidates.length;
@@ -542,10 +563,13 @@ const FARM_ADVISOR = (() => {
         const story=moment.story_id?FARM_KB.storyForMoment(moment.story_id):null;
         const sources=FARM_KB.getSources(moment.source_ids||[]),sourceLinks=sources.map(source=>source.url?`<a href="${ESC(source.url)}" target="_blank" rel="noopener">${ESC(source.title||source.id)}</a>`:ESC(source.title||source.id)).join(' · ');
         const evidenceLabel=moment.verification_status==='peer_reviewed_region_bound_result'?'Research result: region-bound':storyEvidenceLabel(story)||`Evidence ${moment.evidence_grade||'unrated'}`;
-        const effects=(moment.measured_effects||story?.measured_effects||[]).map(effect=>`<div class="sub"><b>Reported comparison:</b> ${ESC(effect.value)} ${ESC(effect.unit)} · ${ESC(effect.context||effect.comparison||'')} ${effect.not_a_forecast?'· Not a local forecast':''}</div>`).join('');
+        const effectData=(moment.measured_effects||[]).length?moment.measured_effects:(story?.measured_effects||[]);
+        const effects=effectData.map(effect=>`<div class="sub"><b>Reported comparison:</b> ${ESC(effect.value)} ${ESC(effect.unit)} · ${ESC(effect.context||effect.comparison||'')} ${effect.not_a_forecast?'· Not a local forecast':''}</div>`).join('');
+        const regionNote=moment.regionFit==='regional'?'':`<div class="sub"><b>Comparative evidence · ${ESC(moment.regionEvidenceLabel||'Other-region reference')}.</b> Treat it as a comparison, and check the source limits and local conditions before adapting it.</div>`;
         cards.push(`<article class="hf-card field-moment-card" style="border-left:4px solid ${moment.priority==='critical'?'#b42318':'#237a57'}"><div  class="u-row-between-start"><h4>🌱 ${ESC(moment.title)}</h4><span class="hr-badge">${ESC(evidenceLabel)}</span></div>
-          <div class="sub"><b>${ESC(FARM_KB.DATA.productionDomains.find(domain=>domain.id===domainId)?.name||domainId)} · ${ESC(stageName||stageId)} · ${ESC(fieldLabel)}</b><br><b>Why now:</b> ${ESC(moment.trigger)}<br><b>Check:</b> ${ESC(moment.check)}<br><b>Do:</b> ${ESC(moment.do)}<br><b>Avoid:</b> ${ESC(moment.avoid)}<br><b>Why it matters:</b> ${ESC(moment.why)}<br><b>If missed:</b> ${ESC(moment.risk_if_missed)}<br><b>Can the loss be reversed?</b> ${ESC(moment.reversibility)}<br><b>Economic check:</b> ${ESC(moment.economic_check)} ${effects}${fieldMomentPriceLines(moment)}
+          <div class="sub"><b>${ESC(FARM_KB.DATA.productionDomains.find(domain=>domain.id===domainId)?.name||domainId)} · ${ESC(stageName||stageId)} · ${ESC(fieldLabel)}</b><br><b>Why now:</b> ${ESC(moment.trigger)}<br><b>Check:</b> ${ESC(moment.check)}<br><b>Do:</b> ${ESC(moment.do)}<br><b>Avoid:</b> ${ESC(moment.avoid)}<br><b>Why it matters:</b> ${ESC(moment.why)}<br><b>If missed:</b> ${ESC(moment.risk_if_missed)}<br><b>Can the loss be reversed?</b> ${ESC(moment.reversibility)}<br><b>Economic check:</b> ${ESC(moment.economic_check)} ${effects}${fieldMomentPriceLines(moment)}</div>
           ${fieldMomentQualityHtml(moment)}
+          ${regionNote}
           ${story?`<details  class="u-mt-7"><summary><b>Reported experience: ${ESC(story.title)}</b></summary><div class="sub">${ESC(story.story)}<br><b>Take-away:</b> ${ESC(story.lesson)}${story.discussion_question?`<br><b>Ask yourself:</b> ${ESC(story.discussion_question)}`:''}<br><b>Evidence note:</b> ${ESC(storyStatusText(story))}</div></details>`:''}
           ${sourceLinks?`<div  class="u-mt-5">Evidence: ${sourceLinks}</div>`:''}
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px"><button class="btn-s" onclick="FARM_ADVISOR.respondToFieldMoment(${jsq(moment.id)},${jsq(cycleId)},${jsq(fieldIds.join(','))},'checked')">Checked this</button><button class="btn-s" onclick="FARM_ADVISOR.respondToFieldMoment(${jsq(moment.id)},${jsq(cycleId)},${jsq(fieldIds.join(','))},'not_applicable')">Not relevant today</button><button class="btn-s" onclick="FARM_ADVISOR.respondToFieldMoment(${jsq(moment.id)},${jsq(cycleId)},${jsq(fieldIds.join(','))},'mismatch')">This does not fit</button></div></div></article>`);

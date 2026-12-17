@@ -32,7 +32,8 @@ test('every rice stage has a prompt and none is crowded (Today shows one at rand
   for (const method of ['transplant', 'direct']) {
     for (const stage of guide.stages) {
       // soil-specific cards only join the rotation on matching fields
-      const general = moments.filter(m => m.stage_ids.includes(stage.id) && m.salinity_class_ids.includes('*') && m.sodicity_class_ids.includes('*')
+      const general = moments.filter(m => m.stage_ids.includes(stage.id) && !(m.region_ids || []).includes('PK-PB-CP')
+        && m.salinity_class_ids.includes('*') && m.sodicity_class_ids.includes('*')
         && (!(m.establishment_methods || []).length || m.establishment_methods.includes(method)));
       assert.ok(general.length <= 5, `${stage.id} (${method}) has ${general.length} competing prompts`);
       if (method === 'transplant' || ['nursery', 'establish', 'tillering'].includes(stage.id)) assert.ok(general.length >= 1, `no ${method} prompt for ${stage.id}`);

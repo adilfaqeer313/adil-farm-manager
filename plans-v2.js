@@ -44,7 +44,10 @@ const CROP_SEASON_DATA = Object.fromEntries(FARM_KB.cropCatalog().map(c => {
   });
   const windowRows=locallyApplicable?Object.values(schedule.sowing||{}).flat():[];
   const archiveWarning=operation?.budget_lines?.length?'Archived quantities are editable budget estimates, not application rates; verify crop, region, field soil and current soil/water tests. All old prices were removed.':`Planning scaffold only. Enter farm-specific quantities and current Market Prices quotes; no input rate is prescribed.`;
-  return [c.name,{emoji:c.emoji||'🌱',season:locallyApplicable?(schedule.season||''): '',days:locallyApplicable&&schedule.duration?Math.round((schedule.duration.min+schedule.duration.max)/2):Number(operation?.legacy_duration_days)||0,
+  const hasCalendarDuration=locallyApplicable&&schedule.duration&&schedule.duration.min!==null&&schedule.duration.min!==''&&schedule.duration.max!==null&&schedule.duration.max!==''&&Number.isFinite(Number(schedule.duration.min))&&Number.isFinite(Number(schedule.duration.max));
+  const durationDays=hasCalendarDuration?Math.round((Number(schedule.duration.min)+Number(schedule.duration.max))/2):(Number(operation?.legacy_duration_days)||null);
+  const durationLabel=hasCalendarDuration?'calendar reference':durationDays?'legacy estimate':'not established';
+  return [c.name,{emoji:c.emoji||'🌱',season:locallyApplicable?(schedule.season||''): '',days:durationDays,durationLabel,
     sowWindow:windowRows.map(w=>`${w.from}–${w.to}`).join(' · '),stages,locallyApplicable,knowledgeId:c.knowledgeId,
     outputPriceKey:`output.crop.${c.knowledgeId}`,
     costPriceKeys,
@@ -472,7 +475,7 @@ function renderCropSeasonPlan() {
         <div style="font-size:12px;font-weight:800;color:var(--g4);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Step 1 · Select Crop</div>
         <select class="fsel" id="csp-crop" onchange="cspChangeCrop(this.value)" style="font-size:15px;font-weight:700">${cropOpts}</select>
         <div style="font-size:12px;color:var(--g4);margin-top:6px">
-          ${cropData.emoji || ''} <strong>${esc(_csp.crop)}</strong> · ${cropData.season || ''} · ${cropData.days || 0} days · Sow: ${cropData.sowWindow || '—'}
+          ${cropData.emoji || ''} <strong>${esc(_csp.crop)}</strong> · ${cropData.season || ''} · ${cropData.days?`${cropData.days} days · ${cropData.durationLabel}`:'duration not established'} · Sow: ${cropData.sowWindow || '—'}
         </div>
       </div>
 

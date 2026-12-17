@@ -23,8 +23,8 @@ const added = db.external_sources.filter(s => s.accessed >= '2026-12-11' && s.re
 test('dataset version is bumped so installed apps accept the cotton update', () => {
   const [maj, min, pat] = db.dataset.version.split('.').map(Number);
   assert.ok(maj > 0 || min > 23 || (min === 23 && pat >= 7), `version ${db.dataset.version}`);
-  assert.equal(db.dataset.published_at, '2026-12-15');
-  assert.equal(db.dataset.updated_at, '2026-12-15');
+  assert.equal(db.dataset.published_at, '2026-12-17');
+  assert.equal(db.dataset.updated_at, '2026-12-17');
 });
 
 test('cotton moments reference real sources, price keys, regions, stages and stories', () => {
@@ -195,7 +195,7 @@ test('cotton knowledge sources are graded, carry limits and funding statements, 
   const ids = new Set();
   for (const s of added) {
     assert.ok(!ids.has(s.id), `duplicate ${s.id}`); ids.add(s.id);
-    assert.ok(['A1', 'A2', 'A3', 'B1', 'C1'].includes(s.evidence), s.id);
+    assert.ok(['A1', 'A2', 'A3', 'B1', 'B2', 'C1'].includes(s.evidence), s.id);
     assert.ok(s.limit && s.limit.length > 20, `${s.id} needs a limit`);
     assert.ok(s.funding_or_conflict_statement, `${s.id} needs a funding or conflict statement`);
     assert.ok(/^https?:\/\//.test(s.url), s.id);
@@ -205,10 +205,12 @@ test('cotton knowledge sources are graded, carry limits and funding statements, 
   assert.ok(added.filter(s => ['A1', 'A2', 'A3'].includes(s.evidence)).length >= 25, 'expected a core of local research and official advisories');
 });
 
-test('claims never turn into operational recommendations and weak existing sources stay flagged', () => {
+test('claims never turn into operational recommendations and the CCRI sowing source is directly traceable', () => {
   for (const c of claims) assert.equal(c.operational_recommendation, false, c.id);
   const ccri = db.external_sources.find(s => s.id === 'ccri-multan-cotton-sowing-heat');
-  assert.ok(/home page/.test(ccri.limit) && /Review 2026-12-11/.test(ccri.limit));
+  assert.equal(ccri.url, 'https://ccri.gov.pk/tt.html');
+  assert.ok(/15 April/.test(ccri.summary) && /pink bollworm/i.test(ccri.summary));
+  assert.ok(/undated/i.test(ccri.limit) && /current.*notification/i.test(ccri.limit));
   const zartash = db.external_sources.find(s => s.id === 'zartash-cotton-2026-10');
   assert.ok(/Review 2026-12-11/.test(zartash.limit));
 });
@@ -238,11 +240,19 @@ test('cotton stories, gaps and climate additions are present and linked', () => 
   for (const o of profile.phenology_observations) for (const id of o.source_ids) assert.ok(sourceIds.has(id), o.id);
 });
 
-test('other crops were not touched by the cotton release', () => {
+test('cross-crop evidence improvements stay sourced and no rejected chickpea claim remains active', () => {
   const wheat = db.crops.find(c => c.id === 'wheat');
   assert.ok(wheat.calendar_template.cross_check_2026_12, 'wheat cross-check must remain');
   assert.equal(db.field_guides.find(g => g.id === 'wheat').stages.find(s => s.id === 'harvest').start_day, 135);
   assert.equal(db.field_moments.filter(m => m.crop_id === 'wheat').length >= 33, true);
+  const chickpeaProfile = db.climate_profiles.find(p => p.id === 'chickpea-punjab-climate-profile');
+  assert.ok(chickpeaProfile.source_ids.includes('punjab-chickpea-sowing-advisory-2026-10'), 'dated advisory stays linked as climate-profile context, not a field trial');
+  assert.equal(chickpeaProfile.sowing_trials[0].source_ids.length, 0, 'an advisory must not be mislabeled as an experimental sowing trial');
+  assert.ok(chickpeaProfile.sowing_windows[0].hazard_rules[0].source_ids.includes('jhang-chickpea-terminal-heat-field-study-2017-19'));
+  assert.ok(!JSON.stringify(chickpeaProfile).includes('rootspress-chickpea-heat-podborer'));
+  const caneProfile = db.climate_profiles.find(p => p.id === 'sugarcane-punjab-climate-profile');
+  assert.ok(caneProfile.sowing_trials.some(t => t.source_ids.includes('aari-scri-sugarcane-planting-windows')));
+  assert.ok(db.field_moments.some(m => m.id === 'sugarcane-raya-strip-test-before-scaling'));
 });
 
 test('variety table rows are reports only: sourced, never ranked, and unverified lines stay unverified', () => {

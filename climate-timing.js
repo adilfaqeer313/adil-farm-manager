@@ -522,14 +522,14 @@
   function sowingEvidenceHtml(profile) {
     const windows = profile && profile.sowing_trials || [];
     if (!windows.length) return '';
-    return `<div class="hf-card"><b>Regional sowing evidence</b>${windows.map(trial => {
+    return `<div class="hf-card"><b>Regional crop-timing evidence</b>${windows.map(trial => {
       const sources = (trial.source_ids || []).map(id => {
         const source = global.FARM_KB?.sourceFor ? global.FARM_KB.sourceFor(id) : null;
         const label = source ? `${source.title || id}${source.publisher ? ` · ${source.publisher}` : ''}` : id;
         return source && source.url ? `<a href="${esc(source.url)}" target="_blank" rel="noopener">${esc(label)}</a>` : esc(label);
       }).join(' · ');
       const dates = (trial.tested_dates || []).join(', ');
-      return `<div class="sub u-mt-7" ><b>${esc(trial.title)}</b><br>${esc(trial.finding)}<br><b>Trial context:</b> ${esc(trial.context)}<br><b>Transfer limit:</b> ${esc(trial.transfer_limit)}${dates ? `<br><b>Dates tested:</b> ${esc(dates)}` : ''}${sources ? `<br><b>Evidence:</b> ${sources}` : ''}</div>`;
+      return `<div class="sub u-mt-7" ><b>${esc(trial.title)}</b><br>${esc(trial.finding)}<br><b>Evidence context:</b> ${esc(trial.context)}<br><b>Transfer limit:</b> ${esc(trial.transfer_limit)}${dates ? `<br><b>Dates tested in this study:</b> ${esc(dates)}` : ''}${sources ? `<br><b>Evidence:</b> ${sources}` : ''}</div>`;
     }).join('')}</div>`;
   }
   function sourceLinks(ids) {
@@ -630,9 +630,11 @@
       const source = global.FARM_KB?.sourceFor ? global.FARM_KB.sourceFor(id) : null;
       return source?.url ? `<a href="${esc(source.url)}" target="_blank" rel="noopener">${esc(source.title || id)}</a>` : esc(source?.title || id);
     }).join(' · ');
-    const hazardLabel = (window.hazard_rules || []).map(rule => rule.label).join('; ');
+    const hazardRules = window.hazard_rules || [];
+    const hazardLabel = hazardRules.map(rule => rule.label).join('; ');
+    if (!hazardRules.length) return `<div class="hf-sect">Sowing-date climate context</div><div class="hf-card"><b>Weather-risk ranking unavailable for this crop and region</b><div class="sub">No source-reviewed crop-stage temperature threshold is available for this profile. Candidate dates are scenarios, not observed trial treatments, so the app will not label them safe or risky or rank them by crop damage. Use the crop-stage guide, confirm soil moisture and field conditions, and follow current district advice.${sources ? `<br><b>Calendar and study sources:</b> ${sources}` : ''}</div><div class="sub u-mt-7"><b>Interpretation limit:</b> ${esc(window.transfer_limit || 'No local threshold has been verified.')}</div></div>`;
     let rows = '';
-    if (result?.candidates?.length) rows = `<div style="overflow-x:auto"><table class="hf-table" style="width:100%;font-size:12px;margin-top:8px"><thead><tr><th>Sowing date tested</th><th>Local trial window</th><th>Historical hazard frequency</th><th>Near-future CMIP6 shift</th><th>Next sowing date forecast</th></tr></thead><tbody>${result.candidates.map(candidate => {
+    if (result?.candidates?.length) rows = `<div style="overflow-x:auto"><table class="hf-table" style="width:100%;font-size:12px;margin-top:8px"><thead><tr><th>Candidate sowing date</th><th>Regional date reference</th><th>Historical marker frequency</th><th>Near-future CMIP6 shift</th><th>Next date forecast</th></tr></thead><tbody>${result.candidates.map(candidate => {
       const forecast = forecastSowingDay(candidate.monthDay), heat = candidate.hazards?.[0], hist = heat?.historical;
       const histText = hist ? `${hist.eventSeasons}/${hist.seasons} seasons (${Math.round(hist.frequency * 100)}%)` : 'Insufficient matching archive years';
       const projection = heat?.projection;
@@ -640,14 +642,14 @@
         ? `${Math.round(projection.baselineFrequency * 100)}% baseline → ${Math.round(projection.futureFrequency * 100)}% near-future; ${projection.modelsIncreasing}/${projection.models} models rise`
         : 'Model comparison unavailable';
       const forecastText = forecast ? `${forecast.date}: max ${Number.isFinite(Number(forecast.row.tmax)) ? `${Number(forecast.row.tmax).toFixed(1)}°C` : '—'} · rain ${Number.isFinite(Number(forecast.row.rain)) ? `${Number(forecast.row.rain).toFixed(1)} mm` : '—'}` : 'Outside the loaded 7-day forecast';
-      const preference = candidate.rank === 1 ? (result.rankBasis === 'cmip6_near_future' ? ' · lowest modeled near-future exposure among local trial dates' : ' · lowest historical exposure among local trial dates') : candidate.rank ? ` · ${result.rankBasis === 'cmip6_near_future' ? 'near-future model' : 'historical'} screen rank ${candidate.rank}` : '';
+      const preference = candidate.rank === 1 ? (result.rankBasis === 'cmip6_near_future' ? ' · lowest modeled near-future exposure among source-listed dates' : ' · lowest historical exposure among source-listed dates') : candidate.rank ? ` · ${result.rankBasis === 'cmip6_near_future' ? 'near-future model' : 'historical'} screen rank ${candidate.rank}` : '';
       const futureRisk = Number.isFinite(candidate.futureScore) ? `${Math.round(candidate.futureScore * 100)}% mean modeled hazard frequency` : '—';
-      return `<tr><td><b>${esc(candidate.monthDay)}</b>${preference ? `<div class="sub">${esc(preference)}</div>` : ''}</td><td>${candidate.supported ? 'Preferred dates tested in the local trial' : 'Later tested date'}</td><td>${esc(histText)}</td><td>${esc(shiftText)}<div class="sub">${esc(futureRisk)}</div></td><td>${esc(forecastText)}</td></tr>`;
+      return `<tr><td><b>${esc(candidate.monthDay)}</b>${preference ? `<div class="sub">${esc(preference)}</div>` : ''}</td><td>${candidate.supported ? 'Within source-listed preferred dates' : 'Climate-screen scenario outside preferred dates'}</td><td>${esc(histText)}</td><td>${esc(shiftText)}<div class="sub">${esc(futureRisk)}</div></td><td>${esc(forecastText)}</td></tr>`;
     }).join('')}</tbody></table></div>`;
     const status = result ? `<div class="sub u-mt-7" >ERA5-Land seasons: ${esc(result.historicalStart || '—')} to ${esc(result.historicalEnd || '—')}. CMIP6 model baseline: ${result.baselineYears?.join('–') || '—'}; near-future model years: ${result.futureYears?.join('–') || '—'} (${result.modelCount || 0} models).</div>` : `<div class="sub u-mt-7" >Build this assessment only when online. It uses the saved farm coordinates for the request, then stores a compact summary for offline viewing; raw climate model daily data is not retained.</div>`;
     const screenWinner = result?.candidates?.filter(candidate => candidate.supported && candidate.rank === 1) || [];
-    const screenMessage = screenWinner.length ? `<div class="hf-card u-mt-8" ><b>Climate-screen preference among locally tested dates</b><div class="sub">${screenWinner.map(candidate => `${esc(candidate.monthDay)} (${Number.isFinite(candidate.futureScore) ? `${Math.round(candidate.futureScore * 100)}% mean modeled near-future hazard frequency` : `${Math.round((candidate.historicalScore || 0) * 100)}% historical hazard frequency`})`).join(' · ')} ranked lowest by ${result.rankBasis === 'cmip6_near_future' ? 'median hazard frequency across the available CMIP6 models for the near-future period' : 'the multi-year ERA5-Land historical archive'}. This is a screen across dates in the local trial, not a guaranteed optimum or a season-specific forecast.</div></div>` : '';
-    return `<div class="hf-sect">Evidence-bounded sowing-window assessment</div><div class="hf-card"><b>${esc(window.title || 'Regional sowing-window comparison')}</b><div class="sub u-mt-5" >The marked dates are the exact sow dates tested in the linked local trial. Historical hazard frequency is the share of complete ERA5-Land seasons with the source-defined stage exposure. The 7-model CMIP6 comparison shows a climate-shift direction across model years; those model years are not a weather forecast or formal event probabilities.${hazardLabel ? `<br><b>Screened marker:</b> ${esc(hazardLabel)}` : ''}</div>${screenMessage}${rows}${status}<div class="sub u-mt-7" ><b>Interpretation limit:</b> ${esc(window.transfer_limit || 'Regional field results and climate screening do not guarantee yield or replace local crop advice.')}${sources ? `<br><b>Sources:</b> ${sources}` : ''}</div><button class="btn-p mt8" id="climate-window-analyze" onclick="FARM_CLIMATE_TIMING.analyzeSowingWindow()">${result ? 'Refresh date and climate-shift decision' : 'Build date and climate-shift decision'}</button></div>`;
+    const screenMessage = screenWinner.length ? `<div class="hf-card u-mt-8" ><b>Climate-screen preference among source-listed dates</b><div class="sub">${screenWinner.map(candidate => `${esc(candidate.monthDay)} (${Number.isFinite(candidate.futureScore) ? `${Math.round(candidate.futureScore * 100)}% mean modeled near-future hazard frequency` : `${Math.round((candidate.historicalScore || 0) * 100)}% historical hazard frequency`})`).join(' · ')} ranked lowest by ${result.rankBasis === 'cmip6_near_future' ? 'median hazard frequency across the available CMIP6 models for the near-future period' : 'the multi-year ERA5-Land historical archive'}. Candidate dates are exposure scenarios, not a field trial or guaranteed optimum.</div></div>` : '';
+    return `<div class="hf-sect">Evidence-bounded sowing-window assessment</div><div class="hf-card"><b>${esc(window.title || 'Regional sowing-window comparison')}</b><div class="sub u-mt-5" >Preferred dates come from the linked source; other dates are climate-screen scenarios, not observed field treatments. Historical marker frequency is the share of complete ERA5-Land seasons with the source-defined stage exposure. The 7-model CMIP6 comparison shows a climate-shift direction across model years; those model years are not a weather forecast or formal event probabilities.${hazardLabel ? `<br><b>Screened marker:</b> ${esc(hazardLabel)}` : ''}</div>${screenMessage}${rows}${status}<div class="sub u-mt-7" ><b>Interpretation limit:</b> ${esc(window.transfer_limit || 'Regional field results and climate screening do not guarantee yield or replace local crop advice.')}${sources ? `<br><b>Sources:</b> ${sources}` : ''}</div><button class="btn-p mt8" id="climate-window-analyze" onclick="FARM_CLIMATE_TIMING.analyzeSowingWindow()">${result ? 'Refresh date and climate-shift decision' : 'Build date and climate-shift decision'}</button></div>`;
   }
   function gddHtml(profile, archive) {
     const models = profile && profile.thermal_models || [];
@@ -761,6 +763,7 @@
   async function analyzeSowingWindow() {
     const crop = selectedCrop(), coords = selectedCoordinates(), profile = profilesFor(crop?.id, selectedRegion()).find(row => row.sowing_windows?.length), guide = cycleGuide(crop);
     if (!crop || !profile || !guide) { setStatus('A staged guide and a region-matched, source-backed sowing-window profile are required.', true); return; }
+    if (!(profile.sowing_windows[0].hazard_rules || []).length) { setStatus('This crop and region have no source-reviewed crop-stage temperature threshold, so climate cannot rank dates as safe or risky.', false); return; }
     if (!validCoordinates(coords.latitude, coords.longitude)) { setStatus('Set valid farm coordinates in Settings first.', true); return; }
     const button = global.document?.getElementById('climate-window-analyze');
     if (button) button.disabled = true;
