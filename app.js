@@ -2234,6 +2234,17 @@ if(typeof window!=='undefined'&&window.addEventListener) {
   afmObserveModalHistory();
 }
 
+// In-page jump links must not change the URL: a hash change fires popstate
+// with no state, which afmHandlePopState reads as "go to Dashboard".
+function afmHandleSectionJump(event) {
+  const link=event.target?.closest?.('.settings-section-nav a[href^="#"]');
+  if(!link) return;
+  event.preventDefault();
+  const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  document.getElementById(link.getAttribute('href').slice(1))?.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+}
+if(typeof document!=='undefined'&&document.addEventListener) document.addEventListener('click',afmHandleSectionJump);
+
 function renderDashIfActive() {
   if(document.getElementById('page-dash')?.classList.contains('active')) renderDash();
 }

@@ -358,7 +358,7 @@ const CROP_TRACKER = (() => {
     if (!el) return;
     const active = getActiveTrackers();
     if (!active.length) {
-      el.innerHTML = `<div  class="u-meta-block">No active crop trackers. <a href="#" onclick="showPage('tracker')"  class="u-info-text">Start one →</a></div>`;
+      el.innerHTML = `<div  class="u-meta-block">No active crop trackers. <a href="#" onclick="event.preventDefault();showPage('tracker')"  class="u-info-text">Start one →</a></div>`;
       return;
     }
 
