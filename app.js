@@ -6801,7 +6801,6 @@ function renderAnalytics() {
   if(typeof afmInsightsRender === 'function') afmInsightsRender(rep);
   renderMandiPrices();
   renderFieldBenchmarkChart(rep);
-  renderFieldPL();
   renderSeasonYieldComparison();
 }
 

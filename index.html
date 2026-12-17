@@ -346,9 +346,14 @@
 
 <!-- ===== ANALYTICS ===== -->
 <div class="page" id="page-analytics">
-  <div class="ph"><div class="pt">Reports &amp; Analytics</div></div>
+  <div class="ph"><div class="pt">Farm Reports</div></div>
+  <div class="reports-view-tabs" role="tablist" aria-label="Farm reports views">
+    <button type="button" role="tab" id="reports-tab-builder" aria-controls="reports-builder" aria-selected="true" class="is-active" data-report-view="builder">Build &amp; export</button>
+    <button type="button" role="tab" id="reports-tab-overview" aria-controls="reports-overview" aria-selected="false" data-report-view="overview">Farm overview</button>
+  </div>
+  <section id="reports-builder" role="tabpanel" aria-labelledby="reports-tab-builder"><div id="reports-root"></div></section>
+  <section id="reports-overview" role="tabpanel" aria-labelledby="reports-tab-overview" hidden>
   <div id="an-insights" style="padding:0 12px"></div>
-  <div id="reports-root" style="padding:0 12px"></div>
   <div style="padding:0 12px">
     <div class="partner-card mb8">
       <div class="pct">🤝 Partner Profit Share — <span id="analytics-season-label">Current Season</span></div>
@@ -368,13 +373,6 @@
       <div id="analytics-partner-net"></div>
     </div>
 
-    <!-- Per-Field P&L (new) -->
-    <div class="chart-card">
-      <div class="chart-title">📍 Per-Field P&amp;L</div>
-      <div style="font-size:12px;color:var(--g4);margin-bottom:8px">Revenue, cost and net profit per field, prorated by acre. Yield from Harvest Register.</div>
-      <div id="an-field-pl"><div  class="u-meta">Loading…</div></div>
-    </div>
-
     <!-- Season-over-season yield comparison (new) -->
     <div class="chart-card">
       <div class="chart-title">📅 Season-over-Season Yield</div>
@@ -382,6 +380,7 @@
       <div id="an-season-compare"><div  class="u-meta">Loading…</div></div>
     </div>
   </div>
+  </section>
   <div class="sep16"></div>
 </div>
 
