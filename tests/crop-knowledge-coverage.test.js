@@ -158,6 +158,38 @@ test('international crop cases stay visible in South Punjab with the result and 
   assert.match(salineVegetables, /No control/);
 });
 
+test('collected wheat, cotton and rice evidence is linked to matching crop-stage decisions', () => {
+  const linked = [
+    ['wheat', 'tillering', 'wheat-nitrogen-split-and-lodging', 'wheat-case-punjab-farmer-field-npk-economics-2019-23', 'punjab-npk-economics-wheat-agrivet'],
+    ['wheat', 'early-growth', 'wheat-weed-resistance-rotation', 'wheat-case-pakistan-farmer-survey-herbicide-resistance-signals', 'hashim-herbicide-resistant-weeds-pakistan-2019'],
+    ['wheat', 'pre-sow', 'wheat-relay-cotton-strip-before-wheat-date-slips', 'wheat-case-punjab-cotton-relay-wheat-system-trial', 'agris-relay-wheat-cotton-2018'],
+    ['wheat', 'postharvest', 'wheat-storage-moisture-and-khapra', 'wheat-case-pakistan-storage-moisture-and-covered-loss-review', 'fao-pakistan-wheat-storage-review'],
+    ['cotton', 'pre-sow', 'cotton-bahawalpur-saline-sowing-strip', 'cotton-case-parc-bahawalpur-saline-sowing-methods', 'parc-cotton-saline-sowing-2023-24'],
+    ['rice', 'establish', 'rice-dsr-water-after-sowing', 'rice-case-pakistan-direct-seeding-mixed-field-results', 'rri-dsr-demonstrations-sja-2020'],
+    ['rice', 'tillering', 'rice-safe-awd-small-strip', 'rice-case-kala-shah-kaku-awd-depth-yield-tradeoff', 'rri-ksk-awd-basmati-sja-2025'],
+    ['rice', 'tillering', 'rice-zinc-and-salinity-check', 'rice-case-multan-zinc-response-farmer-field', 'shah-multan-zinc-rice-plos-2023'],
+    ['rice', 'ripening', 'rice-harvest-by-grain-not-date', 'rice-case-southeast-asia-harvest-date-and-head-rice', 'harvest-timing-head-rice-2019'],
+    ['rice', 'booting', 'rice-false-smut-and-sheath-blight-watch', 'rice-case-pakistan-false-smut-and-bacterial-blight-surveys', 'false-smut-pakistan-surveys'],
+  ];
+  const southPunjab = { id: 'PK-PB-SP' };
+  for (const [cropId, stageId, momentId, storyId, sourceId] of linked) {
+    const story = db.farmer_stories.find(item => item.id === storyId);
+    const moment = db.field_moments.find(item => item.id === momentId);
+    assert.ok(story?.source_ids.includes(sourceId), `${storyId}: existing source not attached`);
+    assert.ok(story.stage_ids.includes(stageId), `${storyId}: stage mismatch`);
+    assert.ok(story.measured_effects.length && story.measured_effects.every(effect => effect.not_a_forecast && effect.comparison), `${storyId}: missing measured context/limits`);
+    assert.ok(moment?.source_ids.includes(sourceId) && moment.story_id === storyId, `${momentId}: source/story link missing`);
+    assert.ok(KB.matchFieldMoments({ cropId, stageId, soil: {}, region: southPunjab, establishment: cropId === 'rice' ? (moment.establishment_methods?.[0] || 'transplant') : undefined }).some(item => item.id === momentId), `${momentId}: not available in South Punjab at its stage`);
+  }
+  const dsr = db.farmer_stories.find(item => item.id === 'rice-case-pakistan-direct-seeding-mixed-field-results');
+  assert.match(dsr.story, /two sites/);
+  assert.match(dsr.story, /separate Pakistan trial/);
+  assert.match(dsr.measured_effects.map(effect => effect.value).join(' '), /weak stand|dropped paddy/i);
+  const cotton = db.farmer_stories.find(item => item.id === 'cotton-case-parc-bahawalpur-saline-sowing-methods');
+  assert.match(cotton.measured_effects[0].comparison, /incomplete design information/);
+  assert.match(cotton.story, /cannot show statistical certainty, profitability/);
+});
+
 test('profiles without crop-stage temperature evidence stay visibly unclassified instead of manufacturing a risk score', () => {
   const unclassified = db.climate_profiles.filter(profile => profile.status === 'regional_calendar_no_validated_temperature_threshold');
   assert.ok(unclassified.length >= 15, 'the current source audit should mark the unsupported composite heat profiles');

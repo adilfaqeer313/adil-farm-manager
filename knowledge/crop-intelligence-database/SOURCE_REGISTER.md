@@ -1,6 +1,6 @@
 # Villicus Source Register
 
-Dataset version: 0.36.0
+Dataset version: 0.37.0
 Local files: 47 supplied, 44 unique source contents<br>
 Web sources: 434; source documents: 436; source claims: 507; farm-intelligence guides: 42; livestock schedules: 12; livestock scheduled tasks: 38
 

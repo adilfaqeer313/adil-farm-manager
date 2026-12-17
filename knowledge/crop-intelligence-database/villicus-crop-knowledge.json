@@ -2,9 +2,9 @@
   "schema_version": "1.8.0",
   "dataset": {
     "id": "villicus-crop-knowledge",
-    "version": "0.36.0",
+    "version": "0.37.0",
     "published_at": "2026-12-17",
-    "purpose": "Versioned, searchable crop and farm-production knowledge with source-text preservation, provenance, review status, soil context, and calendar inputs for Villicus Farm Intelligence. Version 0.3.0 adds source-reviewed economic, soil, IPM, livestock and postharvest decision guides for every catalog crop and production domain. Version 0.4.0 adds source- and region-specific thresholds, evidence-backed low-capital playbooks, a retrieval/display contract, a Local Market price-key contract, and reusable lessons from both preserved Taunsa plans. Version 0.6.0 adds staged farmer field guides for the supplied crop advisories and production enterprises, with explicit do/avoid cues, overlooked checks, source links, and field-correctable calendar prompts. Version 0.7.0 adds independent texture/salinity/sodicity axes, sourced stage-triggered field moments, farmer story provenance, and a cacheable data-only update path. Version 0.8.0 adds primary-source-checked farmer cases from Pakistan, India and Ethiopia; source-limited wheat field prompts for water, weed resistance, nutrient diagnosis, heat and harvest; and exact Market Prices keys for variable wheat straw and soil-test costs. Version 0.9.0 adds stage-triggered field moments for smallholder livestock, poultry, silage and preservation; shared goat/sheep evidence, Pakistan field/program comparisons, rice water-management research, and four explicit evidence/economics checks on every field moment. Version 0.10.0 adds eleven stage-linked crop prompts, five method-qualified Punjab threshold records, lower-capital postharvest/residue comparisons, a named Multan mango field trial, and a documented FAO maize scouting case. Values without full sample protocols remain monitoring references, never automatic treatment triggers. Version 0.11.0 adds a current Punjab soil/water testing directory, soil-conditioned potato/onion/citrus/maize field moments, a method-specific potato salinity reference, more actionable newborn-calf intake records, and a dynamic Punjab vaccine-notice lookup without hardcoded doses or dates. Version 0.12.0 adds newborn lamb/kid checks, locally grounded diarrhea and PPR triage, a low-cost silage dry-matter measurement prompt, and a corrected two-trial Pakistan creep-feeding evidence story with design, health, labor and historic cost caveats. The same release adds a Pakistan-calibrated calf water/starter/growth-record prompt that exposes source timing differences rather than making them universal. Version 0.13.0 adds the user-supplied ACIAR Pakistan salinity handbook and tree impact report as page-labelled searchable sources, a selectable salt-affected-land guide, current southern-Indus salinity research, a South Punjab cotton field-comparison prompt with design limits, and saltbush site/feed safeguards for goats and sheep. Version 0.14.0 adds ten source-linked stage guides and ten field moments for winter vegetables, oilseeds and forages; preserves a Faisalabad lucerne yield-quality trial and a Rawalpindi sorghum HCN trial with site, stage and transfer limits; and tightens Farm Intelligence citations so crop/domain cards link only to relevant evidence. Version 0.15.0 adds event-anchored livestock schedules for calves, dairy, goats, sheep and poultry; sourced gestation date windows; explicit transfer limits; species-aware weather checks; and Market Prices-linked liveweight target scenarios. These data-only schedules and prompts can be expanded without changing retrieval or calendar code. Version 0.16.0 adds source-scoped climate profiles, a South Punjab Bahawalpur wheat sowing-date trial, and a Pothwar wheat thermal-time reference. Climate history is separated from forecasts; modeled reanalysis is descriptive, thermal models stay region-bound, and missing crop/region evidence must remain visibly missing. Version 0.18.0 adds source-bounded climate sowing-window profiles, historical hazard-frequency and multi-model near-future comparisons, plus exact Market Prices keys for livestock feed ingredients and fattening stock purchase costs. Version 0.19.0 completes crop-specific stage guides for all 33 named crop species, separates previously compressed reproductive and harvest phases into field-observable stages, distinguishes dual-use crop endpoints, and labels stage day anchors as planning prompts rather than validated local calendars. The ambiguous oilseed placeholder remains unscheduled until a species is selected. Version 0.20.0 completes separate post-harvest stages for rice, maize, canola, mustard, sunflower, chickpea, mungbean and wheat; adds 18 source-linked crop-stage field moments; replaces 234 generic stage objectives and 230 stage micro-actions with crop- and phase-specific field decisions; and preserves local limits on buyer/storage targets, cultivar timing and expected benefits. Version 0.21.0 (2026-12-08) expands wheat only: 34 new Pakistan-focused sources (sowing date, irrigation, rust, weeds, nutrients, heat, lodging, seed, storage, climate), 28 source claims, 17 stage-linked field moments, 3 trial or survey cases, 5 reference baselines, a cotton-wheat sowing-date playbook, rust notes by variety, a stage-based irrigation reference, a populated no-go list and an explicit cross-check of the legacy wheat calendar. Legacy calendar numbers are kept and flagged, not silently replaced, except the harvest moisture target (14% to 12% for storage). Version 0.22.1 (2026-12-09) corrects wheat stage timing and moment scoping after testing against the app engine: field-guide harvest and post-harvest anchors moved from days 115/118 to 135/138 (grain fill now days 96-135, matching 135-155 days to maturity in the 2026 Multan trial and the template duration of 130-160), the fallback engine stage bands were aligned, and sowing-date and seed-treatment prompts no longer appear after sowing has started. The original values are kept as legacy_start_day and legacy_engine_stages. Version 0.23.2 (2026-12-11) expands cotton only: 61 new sources, Pakistan first (sowing date, seed rate, nursery, water, salinity, nutrients, weeds, leaf curl, bollworm, heat, picking quality, storage, the cotton-then-wheat link and the 2025-26 season), 61 source claims, 22 stage-linked field moments, 5 cases, a Punjab pink bollworm threshold record, 17 known gaps, sowing windows, a duration range, harvest rules, a no-go list, variety reports and a 13-item cross-check of the legacy cotton numbers. Legacy values are kept and flagged, not silently replaced; the guide gets a peak-pick stage at day 140 and crop-close moves from day 130 to 170 (original kept as legacy_start_day), and the crop cycle is updated: stage bands aligned to the guide with the originals kept in legacy_engine_stages, plus 15 reference tasks (irrigation windows, nitrogen and soil-test checkpoints, weeding, gap filling, picking). No pesticide product names, spray or foliar doses or rupee values were added. Version 0.24.0 (2026-12-15) adds a sourced cotton variety table (official Punjab rows, newer CCRI approvals, triple-gene herbicide-tolerant lines and unverified farmer-reported lines), early, main and late cotton cycle profiles with insect watch-lists, and nine cotton prompts scoped by profile, seed source, herbicide-tolerance and bollworm evidence. Stage-day shifts by sowing date stay empty until a source supports them. The 0.24.0 release also merges a second, parallel cotton expansion (also labelled 0.23.7): extra variety, salinity, cold-stress and heat-tolerance sources, research and news findings on variety rows, a nursery-transplant establishment option with one transplanting task, seed-germination and variety strip-comparison prompts, and a boll-set heat screen beside flowering. Records both lines shared are stored once; pages both lines filed separately are one source, and each variety has one row. Version 0.25.0 (2026-12-17) adds source-reviewed, region-qualified farmer cases and crop-stage prompts across maize, chickpea, tomato, potato, sugarcane, sesame, citrus, onion, mungbean, canola, cucumber, cabbage, carrot and wheat. It records success, failure, market risk, useful comparison and Punjabi harvest humor with evidence limits. Field-guide stage anchors now backstop cycle views where no region-matched duration calendar exists; missing maturity remains unknown and estimates stay qualified. Version 0.26.0 expands crop evidence beyond the wheat, rice and cotton flagships with reviewed Pakistan and region-qualified cases for mustard, beetroot, bitter gourd, cauliflower, chilli, muskmelon, lettuce, mango, turmeric, garlic, lucerne, blackgram, sorghum, linseed and sunflower. It adds a documented Chakwal melon calendar and Pakistan fodder traditions with explicit limits; rejects an unsupported fixed melon spray interval; and records conflicting cauliflower abstract figures, trial design and programme funding so they cannot become unqualified prescriptions. Version 0.27.0 adds Rahim Yar Khan farmer-interview evidence about ineffective cotton treatments, a bounded Vehari smallholder pumpkin case, the official South Punjab pumpkin estimate, and a peer-reviewed Lodhran record of crop-season phrases. It turns only the first-hand failures and crop-planning risks into measured field checks; a project-reported neem remedy and promotional video yield claims are explicitly withheld from advice. Version 0.34.0 adds source-reviewed South Punjab soybean-intercrop evidence for cotton, maize and sugarcane, a Muzaffargarh onion–tomato farmer survey, and a Karor sesame field comparison; keeps trial and survey limits visible; exposes verified cross-region evidence with provenance instead of hiding it behind region filters; removes advice links to unreliable OCR sources and unsupported crop heat cutoffs; and fixes story-result display when the card itself has an empty effects list. Version 0.35.0 adds sourced India field thresholds for linseed budfly and garlic purple blotch, and a Utah alfalfa-weevil terminal-damage scouting indicator; separates disease incidence from severity, labels cross-region scope, and corrects a scouting indicator that was previously framed as a treatment threshold. Version 0.36.0 adds source-reviewed mungbean and blackgram farmer demonstrations, a replicated Indian mustard residue/rotation trial, and ICAR saline-groundwater farmer-field records across mustard, beetroot, cauliflower, onion and sorghum. The new cards show comparative basis, historical economics and soil/water trade-offs; prior farmer-story comparison wording is corrected to reflect reported comparators accurately.",
+    "purpose": "Versioned, searchable crop and farm-production knowledge with source-text preservation, provenance, review status, soil context, and calendar inputs for Villicus Farm Intelligence. Version 0.3.0 adds source-reviewed economic, soil, IPM, livestock and postharvest decision guides for every catalog crop and production domain. Version 0.4.0 adds source- and region-specific thresholds, evidence-backed low-capital playbooks, a retrieval/display contract, a Local Market price-key contract, and reusable lessons from both preserved Taunsa plans. Version 0.6.0 adds staged farmer field guides for the supplied crop advisories and production enterprises, with explicit do/avoid cues, overlooked checks, source links, and field-correctable calendar prompts. Version 0.7.0 adds independent texture/salinity/sodicity axes, sourced stage-triggered field moments, farmer story provenance, and a cacheable data-only update path. Version 0.8.0 adds primary-source-checked farmer cases from Pakistan, India and Ethiopia; source-limited wheat field prompts for water, weed resistance, nutrient diagnosis, heat and harvest; and exact Market Prices keys for variable wheat straw and soil-test costs. Version 0.9.0 adds stage-triggered field moments for smallholder livestock, poultry, silage and preservation; shared goat/sheep evidence, Pakistan field/program comparisons, rice water-management research, and four explicit evidence/economics checks on every field moment. Version 0.10.0 adds eleven stage-linked crop prompts, five method-qualified Punjab threshold records, lower-capital postharvest/residue comparisons, a named Multan mango field trial, and a documented FAO maize scouting case. Values without full sample protocols remain monitoring references, never automatic treatment triggers. Version 0.11.0 adds a current Punjab soil/water testing directory, soil-conditioned potato/onion/citrus/maize field moments, a method-specific potato salinity reference, more actionable newborn-calf intake records, and a dynamic Punjab vaccine-notice lookup without hardcoded doses or dates. Version 0.12.0 adds newborn lamb/kid checks, locally grounded diarrhea and PPR triage, a low-cost silage dry-matter measurement prompt, and a corrected two-trial Pakistan creep-feeding evidence story with design, health, labor and historic cost caveats. The same release adds a Pakistan-calibrated calf water/starter/growth-record prompt that exposes source timing differences rather than making them universal. Version 0.13.0 adds the user-supplied ACIAR Pakistan salinity handbook and tree impact report as page-labelled searchable sources, a selectable salt-affected-land guide, current southern-Indus salinity research, a South Punjab cotton field-comparison prompt with design limits, and saltbush site/feed safeguards for goats and sheep. Version 0.14.0 adds ten source-linked stage guides and ten field moments for winter vegetables, oilseeds and forages; preserves a Faisalabad lucerne yield-quality trial and a Rawalpindi sorghum HCN trial with site, stage and transfer limits; and tightens Farm Intelligence citations so crop/domain cards link only to relevant evidence. Version 0.15.0 adds event-anchored livestock schedules for calves, dairy, goats, sheep and poultry; sourced gestation date windows; explicit transfer limits; species-aware weather checks; and Market Prices-linked liveweight target scenarios. These data-only schedules and prompts can be expanded without changing retrieval or calendar code. Version 0.16.0 adds source-scoped climate profiles, a South Punjab Bahawalpur wheat sowing-date trial, and a Pothwar wheat thermal-time reference. Climate history is separated from forecasts; modeled reanalysis is descriptive, thermal models stay region-bound, and missing crop/region evidence must remain visibly missing. Version 0.18.0 adds source-bounded climate sowing-window profiles, historical hazard-frequency and multi-model near-future comparisons, plus exact Market Prices keys for livestock feed ingredients and fattening stock purchase costs. Version 0.19.0 completes crop-specific stage guides for all 33 named crop species, separates previously compressed reproductive and harvest phases into field-observable stages, distinguishes dual-use crop endpoints, and labels stage day anchors as planning prompts rather than validated local calendars. The ambiguous oilseed placeholder remains unscheduled until a species is selected. Version 0.20.0 completes separate post-harvest stages for rice, maize, canola, mustard, sunflower, chickpea, mungbean and wheat; adds 18 source-linked crop-stage field moments; replaces 234 generic stage objectives and 230 stage micro-actions with crop- and phase-specific field decisions; and preserves local limits on buyer/storage targets, cultivar timing and expected benefits. Version 0.21.0 (2026-12-08) expands wheat only: 34 new Pakistan-focused sources (sowing date, irrigation, rust, weeds, nutrients, heat, lodging, seed, storage, climate), 28 source claims, 17 stage-linked field moments, 3 trial or survey cases, 5 reference baselines, a cotton-wheat sowing-date playbook, rust notes by variety, a stage-based irrigation reference, a populated no-go list and an explicit cross-check of the legacy wheat calendar. Legacy calendar numbers are kept and flagged, not silently replaced, except the harvest moisture target (14% to 12% for storage). Version 0.22.1 (2026-12-09) corrects wheat stage timing and moment scoping after testing against the app engine: field-guide harvest and post-harvest anchors moved from days 115/118 to 135/138 (grain fill now days 96-135, matching 135-155 days to maturity in the 2026 Multan trial and the template duration of 130-160), the fallback engine stage bands were aligned, and sowing-date and seed-treatment prompts no longer appear after sowing has started. The original values are kept as legacy_start_day and legacy_engine_stages. Version 0.23.2 (2026-12-11) expands cotton only: 61 new sources, Pakistan first (sowing date, seed rate, nursery, water, salinity, nutrients, weeds, leaf curl, bollworm, heat, picking quality, storage, the cotton-then-wheat link and the 2025-26 season), 61 source claims, 22 stage-linked field moments, 5 cases, a Punjab pink bollworm threshold record, 17 known gaps, sowing windows, a duration range, harvest rules, a no-go list, variety reports and a 13-item cross-check of the legacy cotton numbers. Legacy values are kept and flagged, not silently replaced; the guide gets a peak-pick stage at day 140 and crop-close moves from day 130 to 170 (original kept as legacy_start_day), and the crop cycle is updated: stage bands aligned to the guide with the originals kept in legacy_engine_stages, plus 15 reference tasks (irrigation windows, nitrogen and soil-test checkpoints, weeding, gap filling, picking). No pesticide product names, spray or foliar doses or rupee values were added. Version 0.24.0 (2026-12-15) adds a sourced cotton variety table (official Punjab rows, newer CCRI approvals, triple-gene herbicide-tolerant lines and unverified farmer-reported lines), early, main and late cotton cycle profiles with insect watch-lists, and nine cotton prompts scoped by profile, seed source, herbicide-tolerance and bollworm evidence. Stage-day shifts by sowing date stay empty until a source supports them. The 0.24.0 release also merges a second, parallel cotton expansion (also labelled 0.23.7): extra variety, salinity, cold-stress and heat-tolerance sources, research and news findings on variety rows, a nursery-transplant establishment option with one transplanting task, seed-germination and variety strip-comparison prompts, and a boll-set heat screen beside flowering. Records both lines shared are stored once; pages both lines filed separately are one source, and each variety has one row. Version 0.25.0 (2026-12-17) adds source-reviewed, region-qualified farmer cases and crop-stage prompts across maize, chickpea, tomato, potato, sugarcane, sesame, citrus, onion, mungbean, canola, cucumber, cabbage, carrot and wheat. It records success, failure, market risk, useful comparison and Punjabi harvest humor with evidence limits. Field-guide stage anchors now backstop cycle views where no region-matched duration calendar exists; missing maturity remains unknown and estimates stay qualified. Version 0.26.0 expands crop evidence beyond the wheat, rice and cotton flagships with reviewed Pakistan and region-qualified cases for mustard, beetroot, bitter gourd, cauliflower, chilli, muskmelon, lettuce, mango, turmeric, garlic, lucerne, blackgram, sorghum, linseed and sunflower. It adds a documented Chakwal melon calendar and Pakistan fodder traditions with explicit limits; rejects an unsupported fixed melon spray interval; and records conflicting cauliflower abstract figures, trial design and programme funding so they cannot become unqualified prescriptions. Version 0.27.0 adds Rahim Yar Khan farmer-interview evidence about ineffective cotton treatments, a bounded Vehari smallholder pumpkin case, the official South Punjab pumpkin estimate, and a peer-reviewed Lodhran record of crop-season phrases. It turns only the first-hand failures and crop-planning risks into measured field checks; a project-reported neem remedy and promotional video yield claims are explicitly withheld from advice. Version 0.34.0 adds source-reviewed South Punjab soybean-intercrop evidence for cotton, maize and sugarcane, a Muzaffargarh onion–tomato farmer survey, and a Karor sesame field comparison; keeps trial and survey limits visible; exposes verified cross-region evidence with provenance instead of hiding it behind region filters; removes advice links to unreliable OCR sources and unsupported crop heat cutoffs; and fixes story-result display when the card itself has an empty effects list. Version 0.35.0 adds sourced India field thresholds for linseed budfly and garlic purple blotch, and a Utah alfalfa-weevil terminal-damage scouting indicator; separates disease incidence from severity, labels cross-region scope, and corrects a scouting indicator that was previously framed as a treatment threshold. Version 0.36.0 adds source-reviewed mungbean and blackgram farmer demonstrations, a replicated Indian mustard residue/rotation trial, and ICAR saline-groundwater farmer-field records across mustard, beetroot, cauliflower, onion and sorghum. The new cards show comparative basis, historical economics and soil/water trade-offs; prior farmer-story comparison wording is corrected to reflect reported comparators accurately. Version 0.37.0 connects previously collected Punjab wheat nutrient, weed-resistance, cotton-relay and storage evidence; the Bahawalpur saline-cotton sowing comparison; and Pakistani rice mixed direct-seeding, AWD-depth, Multan zinc, harvest-quality and disease-survey results to crop-stage stories and decision prompts. Positive and negative outcomes, source geography, measurement basis and transfer limits remain visible.",
     "scope": "Multi-region structured knowledge with detailed South Punjab/Pakistan priority; India research is included as region-bound reference evidence, not transplanted operational advice. The package is a source-backed decision library, not a complete local prescription or live price feed.",
     "unit_policy": "Every quantity has an agronomic unit. No currency is present. Do not infer that a quantity is money from its unit label.",
     "global_salinity_threshold_basis": "global-ec-* entries reproduce crop thresholds from the saturated-paste ECe table in UC ANR Publication 8550 (2015), citing Ayers and Westcott (1985). The table describes ECe levels associated with yield loss; these are historical global references, not local yield guarantees, irrigation-water EC limits, or treatment rates.",
@@ -19473,7 +19473,7 @@
       "geography": "Operational research farmer fields in Uttar Pradesh and Rajasthan, India; specific crop-row villages are not consistently cross-linked in the tables",
       "type": "institutional_multi_crop_farmer_field_report",
       "published": "2019 annual report",
-    "url": "https://cssri.res.in/PSSU/Publications/AICRP/8.%20AICRP%20SASUSW%20Annual%20Report%202019.pdf",
+      "url": "https://cssri.res.in/PSSU/Publications/AICRP/8.%20AICRP%20SASUSW%20Annual%20Report%202019.pdf",
       "accessed": "2026-12-17",
       "evidence": "B1",
       "status": "reviewed_reference",
@@ -64186,6 +64186,399 @@
           "not_a_forecast": true
         }
       ]
+    },
+    {
+      "id": "wheat-case-punjab-farmer-field-npk-economics-2019-23",
+      "crop_id": "wheat",
+      "stage_ids": [
+        "pre-sow",
+        "sowing",
+        "tillering"
+      ],
+      "region_ids": [
+        "PK-PB"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "story_type": "peer_reviewed_multi_location_farmer_field_trial",
+      "evidence_grade": "B1",
+      "verification_status": "source_reviewed_56_trials_four_seasons",
+      "title": "Punjab wheat nutrient trials: soil zone and current prices changed the economic mix",
+      "story": "An Agrivet report summarized 56 farmer-field trials across four seasons (2019–20 to 2022–23) in Punjab rice–wheat and central mixed-cropping zones. Its economic analysis placed the optimum near 160 kg N and 114 kg P₂O₅/ha in both zones, while K₂O differed: about 30 kg/ha in the central zone and 60 kg/ha in the rice–wheat zone. In the trial design, phosphorus and potassium were applied at sowing and nitrogen was split. These are study-era economic optima from two Punjab zones, not a universal fertilizer prescription or a South Punjab field result.",
+      "lesson": "Use the zone result as a comparison point, then base the field budget on a soil test, current fertilizer prices, expected grain price and a measured strip response.",
+      "discussion_question": "Which nutrient changed the net margin on your field after soil test and current input cost?",
+      "source_ids": [
+        "punjab-npk-economics-wheat-agrivet"
+      ],
+      "status": "active_reference",
+      "domain_id": null,
+      "measured_effects": [
+        {
+          "value": "About 160 kg N and 114 kg P₂O₅/ha in both zones; K₂O about 30 kg/ha in central mixed cropping and 60 kg/ha in rice–wheat",
+          "unit": "reported economic-optimum nutrient rates",
+          "context": "56 farmer-field trials over four seasons, 2019–20 to 2022–23, across Punjab rice–wheat and central mixed-cropping zones. The study design split N between sowing and first irrigation.",
+          "comparison": "Economic analysis across tested nutrient rates and two cropping zones; not one rate tested on every Punjab soil or a current-price budget.",
+          "not_a_forecast": true
+        }
+      ]
+    },
+    {
+      "id": "wheat-case-pakistan-farmer-survey-herbicide-resistance-signals",
+      "crop_id": "wheat",
+      "stage_ids": [
+        "early-growth",
+        "tillering"
+      ],
+      "region_ids": [
+        "PK"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "story_type": "peer_reviewed_four_province_farmer_survey",
+      "evidence_grade": "A2",
+      "verification_status": "source_reviewed_300_farmer_survey_not_lab_confirmed",
+      "title": "Wheat farmers across Pakistan named canary grass and wild oat as costly weeds",
+      "story": "A 2015–17 survey of 300 wheat farmers across Punjab, Sindh, Khyber Pakhtunkhwa and Balochistan found 96% named Phalaris minor (little-seed canary grass) among the most important annual weeds and 94% named wild oat. In Punjab, 42% of respondents named P. minor as the most severe weed. Farmers also reported suspected resistance after five to seven or more years of repeated grass-herbicide use. Those resistance reports were not confirmed with laboratory testing; survey responses show where to investigate, not proof that every surviving patch is resistant.",
+      "lesson": "Map weed species and patches, keep a field-by-field spray history, and check timing and application conditions before deciding resistance is the cause.",
+      "discussion_question": "Which weed survives in which field zones, and what herbicide groups have been used there over the last several seasons?",
+      "source_ids": [
+        "hashim-herbicide-resistant-weeds-pakistan-2019"
+      ],
+      "status": "active_reference",
+      "domain_id": null,
+      "measured_effects": [
+        {
+          "value": "96% named Phalaris minor and 94% wild oat as important annual wheat weeds; 42% of Punjab respondents named P. minor the most severe weed",
+          "unit": "farmer survey responses",
+          "context": "Questionnaire of 300 wheat farmers in four provinces during 2015–17.",
+          "comparison": "Reported weed importance in a questionnaire; not measured field prevalence or yield loss.",
+          "not_a_forecast": true
+        },
+        {
+          "value": "Suspected herbicide resistance was reported on fields with about 5–7 or more years of repeated use",
+          "unit": "farmer-reported duration signal",
+          "context": "Survey responses across Pakistan; the paper did not lab-confirm resistance in the reported fields.",
+          "comparison": "Farmer suspicion across herbicide-use histories; not a diagnostic threshold or proof of resistant biotypes.",
+          "not_a_forecast": true
+        }
+      ]
+    },
+    {
+      "id": "wheat-case-punjab-cotton-relay-wheat-system-trial",
+      "crop_id": "wheat",
+      "stage_ids": [
+        "pre-sow",
+        "sowing"
+      ],
+      "region_ids": [
+        "PK-PB"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "story_type": "peer_reviewed_two_year_field_experiment",
+      "evidence_grade": "B1",
+      "verification_status": "source_reviewed_abstract_has_no_effect_size",
+      "title": "Relay wheat into standing cotton: the system result needs a local strip check",
+      "story": "A two-season Punjab study (2012–13 and 2013–14) compared wheat relay-broadcast into standing cotton on 7 November with wheat sown after cotton sticks were removed or incorporated on 7 November, and a later 15 December sowing after cotton. The paper’s abstract concluded that relay sowing improved soil physical conditions and cotton–wheat system profitability, but the accessible summary does not give an effect size. It is a useful option to discuss when late cotton picking delays wheat, not a promise that relaying will fit every cultivar, machine, field or cotton harvest.",
+      "lesson": "Compare the full sequence: cotton bolls still to pick, wheat stand and yield, labor, residue handling, water and current sale prices.",
+      "discussion_question": "What would an early wheat strip gain or cost if cotton picking is still under way?",
+      "source_ids": [
+        "agris-relay-wheat-cotton-2018"
+      ],
+      "status": "active_reference",
+      "domain_id": null,
+      "measured_effects": [
+        {
+          "value": "The study concluded that relay sowing improved soil physical environment and cotton–wheat system profitability; no numerical effect size is available in the indexed abstract.",
+          "unit": "qualitative two-season study conclusion",
+          "context": "Punjab field experiment in 2012–13 and 2013–14; compared 7 November relay sowing, 7 November sowing after cotton-stick management, and 15 December sowing after cotton.",
+          "comparison": "Three establishment/timing systems were compared; the indexed source summary gives no yield, margin, uncertainty or cultivar-specific effect size.",
+          "not_a_forecast": true
+        }
+      ]
+    },
+    {
+      "id": "wheat-case-pakistan-storage-moisture-and-covered-loss-review",
+      "crop_id": "wheat",
+      "stage_ids": [
+        "harvest",
+        "postharvest"
+      ],
+      "region_ids": [
+        "PK"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "story_type": "technical_sector_review",
+      "evidence_grade": "A2",
+      "verification_status": "source_reviewed_fao_pakistan_storage_review",
+      "title": "Pakistan wheat storage review: grain moisture and storage type shaped losses",
+      "story": "FAO’s Pakistan wheat-sector review says procurement wheat is usually held at or below about 10% moisture and cites average annual covered-storage losses near 2.5%, with a wide range across storage types. It also describes khapra beetle as widespread but sporadic and more problematic in humid, high-moisture grain. These are sector-level observations, not a household-store loss forecast; the practical lesson is to measure grain moisture and inspect the actual store.",
+      "lesson": "Measure moisture before bagging, keep lots separate and dry, and inspect bags and store surfaces regularly through the humid season.",
+      "discussion_question": "What is the measured moisture of each lot, and which store conditions could change its risk over the next month?",
+      "source_ids": [
+        "fao-pakistan-wheat-storage-review"
+      ],
+      "status": "active_reference",
+      "domain_id": null,
+      "measured_effects": [
+        {
+          "value": "Procurement wheat is usually held at or below about 10% moisture; average covered-storage loss was reported near 2.5% per year",
+          "unit": "sector-level storage context",
+          "context": "FAO Pakistan wheat-sector review; loss rates vary widely by storage type and grain condition.",
+          "comparison": "Procurement stocks and covered storage across the sector; not a small-farm forecast or a single-store experiment.",
+          "not_a_forecast": true
+        },
+        {
+          "value": "Khapra beetle was described as widespread but sporadic and worse in humid, high-moisture grain",
+          "unit": "storage-pest context",
+          "context": "Pakistan wheat storage review.",
+          "comparison": "Review summary of occurrence and conditions; not a field-specific infestation probability.",
+          "not_a_forecast": true
+        }
+      ]
+    },
+    {
+      "id": "cotton-case-parc-bahawalpur-saline-sowing-methods",
+      "crop_id": "cotton",
+      "stage_ids": [
+        "pre-sow"
+      ],
+      "region_ids": [
+        "PK-PB-SP"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "story_type": "official_report_single_farmer_field_comparison",
+      "evidence_grade": "C1",
+      "verification_status": "source_reviewed_reported_result_design_details_missing",
+      "title": "Bahawalpur saline-cotton comparison: three sowing methods, one field report",
+      "story": "PARC’s 2023–24 annual report records a cotton sowing-technique evaluation on saline soil at a farmer field near Bahawalpur under the ASSIB project. It reports 1,803 kg/ha for flatbed ridges, 1,476 kg/ha for drill sowing and 1,025 kg/ha for broadcasting. The cited passage does not give the cultivar, soil measurements, replication, variation or costs, so it cannot show statistical certainty, profitability or that the method caused the yield ranking. Keep the comparison visible as a nearby trial lead and measure a small matched strip before changing the whole field.",
+      "lesson": "Test the methods against the field’s actual salinity, leveling, seed quality, water, labor and hire cost; compare net return as well as yield.",
+      "discussion_question": "Which sowing method gave the best stand and net return after labor, water and operation cost on this saline field?",
+      "source_ids": [
+        "parc-cotton-saline-sowing-2023-24"
+      ],
+      "status": "active_reference",
+      "domain_id": null,
+      "measured_effects": [
+        {
+          "value": "1,803 kg/ha flatbed ridges; 1,476 kg/ha drill sowing; 1,025 kg/ha broadcasting",
+          "unit": "reported cotton yield",
+          "context": "PARC annual report 2023–24; one farmer-field comparison near Bahawalpur on saline soil under ASSIB. Cultivar, soil test, trial design, variation and cost details are not in the cited passage.",
+          "comparison": "Three reported sowing methods in the report; incomplete design information prevents a causal, statistical or profitability claim.",
+          "not_a_forecast": true
+        }
+      ]
+    },
+    {
+      "id": "rice-case-pakistan-direct-seeding-mixed-field-results",
+      "crop_id": "rice",
+      "stage_ids": [
+        "establish",
+        "tillering"
+      ],
+      "region_ids": [
+        "PK"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "story_type": "pakistan_multi_source_direct_seeding_comparison",
+      "evidence_grade": "B1",
+      "verification_status": "source_reviewed_positive_and_negative_trials_kept_together",
+      "title": "Pakistani direct-seeded rice trials: good average results still included failures",
+      "story": "In 20 central-Punjab farmer-field demonstrations, direct-seeded Super Basmati averaged 4.20 t/ha versus 3.65 t/ha for transplanting (+16.6%) and used about 15% less water. Direct seeding still lost to transplanting at two sites: one had a weak stand associated with dropped paddy from the previous crop, and another had heavy rain after sowing and skipped pre-emergence weed control. A separate Pakistan trial also reported lower direct-seeded yield than transplanting, attributing it to fewer productive tillers and grains; its indexed summary does not give the yield difference. The studies point to establishment and weed control as decision checks, not a guaranteed ranking of methods.",
+      "lesson": "Before committing a whole field, compare a small direct-seeded strip with the usual transplanted block and record stand, weed timing, rainfall, water, labor, yield and grain quality.",
+      "discussion_question": "What stand count, early weed plan and rain contingency would need to be in place for direct seeding to compete on this field?",
+      "source_ids": [
+        "rri-dsr-demonstrations-sja-2020",
+        "pakistan-dsr-vs-transplant-2022"
+      ],
+      "status": "active_reference",
+      "domain_id": null,
+      "measured_effects": [
+        {
+          "value": "4.20 vs 3.65 t/ha average paddy yield (+16.6%); about 15% lower water use",
+          "unit": "20 farmer-field direct-seeding demonstrations",
+          "context": "Super Basmati in five Punjab districts, sown by tractor drill on laser-levelled dry soil in June 2017.",
+          "comparison": "Direct seeding vs transplanting across 20 demonstrations; DSR lost at 2 sites, so the mean does not describe every field.",
+          "not_a_forecast": true
+        },
+        {
+          "value": "Direct-seeded yield was lower than transplanted rice; fewer productive tillers and grains were reported",
+          "unit": "qualitative Pakistan field-trial result; effect size not given in the indexed summary",
+          "context": "A separate Pakistan trial of direct dry-seeding/seed priming and conventional cultivation.",
+          "comparison": "Direct seeding vs conventional transplanting in one reported study; no numerical difference or full site/design detail is available in the indexed summary.",
+          "not_a_forecast": true
+        },
+        {
+          "value": "Two of 20 farmer demonstrations had lower DSR yield: a weak stand linked to dropped paddy and a heavy-rain case where pre-emergence weed control was skipped",
+          "unit": "site-specific failure observations",
+          "context": "Same 2017 Punjab demonstration set; site conditions and management differed.",
+          "comparison": "Within-demonstration site outcomes; not an estimate of the frequency of failure across Pakistan.",
+          "not_a_forecast": true
+        }
+      ]
+    },
+    {
+      "id": "rice-case-kala-shah-kaku-awd-depth-yield-tradeoff",
+      "crop_id": "rice",
+      "stage_ids": [
+        "tillering",
+        "panicle-initiation"
+      ],
+      "region_ids": [
+        "PK-PB-CP"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "story_type": "peer_reviewed_two_season_four_variety_field_trial",
+      "evidence_grade": "A2",
+      "verification_status": "source_reviewed_depth_response_and_water_saving",
+      "title": "Kala Shah Kaku basmati trial: 15 cm AWD held yield; deeper drying did not",
+      "story": "A two-season Kala Shah Kaku trial with four basmati varieties reported 4.61 t/ha when fields were re-flooded as water fell 15 cm below the surface, versus 4.51 t/ha under continuous flooding, with about 37% less water. At 20 cm and 25 cm below the surface, yield fell to 3.01 and 2.58 t/ha, and broken rice increased. The study kept fields ponded from a week before to a week after flowering. This local comparison supports checking the water depth and flowering window; it does not mean every soil, variety or canal schedule can use the same threshold.",
+      "lesson": "If trying safe alternate wetting and drying, use a measured tube and small strip, and protect the flowering period; compare paddy yield and broken grain.",
+      "discussion_question": "How deep did the water fall, and what did the field yield and milling sample show at each depth?",
+      "source_ids": [
+        "rri-ksk-awd-basmati-sja-2025"
+      ],
+      "status": "active_reference",
+      "domain_id": null,
+      "measured_effects": [
+        {
+          "value": "4.61 vs 4.51 t/ha at 15 cm below-surface re-flooding vs continuous flooding; about 37% less water",
+          "unit": "two-season average paddy yield and reported water saving",
+          "context": "Four basmati varieties at Kala Shah Kaku in 2016–17; field kept ponded for one week before through one week after flowering.",
+          "comparison": "15 cm AWD vs continuous ponding in that study; local soil, tube installation, water control and flowering safeguards matter.",
+          "not_a_forecast": true
+        },
+        {
+          "value": "3.01 t/ha at 20 cm and 2.58 t/ha at 25 cm; broken rice also increased",
+          "unit": "reported paddy yield and grain-quality response",
+          "context": "Same two-season, four-variety Kala Shah Kaku trial.",
+          "comparison": "Deeper AWD treatments vs continuous flooding; do not interpret as a universal depth response for every field.",
+          "not_a_forecast": true
+        }
+      ]
+    },
+    {
+      "id": "rice-case-multan-zinc-response-farmer-field",
+      "crop_id": "rice",
+      "stage_ids": [
+        "tillering",
+        "panicle-initiation"
+      ],
+      "region_ids": [
+        "PK-PB-SP"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "story_type": "peer_reviewed_multi_site_field_trial_south_punjab_result",
+      "evidence_grade": "A2",
+      "verification_status": "source_reviewed_multisite_trial_with_multan_farmer_field",
+      "title": "Multan rice–wheat field: zinc response was measured alongside flooding and split nitrogen",
+      "story": "A multi-site rice–wheat study included a Multan farmer field where Super Basmati yielded 3.98 t/ha without zinc. The tested zinc-coated urea treatment raised yield by about 13%, and a zinc-sulphate treatment also exceeded the no-zinc control. The Multan field stayed flooded after its first week, with nitrogen split at tillering and panicle initiation. The result is useful local evidence for checking zinc status and comparing a treatment strip; it does not show that every pale or bronzed rice field needs zinc or that the same response will repeat.",
+      "lesson": "Separate zinc deficiency from salinity, iron stress and root problems; verify the diagnosis and compare treated and untreated strips under the same water and nitrogen plan.",
+      "discussion_question": "Was the symptom confirmed as zinc deficiency, and what did an untreated comparison strip yield?",
+      "source_ids": [
+        "shah-multan-zinc-rice-plos-2023"
+      ],
+      "status": "active_reference",
+      "domain_id": null,
+      "measured_effects": [
+        {
+          "value": "3.98 t/ha without zinc; tested zinc-coated urea increased Multan-field yield by about 13%; zinc sulphate also exceeded the control",
+          "unit": "Super Basmati paddy yield response",
+          "context": "One Multan farmer field within a study across Multan, Faisalabad, Sahiwal and Lahore; flooded after the first week, nitrogen split at tillering and panicle initiation.",
+          "comparison": "Zinc treatments vs no-zinc control at the Multan field; do not assume the same response without diagnosing soil and crop condition.",
+          "not_a_forecast": true
+        }
+      ]
+    },
+    {
+      "id": "rice-case-southeast-asia-harvest-date-and-head-rice",
+      "crop_id": "rice",
+      "stage_ids": [
+        "ripening",
+        "harvest"
+      ],
+      "region_ids": [
+        "global"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "story_type": "international_peer_reviewed_harvest_quality_trial_summary",
+      "evidence_grade": "B1",
+      "verification_status": "source_reviewed_southeast_asia_harvest_timing",
+      "title": "Southeast Asian rice study: delaying harvest past peak maturity reduced head rice",
+      "story": "A Southeast Asian harvest study summary reported the highest head-rice recovery around 25 days after flowering, with recovery falling when harvest was delayed to 30–35 days. Morning-only sun drying with stirring retained more whole grain than all-day sun drying. This is a useful quality question for local harvest planning, not a replacement for the crop’s grain moisture, shattering, variety and weather checks; the study’s calendar and drying conditions may not match Punjab.",
+      "lesson": "Track days after flowering, grain moisture, shattering and milling recovery together; compare drying lots rather than copying a calendar date.",
+      "discussion_question": "At what flowering-to-harvest interval did your lot give the best head-rice recovery and lowest shattering?",
+      "source_ids": [
+        "harvest-timing-head-rice-2019"
+      ],
+      "status": "active_reference",
+      "domain_id": null,
+      "measured_effects": [
+        {
+          "value": "Head-rice recovery was usually highest near 25 days after flowering and declined with delay to 30–35 days; morning-only drying with stirring retained more whole grain than all-day sun drying",
+          "unit": "reported harvest-timing and drying-quality response",
+          "context": "Study summary from Southeast Asia; cultivar, weather and milling conditions differ from Pakistani basmati supply chains.",
+          "comparison": "Harvest intervals and drying methods in the source study; no Pakistan cultivar-specific effect size is stated in the indexed summary.",
+          "not_a_forecast": true
+        }
+      ]
+    },
+    {
+      "id": "rice-case-pakistan-false-smut-and-bacterial-blight-surveys",
+      "crop_id": "rice",
+      "stage_ids": [
+        "booting",
+        "heading"
+      ],
+      "region_ids": [
+        "PK"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "story_type": "pakistan_disease_survey_and_review",
+      "evidence_grade": "B1",
+      "verification_status": "source_reviewed_disease_incidence_not_action_threshold",
+      "title": "Pakistan rice disease reports: false smut and bacterial blight figures are scouting context, not thresholds",
+      "story": "A southern Sindh survey reported false-smut incidence of 24–46%. A separate Pakistan review reported bacterial leaf blight prevalence up to 55% in Gujranwala and 30–55% in the Kallar belt, with humidity and excess nitrogen noted as risk context. These reports use different regions, diseases and measures; they do not define an action threshold or predict disease in a specific field. At booting and heading, use them as a reminder to scout and diagnose rather than treating from a regional percentage.",
+      "lesson": "Record disease symptoms by field zone and crop stage, then seek a diagnosis before changing nitrogen or choosing a treatment.",
+      "discussion_question": "Which symptoms are present in this field, at what stage, and were they confirmed as false smut or bacterial blight?",
+      "source_ids": [
+        "false-smut-pakistan-surveys"
+      ],
+      "status": "active_reference",
+      "domain_id": null,
+      "measured_effects": [
+        {
+          "value": "False-smut incidence of 24–46%",
+          "unit": "survey-reported incidence range",
+          "context": "Survey in southern Sindh; the indexed summary does not provide the crop-stage sample design.",
+          "comparison": "Disease incidence in a survey; not a treatment response or field-specific forecast.",
+          "not_a_forecast": true
+        },
+        {
+          "value": "Bacterial leaf blight prevalence reported up to 55% in Gujranwala and 30–55% in the Kallar belt",
+          "unit": "review-reported disease prevalence",
+          "context": "Pakistan review summary covering separate Punjab locations; survey years and denominators are not given in the indexed extract.",
+          "comparison": "Reported prevalence across separate areas; not directly comparable to the Sindh false-smut incidence range or an action threshold.",
+          "not_a_forecast": true
+        }
+      ]
     }
   ],
   "field_moments": [
@@ -66050,7 +66443,7 @@
         "icar-awd-rice-annual-report-2023-24",
         "rri-ksk-awd-basmati-sja-2025"
       ],
-      "story_id": null,
+      "story_id": "rice-case-kala-shah-kaku-awd-depth-yield-tradeoff",
       "status": "active_reference",
       "price_keys": [
         "input.water.irrigation",
@@ -67798,7 +68191,7 @@
         "punjab-ssri-salinity-overview",
         "punjab-soil-water-services"
       ],
-      "story_id": null,
+      "story_id": "cotton-case-parc-bahawalpur-saline-sowing-methods",
       "status": "active_reference",
       "price_keys": [
         "input.seed.cotton",
@@ -69966,7 +70359,7 @@
         "pakera-first-irrigation-2026-12",
         "nazir-late-sown-nitrogen-timing-2000"
       ],
-      "story_id": null,
+      "story_id": "wheat-case-punjab-farmer-field-npk-economics-2019-23",
       "status": "active_reference",
       "price_keys": [
         "input.fertilizer.urea",
@@ -70094,7 +70487,7 @@
       "source_ids": [
         "hashim-herbicide-resistant-weeds-pakistan-2019"
       ],
-      "story_id": null,
+      "story_id": "wheat-case-pakistan-farmer-survey-herbicide-resistance-signals",
       "status": "active_reference",
       "price_keys": [
         "input.crop_protection.legal_product",
@@ -70551,7 +70944,7 @@
         "dawn-maintaining-wheat-supply-2023",
         "fao-grain-drying-storage-t1838"
       ],
-      "story_id": null,
+      "story_id": "wheat-case-pakistan-storage-moisture-and-covered-loss-review",
       "status": "active_reference",
       "price_keys": [
         "input.storage",
@@ -71313,17 +71706,18 @@
       "title": "Distinguish zinc deficiency from salinity or iron/root stress before adding inputs",
       "trigger": "Early tillering paddy shows bronzing, rusty spots or stunted patches.",
       "check": "Inspect leaf midribs, lower-leaf rusty flecks, standing water depth and soil ECe/pH records.",
-      "do": "Drain stagnant water briefly if root suffocation is present and verify zinc sulfate need on calcareous soils via soil/symptom confirmation.",
+      "do": "Check soil and crop symptoms across field zones, compare with the local adviser’s diagnosis, and if zinc is justified keep a matched untreated strip under the same water and nitrogen plan.",
       "avoid": "Do not keep pouring urea onto zinc-deficient or saline patches.",
-      "why": "Extra urea on zinc-deficient calcareous rice worsens bronzing and wastes fertilizer cash.",
+      "why": "A Multan farmer-field comparison reported a zinc response in Super Basmati, but bronzing can also come from salinity, iron stress or damaged roots. Confirm the cause before spending on zinc.",
       "priority": "medium",
       "evidence_grade": "B1",
       "verification_status": "source_reviewed_reference",
       "source_ids": [
         "local-advisory-rice",
-        "punjab-soil-water-services"
+        "punjab-soil-water-services",
+        "shah-multan-zinc-rice-plos-2023"
       ],
-      "story_id": null,
+      "story_id": "rice-case-multan-zinc-response-farmer-field",
       "status": "active_reference",
       "price_keys": [
         "input.fertilizer.zinc_sulphate",
@@ -81581,7 +81975,7 @@
         "rri-ksk-rice-faq-2026",
         "harvest-timing-head-rice-2019"
       ],
-      "story_id": null,
+      "story_id": "rice-case-southeast-asia-harvest-date-and-head-rice",
       "status": "active_reference",
       "price_keys": [],
       "decision_type": "observe_before_spend",
@@ -81961,7 +82355,7 @@
         "false-smut-pakistan-surveys",
         "sheath-blight-review-2022"
       ],
-      "story_id": null,
+      "story_id": "rice-case-pakistan-false-smut-and-bacterial-blight-surveys",
       "status": "active_reference",
       "price_keys": [],
       "decision_type": "observe_before_spend",
@@ -82159,16 +82553,17 @@
       "check": "Soil moisture, crusting, cracks, forecast rain, standing water.",
       "do": "Pakistani demonstrations irrigated right after sowing, again 4-5 days later, then every 3-5 days (soil saturated, not flooded) until tillering ended and every 5-7 days to maturity. Indian summaries wait about 21 days for the first irrigation, so sources differ; follow your local adviser.",
       "avoid": "Do not leave standing water on a field just after pre-emergence weed control, and do not let seedlings dry hard in the first weeks.",
-      "why": "Both a dry crust and standing water cost stand.",
+      "why": "Both a dry crust and standing water can damage the stand. Pakistan results include a higher average DSR yield in farmer demonstrations with two losing sites, and a separate trial where direct seeding yielded less; establishment and weed control changed the outcome.",
       "priority": "high",
       "evidence_grade": "A2",
       "verification_status": "source_reviewed_reference",
       "source_ids": [
         "rri-dsr-demonstrations-sja-2020",
         "parc-dsr-seed-rate-2024",
-        "pau-dsr-basmati-guidance-india"
+        "pau-dsr-basmati-guidance-india",
+        "pakistan-dsr-vs-transplant-2022"
       ],
-      "story_id": null,
+      "story_id": "rice-case-pakistan-direct-seeding-mixed-field-results",
       "status": "active_reference",
       "price_keys": [
         "input.water.irrigation"
@@ -89016,6 +89411,80 @@
         }
       },
       "measured_effects": []
+    },
+    {
+      "id": "wheat-relay-cotton-strip-before-wheat-date-slips",
+      "scope": "crop",
+      "crop_id": "wheat",
+      "domain_id": null,
+      "stage_ids": [
+        "pre-sow"
+      ],
+      "region_ids": [
+        "PK-PB"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "salinity_class_ids": [
+        "*"
+      ],
+      "sodicity_class_ids": [
+        "*"
+      ],
+      "title": "Cotton still standing? Compare relay wheat with clearing and delayed sowing",
+      "trigger": "Cotton picking is extending into the wheat sowing window and a relay option is being considered.",
+      "check": "Record open cotton bolls, cotton picking labor, wheat seed and drill availability, residue handling, soil moisture and the local sowing deadline.",
+      "do": "Keep a small, measured comparison for relay sowing versus sowing after cotton removal. Track cotton lint still picked, wheat stand and grain, labor, field work, water and system margin; ask local extension to review the establishment method first.",
+      "avoid": "Do not broadcast across the whole field or assume the two-season study has a known profit percentage; its indexed abstract gives no effect size and does not describe every local method detail.",
+      "why": "A Punjab two-season comparison concluded that relay sowing improved soil physical environment and cotton–wheat system profitability, while the local decision still depends on cotton harvest and wheat stand.",
+      "priority": "high",
+      "evidence_grade": "B1",
+      "verification_status": "source_reviewed_mixed_or_regional_reference",
+      "source_ids": [
+        "agris-relay-wheat-cotton-2018"
+      ],
+      "story_id": "wheat-case-punjab-cotton-relay-wheat-system-trial",
+      "status": "active_reference",
+      "price_keys": [
+        "input.seed.wheat",
+        "input.custom_hire.operation",
+        "input.labour.day",
+        "output.crop.wheat",
+        "output.crop.cotton"
+      ],
+      "decision_type": "small_strip_before_scale",
+      "risk_if_missed": "A single trial result can be mistaken for a guarantee; measure the crop, management and current economics on this field.",
+      "reversibility": "A small, marked comparison strip can be adjusted before the next crop cycle.",
+      "economic_check": "Use current local Market Prices and include labor, water, machinery, seed, crop quality and saleable yield.",
+      "quality_screen": {
+        "reliable": {
+          "status": "source_reviewed",
+          "note": "The cited source is already in the reviewed local knowledge library; its design limits remain attached."
+        },
+        "relevant": {
+          "status": "regional_comparison",
+          "note": "The source region is shown. Match cultivar, soil, water, weather, field work and season before adapting it."
+        },
+        "cost_saving": {
+          "status": "measure_current_net_return",
+          "note": "Historical or cross-field results are not current farm savings; compare present prices and all costs."
+        },
+        "real_or_actual": {
+          "status": "reported_field_or_survey_result",
+          "note": "This card repeats the linked source result and its limitations; it is not a yield forecast or treatment prescription."
+        }
+      },
+      "measured_effects": [
+        {
+          "value": "The study concluded that relay sowing improved soil physical environment and cotton–wheat system profitability; no numerical effect size is available in the indexed abstract.",
+          "unit": "qualitative two-season study conclusion",
+          "context": "Punjab field experiment in 2012–13 and 2013–14; compared 7 November relay sowing, 7 November sowing after cotton-stick management, and 15 December sowing after cotton.",
+          "comparison": "Three establishment/timing systems were compared; the indexed source summary gives no yield, margin, uncertainty or cultivar-specific effect size.",
+          "not_a_forecast": true
+        }
+      ],
+      "general_practice_steps": []
     }
   ],
   "livestock_lifecycle_templates": [
