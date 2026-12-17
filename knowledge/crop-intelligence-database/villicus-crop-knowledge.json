@@ -2,9 +2,9 @@
   "schema_version": "1.8.0",
   "dataset": {
     "id": "villicus-crop-knowledge",
-    "version": "0.35.0",
+    "version": "0.36.0",
     "published_at": "2026-12-17",
-    "purpose": "Versioned, searchable crop and farm-production knowledge with source-text preservation, provenance, review status, soil context, and calendar inputs for Villicus Farm Intelligence. Version 0.3.0 adds source-reviewed economic, soil, IPM, livestock and postharvest decision guides for every catalog crop and production domain. Version 0.4.0 adds source- and region-specific thresholds, evidence-backed low-capital playbooks, a retrieval/display contract, a Local Market price-key contract, and reusable lessons from both preserved Taunsa plans. Version 0.6.0 adds staged farmer field guides for the supplied crop advisories and production enterprises, with explicit do/avoid cues, overlooked checks, source links, and field-correctable calendar prompts. Version 0.7.0 adds independent texture/salinity/sodicity axes, sourced stage-triggered field moments, farmer story provenance, and a cacheable data-only update path. Version 0.8.0 adds primary-source-checked farmer cases from Pakistan, India and Ethiopia; source-limited wheat field prompts for water, weed resistance, nutrient diagnosis, heat and harvest; and exact Market Prices keys for variable wheat straw and soil-test costs. Version 0.9.0 adds stage-triggered field moments for smallholder livestock, poultry, silage and preservation; shared goat/sheep evidence, Pakistan field/program comparisons, rice water-management research, and four explicit evidence/economics checks on every field moment. Version 0.10.0 adds eleven stage-linked crop prompts, five method-qualified Punjab threshold records, lower-capital postharvest/residue comparisons, a named Multan mango field trial, and a documented FAO maize scouting case. Values without full sample protocols remain monitoring references, never automatic treatment triggers. Version 0.11.0 adds a current Punjab soil/water testing directory, soil-conditioned potato/onion/citrus/maize field moments, a method-specific potato salinity reference, more actionable newborn-calf intake records, and a dynamic Punjab vaccine-notice lookup without hardcoded doses or dates. Version 0.12.0 adds newborn lamb/kid checks, locally grounded diarrhea and PPR triage, a low-cost silage dry-matter measurement prompt, and a corrected two-trial Pakistan creep-feeding evidence story with design, health, labor and historic cost caveats. The same release adds a Pakistan-calibrated calf water/starter/growth-record prompt that exposes source timing differences rather than making them universal. Version 0.13.0 adds the user-supplied ACIAR Pakistan salinity handbook and tree impact report as page-labelled searchable sources, a selectable salt-affected-land guide, current southern-Indus salinity research, a South Punjab cotton field-comparison prompt with design limits, and saltbush site/feed safeguards for goats and sheep. Version 0.14.0 adds ten source-linked stage guides and ten field moments for winter vegetables, oilseeds and forages; preserves a Faisalabad lucerne yield-quality trial and a Rawalpindi sorghum HCN trial with site, stage and transfer limits; and tightens Farm Intelligence citations so crop/domain cards link only to relevant evidence. Version 0.15.0 adds event-anchored livestock schedules for calves, dairy, goats, sheep and poultry; sourced gestation date windows; explicit transfer limits; species-aware weather checks; and Market Prices-linked liveweight target scenarios. These data-only schedules and prompts can be expanded without changing retrieval or calendar code. Version 0.16.0 adds source-scoped climate profiles, a South Punjab Bahawalpur wheat sowing-date trial, and a Pothwar wheat thermal-time reference. Climate history is separated from forecasts; modeled reanalysis is descriptive, thermal models stay region-bound, and missing crop/region evidence must remain visibly missing. Version 0.18.0 adds source-bounded climate sowing-window profiles, historical hazard-frequency and multi-model near-future comparisons, plus exact Market Prices keys for livestock feed ingredients and fattening stock purchase costs. Version 0.19.0 completes crop-specific stage guides for all 33 named crop species, separates previously compressed reproductive and harvest phases into field-observable stages, distinguishes dual-use crop endpoints, and labels stage day anchors as planning prompts rather than validated local calendars. The ambiguous oilseed placeholder remains unscheduled until a species is selected. Version 0.20.0 completes separate post-harvest stages for rice, maize, canola, mustard, sunflower, chickpea, mungbean and wheat; adds 18 source-linked crop-stage field moments; replaces 234 generic stage objectives and 230 stage micro-actions with crop- and phase-specific field decisions; and preserves local limits on buyer/storage targets, cultivar timing and expected benefits. Version 0.21.0 (2026-12-08) expands wheat only: 34 new Pakistan-focused sources (sowing date, irrigation, rust, weeds, nutrients, heat, lodging, seed, storage, climate), 28 source claims, 17 stage-linked field moments, 3 trial or survey cases, 5 reference baselines, a cotton-wheat sowing-date playbook, rust notes by variety, a stage-based irrigation reference, a populated no-go list and an explicit cross-check of the legacy wheat calendar. Legacy calendar numbers are kept and flagged, not silently replaced, except the harvest moisture target (14% to 12% for storage). Version 0.22.1 (2026-12-09) corrects wheat stage timing and moment scoping after testing against the app engine: field-guide harvest and post-harvest anchors moved from days 115/118 to 135/138 (grain fill now days 96-135, matching 135-155 days to maturity in the 2026 Multan trial and the template duration of 130-160), the fallback engine stage bands were aligned, and sowing-date and seed-treatment prompts no longer appear after sowing has started. The original values are kept as legacy_start_day and legacy_engine_stages. Version 0.23.2 (2026-12-11) expands cotton only: 61 new sources, Pakistan first (sowing date, seed rate, nursery, water, salinity, nutrients, weeds, leaf curl, bollworm, heat, picking quality, storage, the cotton-then-wheat link and the 2025-26 season), 61 source claims, 22 stage-linked field moments, 5 cases, a Punjab pink bollworm threshold record, 17 known gaps, sowing windows, a duration range, harvest rules, a no-go list, variety reports and a 13-item cross-check of the legacy cotton numbers. Legacy values are kept and flagged, not silently replaced; the guide gets a peak-pick stage at day 140 and crop-close moves from day 130 to 170 (original kept as legacy_start_day), and the crop cycle is updated: stage bands aligned to the guide with the originals kept in legacy_engine_stages, plus 15 reference tasks (irrigation windows, nitrogen and soil-test checkpoints, weeding, gap filling, picking). No pesticide product names, spray or foliar doses or rupee values were added. Version 0.24.0 (2026-12-15) adds a sourced cotton variety table (official Punjab rows, newer CCRI approvals, triple-gene herbicide-tolerant lines and unverified farmer-reported lines), early, main and late cotton cycle profiles with insect watch-lists, and nine cotton prompts scoped by profile, seed source, herbicide-tolerance and bollworm evidence. Stage-day shifts by sowing date stay empty until a source supports them. The 0.24.0 release also merges a second, parallel cotton expansion (also labelled 0.23.7): extra variety, salinity, cold-stress and heat-tolerance sources, research and news findings on variety rows, a nursery-transplant establishment option with one transplanting task, seed-germination and variety strip-comparison prompts, and a boll-set heat screen beside flowering. Records both lines shared are stored once; pages both lines filed separately are one source, and each variety has one row. Version 0.25.0 (2026-12-17) adds source-reviewed, region-qualified farmer cases and crop-stage prompts across maize, chickpea, tomato, potato, sugarcane, sesame, citrus, onion, mungbean, canola, cucumber, cabbage, carrot and wheat. It records success, failure, market risk, useful comparison and Punjabi harvest humor with evidence limits. Field-guide stage anchors now backstop cycle views where no region-matched duration calendar exists; missing maturity remains unknown and estimates stay qualified. Version 0.26.0 expands crop evidence beyond the wheat, rice and cotton flagships with reviewed Pakistan and region-qualified cases for mustard, beetroot, bitter gourd, cauliflower, chilli, muskmelon, lettuce, mango, turmeric, garlic, lucerne, blackgram, sorghum, linseed and sunflower. It adds a documented Chakwal melon calendar and Pakistan fodder traditions with explicit limits; rejects an unsupported fixed melon spray interval; and records conflicting cauliflower abstract figures, trial design and programme funding so they cannot become unqualified prescriptions. Version 0.27.0 adds Rahim Yar Khan farmer-interview evidence about ineffective cotton treatments, a bounded Vehari smallholder pumpkin case, the official South Punjab pumpkin estimate, and a peer-reviewed Lodhran record of crop-season phrases. It turns only the first-hand failures and crop-planning risks into measured field checks; a project-reported neem remedy and promotional video yield claims are explicitly withheld from advice. Version 0.34.0 adds source-reviewed South Punjab soybean-intercrop evidence for cotton, maize and sugarcane, a Muzaffargarh onion–tomato farmer survey, and a Karor sesame field comparison; keeps trial and survey limits visible; exposes verified cross-region evidence with provenance instead of hiding it behind region filters; removes advice links to unreliable OCR sources and unsupported crop heat cutoffs; and fixes story-result display when the card itself has an empty effects list. Version 0.35.0 adds sourced India field thresholds for linseed budfly and garlic purple blotch, and a Utah alfalfa-weevil terminal-damage scouting indicator; separates disease incidence from severity, labels cross-region scope, and corrects a scouting indicator that was previously framed as a treatment threshold.",
+    "purpose": "Versioned, searchable crop and farm-production knowledge with source-text preservation, provenance, review status, soil context, and calendar inputs for Villicus Farm Intelligence. Version 0.3.0 adds source-reviewed economic, soil, IPM, livestock and postharvest decision guides for every catalog crop and production domain. Version 0.4.0 adds source- and region-specific thresholds, evidence-backed low-capital playbooks, a retrieval/display contract, a Local Market price-key contract, and reusable lessons from both preserved Taunsa plans. Version 0.6.0 adds staged farmer field guides for the supplied crop advisories and production enterprises, with explicit do/avoid cues, overlooked checks, source links, and field-correctable calendar prompts. Version 0.7.0 adds independent texture/salinity/sodicity axes, sourced stage-triggered field moments, farmer story provenance, and a cacheable data-only update path. Version 0.8.0 adds primary-source-checked farmer cases from Pakistan, India and Ethiopia; source-limited wheat field prompts for water, weed resistance, nutrient diagnosis, heat and harvest; and exact Market Prices keys for variable wheat straw and soil-test costs. Version 0.9.0 adds stage-triggered field moments for smallholder livestock, poultry, silage and preservation; shared goat/sheep evidence, Pakistan field/program comparisons, rice water-management research, and four explicit evidence/economics checks on every field moment. Version 0.10.0 adds eleven stage-linked crop prompts, five method-qualified Punjab threshold records, lower-capital postharvest/residue comparisons, a named Multan mango field trial, and a documented FAO maize scouting case. Values without full sample protocols remain monitoring references, never automatic treatment triggers. Version 0.11.0 adds a current Punjab soil/water testing directory, soil-conditioned potato/onion/citrus/maize field moments, a method-specific potato salinity reference, more actionable newborn-calf intake records, and a dynamic Punjab vaccine-notice lookup without hardcoded doses or dates. Version 0.12.0 adds newborn lamb/kid checks, locally grounded diarrhea and PPR triage, a low-cost silage dry-matter measurement prompt, and a corrected two-trial Pakistan creep-feeding evidence story with design, health, labor and historic cost caveats. The same release adds a Pakistan-calibrated calf water/starter/growth-record prompt that exposes source timing differences rather than making them universal. Version 0.13.0 adds the user-supplied ACIAR Pakistan salinity handbook and tree impact report as page-labelled searchable sources, a selectable salt-affected-land guide, current southern-Indus salinity research, a South Punjab cotton field-comparison prompt with design limits, and saltbush site/feed safeguards for goats and sheep. Version 0.14.0 adds ten source-linked stage guides and ten field moments for winter vegetables, oilseeds and forages; preserves a Faisalabad lucerne yield-quality trial and a Rawalpindi sorghum HCN trial with site, stage and transfer limits; and tightens Farm Intelligence citations so crop/domain cards link only to relevant evidence. Version 0.15.0 adds event-anchored livestock schedules for calves, dairy, goats, sheep and poultry; sourced gestation date windows; explicit transfer limits; species-aware weather checks; and Market Prices-linked liveweight target scenarios. These data-only schedules and prompts can be expanded without changing retrieval or calendar code. Version 0.16.0 adds source-scoped climate profiles, a South Punjab Bahawalpur wheat sowing-date trial, and a Pothwar wheat thermal-time reference. Climate history is separated from forecasts; modeled reanalysis is descriptive, thermal models stay region-bound, and missing crop/region evidence must remain visibly missing. Version 0.18.0 adds source-bounded climate sowing-window profiles, historical hazard-frequency and multi-model near-future comparisons, plus exact Market Prices keys for livestock feed ingredients and fattening stock purchase costs. Version 0.19.0 completes crop-specific stage guides for all 33 named crop species, separates previously compressed reproductive and harvest phases into field-observable stages, distinguishes dual-use crop endpoints, and labels stage day anchors as planning prompts rather than validated local calendars. The ambiguous oilseed placeholder remains unscheduled until a species is selected. Version 0.20.0 completes separate post-harvest stages for rice, maize, canola, mustard, sunflower, chickpea, mungbean and wheat; adds 18 source-linked crop-stage field moments; replaces 234 generic stage objectives and 230 stage micro-actions with crop- and phase-specific field decisions; and preserves local limits on buyer/storage targets, cultivar timing and expected benefits. Version 0.21.0 (2026-12-08) expands wheat only: 34 new Pakistan-focused sources (sowing date, irrigation, rust, weeds, nutrients, heat, lodging, seed, storage, climate), 28 source claims, 17 stage-linked field moments, 3 trial or survey cases, 5 reference baselines, a cotton-wheat sowing-date playbook, rust notes by variety, a stage-based irrigation reference, a populated no-go list and an explicit cross-check of the legacy wheat calendar. Legacy calendar numbers are kept and flagged, not silently replaced, except the harvest moisture target (14% to 12% for storage). Version 0.22.1 (2026-12-09) corrects wheat stage timing and moment scoping after testing against the app engine: field-guide harvest and post-harvest anchors moved from days 115/118 to 135/138 (grain fill now days 96-135, matching 135-155 days to maturity in the 2026 Multan trial and the template duration of 130-160), the fallback engine stage bands were aligned, and sowing-date and seed-treatment prompts no longer appear after sowing has started. The original values are kept as legacy_start_day and legacy_engine_stages. Version 0.23.2 (2026-12-11) expands cotton only: 61 new sources, Pakistan first (sowing date, seed rate, nursery, water, salinity, nutrients, weeds, leaf curl, bollworm, heat, picking quality, storage, the cotton-then-wheat link and the 2025-26 season), 61 source claims, 22 stage-linked field moments, 5 cases, a Punjab pink bollworm threshold record, 17 known gaps, sowing windows, a duration range, harvest rules, a no-go list, variety reports and a 13-item cross-check of the legacy cotton numbers. Legacy values are kept and flagged, not silently replaced; the guide gets a peak-pick stage at day 140 and crop-close moves from day 130 to 170 (original kept as legacy_start_day), and the crop cycle is updated: stage bands aligned to the guide with the originals kept in legacy_engine_stages, plus 15 reference tasks (irrigation windows, nitrogen and soil-test checkpoints, weeding, gap filling, picking). No pesticide product names, spray or foliar doses or rupee values were added. Version 0.24.0 (2026-12-15) adds a sourced cotton variety table (official Punjab rows, newer CCRI approvals, triple-gene herbicide-tolerant lines and unverified farmer-reported lines), early, main and late cotton cycle profiles with insect watch-lists, and nine cotton prompts scoped by profile, seed source, herbicide-tolerance and bollworm evidence. Stage-day shifts by sowing date stay empty until a source supports them. The 0.24.0 release also merges a second, parallel cotton expansion (also labelled 0.23.7): extra variety, salinity, cold-stress and heat-tolerance sources, research and news findings on variety rows, a nursery-transplant establishment option with one transplanting task, seed-germination and variety strip-comparison prompts, and a boll-set heat screen beside flowering. Records both lines shared are stored once; pages both lines filed separately are one source, and each variety has one row. Version 0.25.0 (2026-12-17) adds source-reviewed, region-qualified farmer cases and crop-stage prompts across maize, chickpea, tomato, potato, sugarcane, sesame, citrus, onion, mungbean, canola, cucumber, cabbage, carrot and wheat. It records success, failure, market risk, useful comparison and Punjabi harvest humor with evidence limits. Field-guide stage anchors now backstop cycle views where no region-matched duration calendar exists; missing maturity remains unknown and estimates stay qualified. Version 0.26.0 expands crop evidence beyond the wheat, rice and cotton flagships with reviewed Pakistan and region-qualified cases for mustard, beetroot, bitter gourd, cauliflower, chilli, muskmelon, lettuce, mango, turmeric, garlic, lucerne, blackgram, sorghum, linseed and sunflower. It adds a documented Chakwal melon calendar and Pakistan fodder traditions with explicit limits; rejects an unsupported fixed melon spray interval; and records conflicting cauliflower abstract figures, trial design and programme funding so they cannot become unqualified prescriptions. Version 0.27.0 adds Rahim Yar Khan farmer-interview evidence about ineffective cotton treatments, a bounded Vehari smallholder pumpkin case, the official South Punjab pumpkin estimate, and a peer-reviewed Lodhran record of crop-season phrases. It turns only the first-hand failures and crop-planning risks into measured field checks; a project-reported neem remedy and promotional video yield claims are explicitly withheld from advice. Version 0.34.0 adds source-reviewed South Punjab soybean-intercrop evidence for cotton, maize and sugarcane, a Muzaffargarh onion–tomato farmer survey, and a Karor sesame field comparison; keeps trial and survey limits visible; exposes verified cross-region evidence with provenance instead of hiding it behind region filters; removes advice links to unreliable OCR sources and unsupported crop heat cutoffs; and fixes story-result display when the card itself has an empty effects list. Version 0.35.0 adds sourced India field thresholds for linseed budfly and garlic purple blotch, and a Utah alfalfa-weevil terminal-damage scouting indicator; separates disease incidence from severity, labels cross-region scope, and corrects a scouting indicator that was previously framed as a treatment threshold. Version 0.36.0 adds source-reviewed mungbean and blackgram farmer demonstrations, a replicated Indian mustard residue/rotation trial, and ICAR saline-groundwater farmer-field records across mustard, beetroot, cauliflower, onion and sorghum. The new cards show comparative basis, historical economics and soil/water trade-offs; prior farmer-story comparison wording is corrected to reflect reported comparators accurately.",
     "scope": "Multi-region structured knowledge with detailed South Punjab/Pakistan priority; India research is included as region-bound reference evidence, not transplanted operational advice. The package is a source-backed decision library, not a complete local prescription or live price feed.",
     "unit_policy": "Every quantity has an agronomic unit. No currency is present. Do not infer that a quantity is money from its unit label.",
     "global_salinity_threshold_basis": "global-ec-* entries reproduce crop thresholds from the saturated-paste ECe table in UC ANR Publication 8550 (2015), citing Ayers and Westcott (1985). The table describes ECe levels associated with yield loss; these are historical global references, not local yield guarantees, irrigation-water EC limits, or treatment rates.",
@@ -19383,6 +19383,125 @@
         "India"
       ],
       "limit": "Three Rabi seasons (2008–2011), one named garlic variety and one Nashik research site. The authors called the paired 45-DAP values a threshold; this does not validate a South Punjab spray rule, product or interval."
+    },
+    {
+      "id": "mungbean-clfd-sonipat-2018-20",
+      "title": "Increasing productivity and profitability of summer mungbean through cluster frontline demonstrations in Sonipat",
+      "publisher": "Legume Research; Krishi Vigyan Kendra Sonipat, Haryana",
+      "geography": "Farmer fields in Sonipat district, Haryana, India",
+      "type": "two_year_cluster_farmer_field_demonstration",
+      "published": "2022",
+      "url": "https://arccjournals.com/journal/legume-research-an-international-journal/LR-4850",
+      "accessed": "2026-12-17",
+      "evidence": "B1",
+      "status": "reviewed_reference",
+      "funding_or_conflict_statement": "The study describes National Food Security Mission-supported cluster frontline demonstrations implemented through KVK. A separate author conflict statement was not identified in the article.",
+      "related_crops": [
+        "mungbean"
+      ],
+      "related_domains": [],
+      "topics": [
+        "mungbean",
+        "summer moong",
+        "cluster frontline demonstration",
+        "Sonipat",
+        "yield",
+        "net return",
+        "farmer fields"
+      ],
+      "limit": "150 demonstrations over 60 ha in two seasons. The package included improved practices, not a single isolated treatment. Historic Indian rupees, yields, summer water access and district conditions are not South Punjab forecasts."
+    },
+    {
+      "id": "blackgram-clfd-nellore-2020-23",
+      "title": "Impact of cluster frontline demonstrations on productivity, profitability and yield gap of blackgram in Nellore",
+      "publisher": "Asian Journal of Agricultural Extension, Economics & Sociology; KVK Nellore, ANGRAU",
+      "geography": "150 farmers in Nellore district, Andhra Pradesh, India",
+      "type": "three_year_cluster_farmer_field_demonstration",
+      "published": "2023",
+      "url": "https://doi.org/10.9734/ajaees/2023/v41i102142",
+      "accessed": "2026-12-17",
+      "evidence": "B1",
+      "status": "reviewed_reference",
+      "funding_or_conflict_statement": "The authors are affiliated with KVK Nellore. The inspected article states author contributions but no separate commercial funding or conflict declaration.",
+      "related_crops": [
+        "blackgram"
+      ],
+      "related_domains": [],
+      "topics": [
+        "blackgram",
+        "TBG-104",
+        "cluster frontline demonstration",
+        "Nellore",
+        "farmer practice",
+        "yield",
+        "economics"
+      ],
+      "limit": "Three years and 150 KVK demonstration participants. TBG-104 and an improved practice package were compared with farmer practice; the study cannot isolate the variety effect. Historic INR and Andhra Pradesh seasons do not transfer as Pakistan prices, seed approval or yield forecasts."
+    },
+    {
+      "id": "mustard-ca-bharatpur-2019-21",
+      "title": "Conservation agriculture practices in Indian mustard-based cropping systems for enhanced productivity and profitability",
+      "publisher": "Indian Journal of Agricultural Sciences; ICAR-Directorate of Rapeseed and Mustard Research",
+      "geography": "ICAR research farm, Bharatpur, Rajasthan, India",
+      "type": "two_year_replicated_station_trial",
+      "published": "2024",
+      "url": "https://doi.org/10.56093/ijas.v94i6.147639",
+      "accessed": "2026-12-17",
+      "evidence": "B2",
+      "status": "reviewed_reference",
+      "funding_or_conflict_statement": "The article lists ICAR-Directorate of Rapeseed and Mustard Research authors. A separate funding or conflict declaration was not identified in the inspected article.",
+      "related_crops": [
+        "mustard"
+      ],
+      "related_domains": [],
+      "topics": [
+        "mustard",
+        "conservation agriculture",
+        "zero tillage",
+        "permanent beds",
+        "residue retention",
+        "maize mustard",
+        "mungbean mustard",
+        "Bharatpur"
+      ],
+      "limit": "Two Rabi seasons at one ICAR station with three replications. Yield and profitability were system-level results involving residue, tillage and preceding Kharif crops. Machinery, residue availability, irrigation/rainfall, rotation and local costs require a local comparison."
+    },
+    {
+      "id": "cssri-saline-water-farmer-field-cases-2018-19",
+      "title": "ICAR annual report: farmer-field crop results under poor-quality groundwater in the operational research programme",
+      "publisher": "All India Coordinated Research Project on Management of Salt Affected Soils and Use of Saline Water in Agriculture; ICAR-Central Soil Salinity Research Institute",
+      "geography": "Operational research farmer fields in Uttar Pradesh and Rajasthan, India; specific crop-row villages are not consistently cross-linked in the tables",
+      "type": "institutional_multi_crop_farmer_field_report",
+      "published": "2019 annual report",
+    "url": "https://cssri.res.in/PSSU/Publications/AICRP/8.%20AICRP%20SASUSW%20Annual%20Report%202019.pdf",
+      "accessed": "2026-12-17",
+      "evidence": "B1",
+      "status": "reviewed_reference",
+      "funding_or_conflict_statement": "Official ICAR/CSSRI All India Coordinated Research Project annual report. Program activity is institution-supported; the farmer-field comparisons are observational and not randomized trials.",
+      "related_crops": [
+        "mustard",
+        "beetroot",
+        "cauliflower",
+        "onion",
+        "sorghum"
+      ],
+      "related_domains": [
+        "salt-affected-land"
+      ],
+      "topics": [
+        "poor-quality groundwater",
+        "saline water",
+        "high SAR",
+        "soil ECe",
+        "mustard",
+        "beetroot",
+        "cauliflower",
+        "onion",
+        "sorghum fodder",
+        "farmer fields",
+        "2018-19"
+      ],
+      "limit": "Historical 2018–19 program field records under saline or high-SAR groundwater. Comparisons are observational and practice differences are not fully documented; INR is historical. The beetroot, cauliflower and onion records are single-field results, not treatment effects or forecasts."
     }
   ],
   "field_guides": [
@@ -41137,6 +41256,102 @@
       "review_flags": [
         "One site and variety in Maharashtra. This result is a comparison for diagnosis and measurement only; it does not define a South Punjab action threshold or spray schedule."
       ]
+    },
+    {
+      "content_kind": "external_attributed_summary",
+      "extraction_status": "reviewed_source_text_summary",
+      "page_count": null,
+      "review_flags": [],
+      "source_id": "mungbean-clfd-sonipat-2018-20",
+      "title": "Increasing productivity and profitability of summer mungbean through cluster frontline demonstrations in Sonipat",
+      "related_crops": [
+        "mungbean"
+      ],
+      "related_domains": [],
+      "topics": [
+        "summer mungbean",
+        "farmer demonstrations",
+        "yield",
+        "additional cost",
+        "net return",
+        "B:C ratio"
+      ],
+      "summary": "Two years of 150 KVK cluster demonstrations across 60 ha reported 580 kg/ha mean yield versus 447 kg/ha in local checks (+30%). Demonstrations added ₹2,285/ha expenditure; reported additional net return was ₹3,073/ha and effective gain ₹788/ha. The improved package had B:C 1.77 versus 1.68 in local checks.",
+      "content_text": "# Increasing productivity and profitability of summer mungbean through cluster frontline demonstrations in Sonipat\n\nA KVK Sonipat study reported 150 cluster frontline demonstrations across 60 ha during 2018–19 and 2019–20. Mean demonstration yield was 580 kg/ha compared with 447 kg/ha in local checks. Additional expenditure was ₹2,285/ha; additional net return was ₹3,073/ha, leaving an effective gain of ₹788/ha. Benefit-cost ratio was 1.77 in demonstrations and 1.68 in local checks.\n\nTransfer limit: This was a package demonstration, not an isolated treatment. Results and Indian rupees are historical and specific to summer mungbean and Sonipat; compare current local water, seed, labor, buyer and input costs before adapting."
+    },
+    {
+      "content_kind": "external_attributed_summary",
+      "extraction_status": "reviewed_source_text_summary",
+      "page_count": null,
+      "review_flags": [],
+      "source_id": "blackgram-clfd-nellore-2020-23",
+      "title": "Impact of cluster frontline demonstrations on productivity, profitability and yield gap of blackgram in Nellore",
+      "related_crops": [
+        "blackgram"
+      ],
+      "related_domains": [],
+      "topics": [
+        "blackgram",
+        "TBG-104",
+        "150 farmers",
+        "yield comparison",
+        "net return",
+        "B:C ratio"
+      ],
+      "summary": "Three years of KVK demonstrations on TBG-104 with 150 farmers in Nellore reported higher yields and average net return than farmer practice; variety and improved management were delivered as a package.",
+      "content_text": "# Impact of cluster frontline demonstrations on productivity, profitability and yield gap of blackgram in Nellore\n\nKVK Nellore demonstrated TBG-104 with an improved practice package across 150 farmers during 2020–21 to 2022–23. Year-specific yields were 953 vs 752, 1,000 vs 760, and 1,103 vs 900 kg/ha in demonstrations vs farmer practice. Average net return was ₹27,439/ha vs ₹13,334/ha and B:C ratio 1.79 vs 1.38.\n\nTransfer limit: This comparison does not isolate the effect of seed variety from the rest of the package. It is not a Pakistan seed-release recommendation, current INR estimate, or South Punjab yield forecast."
+    },
+    {
+      "content_kind": "external_attributed_summary",
+      "extraction_status": "reviewed_source_text_summary",
+      "page_count": null,
+      "review_flags": [],
+      "source_id": "mustard-ca-bharatpur-2019-21",
+      "title": "Conservation agriculture practices in Indian mustard-based cropping systems for enhanced productivity and profitability",
+      "related_crops": [
+        "mustard"
+      ],
+      "related_domains": [],
+      "topics": [
+        "mustard",
+        "permanent beds",
+        "zero tillage",
+        "residue retention",
+        "system returns",
+        "replicated trial"
+      ],
+      "summary": "A two-year, three-replicate ICAR Bharatpur trial compared permanent beds with residue, zero tillage with residue and conventional tillage without residue across six cropping systems. Mustard yield, whole-system yield and returns were context-specific.",
+      "content_text": "# Conservation agriculture practices in Indian mustard-based cropping systems for enhanced productivity and profitability\n\nThe 2019–20 and 2020–21 split-plot trial at ICAR-DRMR Bharatpur had three replications. Permanent beds plus residue (PB+R) raised mean mustard seed yield 28% and zero tillage plus residue (ZT+R) 11% compared with conventional tillage without residue (CT-R). In the maize–mustard sequence under PB+R, net returns were 40.7% and B:C ratio 41.1% higher than traditional fallow–mustard under CT-R.\n\nTransfer limit: The return comparison is a whole-system comparison, not a stand-alone mustard yield promise. Local residue supply, labor, machinery, water and rotational crop prices can change the result."
+    },
+    {
+      "content_kind": "external_attributed_summary",
+      "extraction_status": "reviewed_source_text_summary",
+      "page_count": null,
+      "review_flags": [],
+      "source_id": "cssri-saline-water-farmer-field-cases-2018-19",
+      "title": "ICAR farmer-field crop results under poor-quality groundwater",
+      "related_crops": [
+        "mustard",
+        "beetroot",
+        "cauliflower",
+        "onion",
+        "sorghum"
+      ],
+      "related_domains": [
+        "salt-affected-land"
+      ],
+      "topics": [
+        "saline groundwater",
+        "high SAR",
+        "soil ECe",
+        "mustard yield and returns",
+        "beetroot farmer field",
+        "cauliflower farmer field",
+        "onion farmer field",
+        "sorghum fodder yield"
+      ],
+      "summary": "The 2018–19 ICAR-CSSRI annual report records operational-program farmer fields under poor-quality groundwater: six paired mustard comparisons, one beetroot, one cauliflower and one onion result, and three sorghum-fodder comparisons. Soil ECe increased in several fields during saline-water irrigation.",
+      "content_text": "# ICAR farmer-field crop results under poor-quality groundwater\n\nThe ICAR-CSSRI 2019 annual report records field activities under the Operational Research Programme on poor-quality groundwater. In 2018–19 it lists six mustard ORP/other-farmer pairs; one beetroot, one cauliflower and one onion field result; and three sorghum green-fodder pairs. The report includes crop yields, historical costs/returns for several crops, irrigation notes and soil ECe/pH. It states that mustard soil salinity increased under high-SAR saline-water irrigation.\n\nLimits: Results are observational program records, not randomized treatment trials. Specific crop-row villages are not consistently identified in tables; vegetable economics are single-field reports. INR, groundwater conditions and agronomy are historical and regional. The records are useful for deciding what to measure, not promising a yield or approving saline-water use."
     }
   ],
   "source_claims": [
@@ -48237,6 +48452,160 @@
       "statement": "Authors described 21.11% disease incidence paired with 1.73% intensity at 45 days after planting as a threshold in their three-season trial; do not apply it as a local spray trigger.",
       "review_flags": [
         "Study-specific comparison only; verify local diagnosis and current expert guidance."
+      ],
+      "operational_recommendation": false
+    },
+    {
+      "id": "claim-mungbean-clfd-sonipat-yield",
+      "source_id": "mungbean-clfd-sonipat-2018-20",
+      "crop_id": "mungbean",
+      "claim_type": "source_summary_claim",
+      "status": "reviewed_reference",
+      "geography": "Sonipat district, Haryana, India.",
+      "period": "2018–19 and 2019–20",
+      "statement": "Across 150 KVK demonstrations on 60 ha, mean summer mungbean yield was 580 kg/ha versus 447 kg/ha in local checks; this was a package comparison, not an isolated intervention.",
+      "review_flags": [
+        "Regional field comparison; account for study design, source-water quality, season and historical prices."
+      ],
+      "operational_recommendation": false
+    },
+    {
+      "id": "claim-mungbean-clfd-sonipat-net-return",
+      "source_id": "mungbean-clfd-sonipat-2018-20",
+      "crop_id": "mungbean",
+      "claim_type": "source_summary_claim",
+      "status": "reviewed_reference",
+      "geography": "Sonipat district, Haryana, India.",
+      "period": "Historical study economics, 2018–20",
+      "statement": "The article reports ₹2,285/ha additional expenditure, ₹3,073/ha additional net return and ₹788/ha effective gain, with B:C 1.77 vs 1.68; do not treat historical INR as a current estimate.",
+      "review_flags": [
+        "Regional field comparison; account for study design, source-water quality, season and historical prices."
+      ],
+      "operational_recommendation": false
+    },
+    {
+      "id": "claim-blackgram-clfd-nellore-yield",
+      "source_id": "blackgram-clfd-nellore-2020-23",
+      "crop_id": "blackgram",
+      "claim_type": "source_summary_claim",
+      "status": "reviewed_reference",
+      "geography": "Nellore district, Andhra Pradesh, India.",
+      "period": "2020–21 to 2022–23",
+      "statement": "Three-year KVK demonstrations with 150 farmers reported TBG-104 package yields above farmer practice in each year; seed variety and other improved practices were bundled.",
+      "review_flags": [
+        "Regional field comparison; account for study design, source-water quality, season and historical prices."
+      ],
+      "operational_recommendation": false
+    },
+    {
+      "id": "claim-blackgram-clfd-nellore-economics",
+      "source_id": "blackgram-clfd-nellore-2020-23",
+      "crop_id": "blackgram",
+      "claim_type": "source_summary_claim",
+      "status": "reviewed_reference",
+      "geography": "Nellore district, Andhra Pradesh, India.",
+      "period": "Three-year average, published 2023",
+      "statement": "Average net return and B:C were ₹27,439/ha and 1.79 in demonstrations versus ₹13,334/ha and 1.38 under farmer practice; historical prices and bundled practice limit transfer.",
+      "review_flags": [
+        "Regional field comparison; account for study design, source-water quality, season and historical prices."
+      ],
+      "operational_recommendation": false
+    },
+    {
+      "id": "claim-mustard-ca-bharatpur-yield",
+      "source_id": "mustard-ca-bharatpur-2019-21",
+      "crop_id": "mustard",
+      "claim_type": "source_summary_claim",
+      "status": "reviewed_reference",
+      "geography": "Bharatpur, Rajasthan, India.",
+      "period": "2019–20 and 2020–21",
+      "statement": "In a three-replicate station trial, mustard mean seed yield increased 28% under permanent beds plus residue and 11% under zero tillage plus residue versus conventional tillage without residue.",
+      "review_flags": [
+        "Regional field comparison; account for study design, source-water quality, season and historical prices."
+      ],
+      "operational_recommendation": false
+    },
+    {
+      "id": "claim-mustard-ca-bharatpur-system-return",
+      "source_id": "mustard-ca-bharatpur-2019-21",
+      "crop_id": "mustard",
+      "claim_type": "source_summary_claim",
+      "status": "reviewed_reference",
+      "geography": "Bharatpur, Rajasthan, India.",
+      "period": "2019–20 and 2020–21",
+      "statement": "Maize–mustard under permanent beds plus residue had net returns 40.7% and B:C 41.1% above fallow–mustard under conventional tillage; this is a whole-system comparison.",
+      "review_flags": [
+        "Regional field comparison; account for study design, source-water quality, season and historical prices."
+      ],
+      "operational_recommendation": false
+    },
+    {
+      "id": "claim-cssri-mustard-saline-water-2018-19",
+      "source_id": "cssri-saline-water-farmer-field-cases-2018-19",
+      "crop_id": "mustard",
+      "claim_type": "source_summary_claim",
+      "status": "reviewed_reference",
+      "geography": "ICAR operational research farmer fields, Uttar Pradesh/Rajasthan, India.",
+      "period": "2018–19",
+      "statement": "Six ORP/other-farmer mustard yield pairs were reported; yield and net profit/B:C were higher in the ORP row of each pair, while soil salinity increased under high-SAR water. Observational, not randomized.",
+      "review_flags": [
+        "Regional field comparison; account for study design, source-water quality, season and historical prices."
+      ],
+      "operational_recommendation": false
+    },
+    {
+      "id": "claim-cssri-beetroot-saline-water-2018-19",
+      "source_id": "cssri-saline-water-farmer-field-cases-2018-19",
+      "crop_id": "beetroot",
+      "claim_type": "source_summary_claim",
+      "status": "reviewed_reference",
+      "geography": "ICAR operational research farmer field; district is not cross-linked to the beetroot crop row.",
+      "period": "2018–19 Rabi",
+      "statement": "One Myhico-hybrid beetroot field with five irrigations reported yield/cost/net profit/B:C; topsoil ECe rose from 8.7 to 12.3 dS/m and 15–30 cm ECe from 6.3 to 9.3 under the program context. Not a controlled result.",
+      "review_flags": [
+        "Regional field comparison; account for study design, source-water quality, season and historical prices."
+      ],
+      "operational_recommendation": false
+    },
+    {
+      "id": "claim-cssri-cauliflower-saline-water-2018-19",
+      "source_id": "cssri-saline-water-farmer-field-cases-2018-19",
+      "crop_id": "cauliflower",
+      "claim_type": "source_summary_claim",
+      "status": "reviewed_reference",
+      "geography": "ICAR operational research farmer field; district is not cross-linked to the cauliflower crop row.",
+      "period": "2018–19 Rabi",
+      "statement": "One MH-555 cauliflower field with five irrigations reported 262.7 q/ha yield and historical economics. No comparator was reported; saline-water soil EC measurements are field context, not a tolerance threshold.",
+      "review_flags": [
+        "Regional field comparison; account for study design, source-water quality, season and historical prices."
+      ],
+      "operational_recommendation": false
+    },
+    {
+      "id": "claim-cssri-onion-saline-water-2018-19",
+      "source_id": "cssri-saline-water-farmer-field-cases-2018-19",
+      "crop_id": "onion",
+      "claim_type": "source_summary_claim",
+      "status": "reviewed_reference",
+      "geography": "ICAR operational research farmer field; district is not cross-linked to the onion crop row.",
+      "period": "2018–19 Rabi",
+      "statement": "One Nasik Red onion field with five irrigations reported 235.9 q/ha and historical economics. No comparator was reported; use only as a recorded field case.",
+      "review_flags": [
+        "Regional field comparison; account for study design, source-water quality, season and historical prices."
+      ],
+      "operational_recommendation": false
+    },
+    {
+      "id": "claim-cssri-sorghum-fodder-saline-water-2018-19",
+      "source_id": "cssri-saline-water-farmer-field-cases-2018-19",
+      "crop_id": "sorghum",
+      "claim_type": "source_summary_claim",
+      "status": "reviewed_reference",
+      "geography": "ICAR operational research farmer fields, Uttar Pradesh/Rajasthan, India.",
+      "period": "2018–19 Kharif",
+      "statement": "Three ORP/other-farmer sorghum green-fodder yield pairs and associated historical economics were reported under poor-quality groundwater; differences are observational, not randomized treatment effects.",
+      "review_flags": [
+        "Regional field comparison; account for study design, source-water quality, season and historical prices."
       ],
       "operational_recommendation": false
     }
@@ -61826,7 +62195,7 @@
           "unit": "survey result",
           "context": "Two district surveys, 2013-14 and 2014-15; field-level incidence varied.",
           "not_a_forecast": true,
-          "comparison": "No matched or controlled comparator is reported; treat this as a descriptive observation only."
+          "comparison": "Two district surveys in 2013–14 and 2014–15 report observed disease presence and plant incidence; they do not compare a treatment with an untreated control."
         }
       ],
       "domain_id": null,
@@ -61959,7 +62328,7 @@
           "unit": "relative to SPF-234",
           "context": "Ten-clone, single-site Khanpur 2017-18 trial.",
           "not_a_forecast": true,
-          "comparison": "No matched or controlled comparator is reported; treat this as a descriptive observation only."
+          "comparison": "Each tested clone is compared with SPF-234 in a ten-clone, single-site Khanpur trial."
         }
       ],
       "domain_id": null,
@@ -61994,7 +62363,7 @@
           "unit": "maunds per acre",
           "context": "Punjab province 2023-24 comparison; not a field forecast.",
           "not_a_forecast": true,
-          "comparison": "No matched or controlled comparator is reported; treat this as a descriptive observation only."
+          "comparison": "Province-level average yield comparison across years; it is not a matched farmer field or an assigned treatment comparison."
         }
       ],
       "domain_id": null,
@@ -62083,7 +62452,7 @@
           "unit": "relative to conventional tillage",
           "context": "Six-location farmer-participatory Punjab study, published 2020.",
           "not_a_forecast": true,
-          "comparison": "No matched or controlled comparator is reported; treat this as a descriptive observation only."
+          "comparison": "Zero-tillage mungbean–wheat system compared with conventional tillage across six farmer-participatory locations; it is not a single-farm guarantee."
         }
       ],
       "domain_id": null,
@@ -62260,7 +62629,7 @@
           "unit": "single participant report",
           "context": "CABI institutional project case; date, district and full costs not stated.",
           "not_a_forecast": true,
-          "comparison": "No matched or controlled comparator is reported; treat this as a descriptive observation only."
+          "comparison": "No control group or prior-season comparator is reported; the values are one participant’s project-account output and sales."
         }
       ],
       "domain_id": null,
@@ -63323,7 +63692,7 @@
           "unit": "cotton/soybean versus sole-cotton system",
           "context": "Four-year trial at one Bahawalpur farmer field; study-era prices.",
           "not_a_forecast": true,
-          "comparison": "No matched or controlled comparator is reported; treat this as a descriptive observation only."
+          "comparison": "Cotton/soybean intercrop compared with sole cotton at one Bahawalpur farmer field across four seasons; the system figures use study-era prices."
         }
       ]
     },
@@ -63357,7 +63726,7 @@
           "unit": "maize/soybean versus sole-maize system",
           "context": "Four-year trial at one Bahawalpur farmer field; study-era prices.",
           "not_a_forecast": true,
-          "comparison": "No matched or controlled comparator is reported; treat this as a descriptive observation only."
+          "comparison": "Maize/soybean intercrop compared with sole maize at one Bahawalpur farmer field across four seasons; the system figures use study-era prices."
         }
       ]
     },
@@ -63391,7 +63760,7 @@
           "unit": "sugarcane/soybean versus sole-sugarcane system",
           "context": "Four-year trial at one Bahawalpur farmer field; plant cane, study-era prices.",
           "not_a_forecast": true,
-          "comparison": "No matched or controlled comparator is reported; treat this as a descriptive observation only."
+          "comparison": "Plant-cane/soybean intercrop compared with sole cane at one Bahawalpur farmer field across four seasons; the system figures use study-era prices."
         }
       ]
     },
@@ -63425,7 +63794,7 @@
           "unit": "intercrop versus sole tomato in the survey",
           "context": "45 growers in two Muzaffargarh villages; 2019–20; observational survey.",
           "not_a_forecast": true,
-          "comparison": "No matched or controlled comparator is reported; treat this as a descriptive observation only."
+          "comparison": "The survey reports nonrandomized grower means for intercrop versus sole tomato; system land-equivalent ratio combines both crops."
         }
       ]
     },
@@ -63459,7 +63828,7 @@
           "unit": "intercrop versus sole onion in the survey",
           "context": "45 growers in two Muzaffargarh villages; 2019–20; observational survey.",
           "not_a_forecast": true,
-          "comparison": "No matched or controlled comparator is reported; treat this as a descriptive observation only."
+          "comparison": "The survey reports nonrandomized grower means for intercrop versus sole onion; system land-equivalent ratio combines both crops."
         }
       ]
     },
@@ -63493,7 +63862,328 @@
           "unit": "reported farmer-field TH-6 yield maxima",
           "context": "Karor, Layyah; two seasons; nutrient treatment and prices are not a current prescription.",
           "not_a_forecast": true,
-          "comparison": "No matched or controlled comparator is reported; treat this as a descriptive observation only."
+          "comparison": "Two reported farmer-field TH-6 maxima by season; no same-field untreated control or matched farmer comparison is reported."
+        }
+      ]
+    },
+    {
+      "id": "mungbean-case-sonipat-cfld-cost-versus-yield-2018-20",
+      "crop_id": "mungbean",
+      "stage_ids": [
+        "pre-sow",
+        "sowing"
+      ],
+      "region_ids": [
+        "IN"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "story_type": "peer_reviewed_field_demonstration",
+      "evidence_grade": "B1",
+      "verification_status": "source_reviewed_two_year_cluster_demonstration",
+      "title": "Sonipat mungbean demonstrations: yield rose, but extra cost consumed most of the gain",
+      "story": "A KVK Sonipat cluster demonstration across 150 farmer fields and 60 ha reported 580 kg/ha average summer mungbean yield versus 447 kg/ha in local checks. The package added ₹2,285/ha in expenditure; additional net return was ₹3,073/ha, leaving an effective gain of ₹788/ha. B:C was 1.77 versus 1.68. This is a useful reminder to compare net gain, not yield alone. The package, Indian summer-water setting and historic rupees do not transfer directly to South Punjab.",
+      "lesson": "Price the added seed, labor, water and harvest before copying the package. Keep a small plot beside current practice and calculate effective gain from current local prices.",
+      "discussion_question": "After all extra costs, how much of a yield increase would remain as cash on your farm?",
+      "source_ids": [
+        "mungbean-clfd-sonipat-2018-20"
+      ],
+      "status": "active_reference",
+      "domain_id": null,
+      "measured_effects": [
+        {
+          "value": "580 vs 447 kg/ha mean yield (+30%)",
+          "unit": "summer mungbean grain yield",
+          "context": "150 cluster demonstrations across 60 ha; Sonipat, Haryana; two seasons.",
+          "comparison": "Demonstration package vs local check; variety and improved practices were bundled.",
+          "not_a_forecast": true
+        },
+        {
+          "value": "₹2,285/ha additional expenditure; ₹3,073/ha additional net return; ₹788/ha effective gain; B:C 1.77 vs 1.68",
+          "unit": "historical INR/ha and reported B:C",
+          "context": "Two-season demonstration economics in 2018–20; local check and demonstration farmer plots.",
+          "comparison": "Demonstration package vs local check; historic costs and prices, not current Pakistan economics.",
+          "not_a_forecast": true
+        }
+      ]
+    },
+    {
+      "id": "blackgram-case-nellore-tbg104-cfld-2020-23",
+      "crop_id": "blackgram",
+      "stage_ids": [
+        "sowing",
+        "harvest"
+      ],
+      "region_ids": [
+        "IN"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "story_type": "peer_reviewed_field_demonstration",
+      "evidence_grade": "B1",
+      "verification_status": "source_reviewed_three_year_150_farmer_demonstrations",
+      "title": "Nellore blackgram demonstrations: the full TBG-104 package beat local practice",
+      "story": "KVK Nellore demonstrations with 150 farmers reported TBG-104 yields of 953, 1,000 and 1,103 kg/ha over three years, compared with 752, 760 and 900 kg/ha under farmer practice. Average net return and B:C were ₹27,439/ha and 1.79 versus ₹13,334/ha and 1.38. Because improved seed and production practices were bundled, the yield difference cannot be credited to variety alone. This is an Andhra Pradesh comparison, not a Pakistan variety recommendation.",
+      "lesson": "Check seed-release status locally, price the whole package, and leave a fair farmer-practice strip before measuring blackgram stand, grain and costs.",
+      "discussion_question": "Which part of the improved package can you test separately without changing seed, fertilizer and crop protection all at once?",
+      "source_ids": [
+        "blackgram-clfd-nellore-2020-23"
+      ],
+      "status": "active_reference",
+      "domain_id": null,
+      "measured_effects": [
+        {
+          "value": "953 vs 752; 1,000 vs 760; 1,103 vs 900 kg/ha in three successive years",
+          "unit": "TBG-104 demonstration vs farmer-practice seed yield",
+          "context": "KVK Nellore, 150 farmers, 2020–21 to 2022–23.",
+          "comparison": "Demonstration package vs farmer practice; seed variety and agronomic practices were bundled.",
+          "not_a_forecast": true
+        },
+        {
+          "value": "₹27,439 vs ₹13,334 net return/ha; B:C 1.79 vs 1.38",
+          "unit": "three-year average historical economics",
+          "context": "Nellore demonstrations; historical Indian crop prices and costs.",
+          "comparison": "Demonstration package vs farmer practice; not a current local profitability estimate.",
+          "not_a_forecast": true
+        }
+      ]
+    },
+    {
+      "id": "mustard-case-bharatpur-residue-bed-system-trial-2019-21",
+      "crop_id": "mustard",
+      "stage_ids": [
+        "pre-sow",
+        "harvest"
+      ],
+      "region_ids": [
+        "IN"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "story_type": "peer_reviewed_field_trial",
+      "evidence_grade": "B2",
+      "verification_status": "source_reviewed_two_year_three_replication_station_trial",
+      "title": "Bharatpur mustard trial: residue beds improved yield, but the profit result belonged to a whole rotation",
+      "story": "A two-year ICAR Bharatpur station trial with three replications found mean mustard seed yield 28% higher on permanent beds with residue and 11% higher under zero tillage with residue than conventional tillage without residue. The maize–mustard system under permanent beds with residue had net returns 40.7% and B:C 41.1% above fallow–mustard under conventional tillage. The larger economics result belongs to a rotation-plus-tillage-plus-residue system, not mustard alone. This is a Rajasthan research comparison, not a South Punjab forecast.",
+      "lesson": "If residue and suitable planting equipment are available, compare a small strip and record both crops, residue handling, fuel, labor, weeds, water, grain and current prices across the full rotation.",
+      "discussion_question": "What would residue handling and the preceding crop cost on your farm before a bed or zero-till system pays?",
+      "source_ids": [
+        "mustard-ca-bharatpur-2019-21"
+      ],
+      "status": "active_reference",
+      "domain_id": null,
+      "measured_effects": [
+        {
+          "value": "+28% mustard seed yield with permanent beds + residue; +11% with zero till + residue",
+          "unit": "versus conventional tillage without residue",
+          "context": "Three-replicate ICAR Bharatpur station trial over 2019–20 and 2020–21.",
+          "comparison": "Mustard yield under each tillage/residue practice vs CT-R; two seasons at one research farm.",
+          "not_a_forecast": true
+        },
+        {
+          "value": "Maize–mustard under PB+R: net returns +40.7%, B:C +41.1%",
+          "unit": "whole-system comparison",
+          "context": "Same station trial; maize–mustard sequence with permanent beds and residue versus fallow–mustard under conventional tillage without residue.",
+          "comparison": "Rotation and management package compared with the traditional F-M/CT-R system; not a mustard-only effect.",
+          "not_a_forecast": true
+        }
+      ]
+    },
+    {
+      "id": "mustard-case-cssri-saline-groundwater-farmer-comparisons-2018-19",
+      "crop_id": "mustard",
+      "stage_ids": [
+        "harvest",
+        "postharvest"
+      ],
+      "region_ids": [
+        "IN"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "story_type": "reported_farmer_field_comparison",
+      "evidence_grade": "B1",
+      "verification_status": "source_reviewed_icAR_observational_farmer_comparison",
+      "title": "Mustard on saline groundwater: six field pairs earned more, while soil salinity still rose",
+      "story": "An ICAR-CSSRI 2018–19 operational programme reported six mustard farmer-field comparisons under poor-quality/high-SAR groundwater. ORP farmer yields ranged 23.6–27.5 q/ha versus 21.3–26.2 q/ha in other farmer fields; the ORP row had higher net profit and B:C in each pair. The report also says soil ECe increased under high-SAR irrigation. The comparisons were observational, practices were not fully documented, and INR is historical. Higher harvest results do not mean saline water caused no soil damage.",
+      "lesson": "Measure harvest and root-zone ECe separately. Compare crop returns with the cost of water, soil monitoring and any reclamation or drainage needed before repeating a saline-water sequence.",
+      "discussion_question": "Did the crop margin cover the long-term soil and water costs on this specific field?",
+      "source_ids": [
+        "cssri-saline-water-farmer-field-cases-2018-19"
+      ],
+      "status": "active_reference",
+      "domain_id": null,
+      "measured_effects": [
+        {
+          "value": "23.6–27.5 q/ha versus 21.3–26.2 q/ha",
+          "unit": "mustard grain yield across six ORP/other-farmer pairs",
+          "context": "2018–19 farmer fields using poor-quality groundwater in the ICAR-CSSRI operational programme.",
+          "comparison": "Six observational ORP farmer vs other-farmer comparisons; not randomized.",
+          "not_a_forecast": true
+        },
+        {
+          "value": "Net profit higher in all six ORP rows; B:C range 3.68–3.97 vs 3.08–3.72",
+          "unit": "historical INR/ha and reported B:C",
+          "context": "Paired farmer-field economics; ORP soil ECe at harvest was 5.4–7.8 dS/m, and salinity increased under high-SAR water.",
+          "comparison": "Observed program-farmer vs other-farmer rows; practice and cost differences may confound the result.",
+          "not_a_forecast": true
+        }
+      ]
+    },
+    {
+      "id": "beetroot-case-cssri-saline-groundwater-field-2018-19",
+      "crop_id": "beetroot",
+      "stage_ids": [
+        "harvest",
+        "postharvest"
+      ],
+      "region_ids": [
+        "IN"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "story_type": "reported_farmer_field_case",
+      "evidence_grade": "B1",
+      "verification_status": "source_reviewed_icAR_single_field_report",
+      "title": "Beetroot under saline irrigation: a profitable field report with rising soil EC",
+      "story": "An ICAR-CSSRI operational-program report records one 2018–19 beetroot farmer field planted to Myhico hybrid on 22 September and harvested 10 January after five irrigations. It reports 260.7 q/ha yield, ₹48,775/ha cultivation cost, ₹161,925/ha net profit and B:C 4.32. Soil ECe rose from 8.7 to 12.3 dS/m at 0–15 cm and 6.3 to 9.3 dS/m at 15–30 cm. The village is not linked to this crop row and there is no control field; these historical returns do not prove saline water is safe or profitable elsewhere.",
+      "lesson": "Record marketable yield and net returns alongside tested irrigation water and soil ECe at sowing and harvest; a strong one-season margin can coexist with worsening salinity.",
+      "discussion_question": "What would your current water test, soil ECe trend and buyer price show before you repeat this crop?",
+      "source_ids": [
+        "cssri-saline-water-farmer-field-cases-2018-19"
+      ],
+      "status": "active_reference",
+      "domain_id": null,
+      "measured_effects": [
+        {
+          "value": "260.7 q/ha; cost ₹48,775/ha; net profit ₹161,925/ha; B:C 4.32",
+          "unit": "one farmer-field yield and historical economics",
+          "context": "Myhico hybrid, five irrigations, sowing 22 Sep 2018 and harvest 10 Jan 2019 in the ICAR saline-water programme.",
+          "comparison": "No control field or same-farm baseline reported; one season only.",
+          "not_a_forecast": true
+        },
+        {
+          "value": "Soil ECe 8.7 → 12.3 dS/m (0–15 cm); 6.3 → 9.3 dS/m (15–30 cm)",
+          "unit": "sowing-to-harvest soil measurements",
+          "context": "Same farmer-field report; water-quality and crop-row village linkage are incomplete.",
+          "comparison": "Before/after soil readings in one field; not a causal trial or crop tolerance threshold.",
+          "not_a_forecast": true
+        }
+      ]
+    },
+    {
+      "id": "cauliflower-case-cssri-saline-groundwater-field-2018-19",
+      "crop_id": "cauliflower",
+      "stage_ids": [
+        "harvest",
+        "postharvest"
+      ],
+      "region_ids": [
+        "IN"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "story_type": "reported_farmer_field_case",
+      "evidence_grade": "B1",
+      "verification_status": "source_reviewed_icAR_single_field_report",
+      "title": "Cauliflower MH-555 in a saline-water programme: record the crop and soil result together",
+      "story": "The ICAR-CSSRI 2018–19 report records one MH-555 cauliflower field sown 15 November and harvested 3 February after five irrigations. It reports 262.7 q/ha, ₹46,360/ha cultivation cost, ₹111,260/ha net profit and B:C 3.40. The linked soil readings rose from ECe 4.8 to 5.2 dS/m at 0–15 cm and 4.5 to 4.8 at 15–30 cm. This is one historical program field, without a control or current market costs; the farmer-field village is not cross-linked in the crop table.",
+      "lesson": "If a saline-water field is being considered, compare current gradeable yield and full cost with soil and water tests; do not copy the single-field margin as a production budget.",
+      "discussion_question": "Could you match the variety, crop calendar, water quality and buyer grade from the report on your field?",
+      "source_ids": [
+        "cssri-saline-water-farmer-field-cases-2018-19"
+      ],
+      "status": "active_reference",
+      "domain_id": null,
+      "measured_effects": [
+        {
+          "value": "262.7 q/ha; cost ₹46,360/ha; net profit ₹111,260/ha; B:C 3.40",
+          "unit": "one farmer-field yield and historical economics",
+          "context": "MH-555, five irrigations, 15 Nov 2018–3 Feb 2019 in ICAR-CSSRI operational farmer fields; ECe rose 4.8→5.2 at 0–15 cm and 4.5→4.8 at 15–30 cm.",
+          "comparison": "No control or same-farm baseline reported; one season and unlinked village.",
+          "not_a_forecast": true
+        }
+      ]
+    },
+    {
+      "id": "onion-case-cssri-saline-groundwater-field-2018-19",
+      "crop_id": "onion",
+      "stage_ids": [
+        "maturity-cure"
+      ],
+      "region_ids": [
+        "IN"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "story_type": "reported_farmer_field_case",
+      "evidence_grade": "B1",
+      "verification_status": "source_reviewed_icAR_single_field_report",
+      "title": "Onion Nasik Red in a saline-water programme: good output does not replace a soil check",
+      "story": "The ICAR-CSSRI 2018–19 report records one Nasik Red onion field sown 10 February and harvested 15 April after five irrigations. It reports 235.9 q/ha, ₹35,665/ha cultivation cost, ₹82,285/ha net profit and B:C 3.30. The linked soil ECe rose from 5.3 to 6.8 dS/m at 0–15 cm and 4.7 to 5.9 at 15–30 cm. No control field is reported, and the crop table does not identify the village; dates, cost and INR are historical.",
+      "lesson": "For each onion lot, record size grade, curing loss, accepted weight, water use and soil EC change; do not judge a saline-water choice by harvest volume alone.",
+      "discussion_question": "What would your buyer accept, and what happened to soil EC from planting to harvest?",
+      "source_ids": [
+        "cssri-saline-water-farmer-field-cases-2018-19"
+      ],
+      "status": "active_reference",
+      "domain_id": null,
+      "measured_effects": [
+        {
+          "value": "235.9 q/ha; cost ₹35,665/ha; net profit ₹82,285/ha; B:C 3.30",
+          "unit": "one farmer-field yield and historical economics",
+          "context": "Nasik Red, five irrigations, sowing 10 Feb and harvest 15 Apr 2019 in the ICAR saline-water programme; ECe rose 5.3→6.8 at 0–15 cm and 4.7→5.9 at 15–30 cm.",
+          "comparison": "No control or same-farm baseline reported; one season and unlinked village.",
+          "not_a_forecast": true
+        }
+      ]
+    },
+    {
+      "id": "sorghum-case-cssri-saline-groundwater-fodder-pairs-2018-19",
+      "crop_id": "sorghum",
+      "stage_ids": [
+        "grain-fill",
+        "maturity"
+      ],
+      "region_ids": [
+        "IN"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "story_type": "reported_farmer_field_comparison",
+      "evidence_grade": "B1",
+      "verification_status": "source_reviewed_icAR_three_farmer_comparisons",
+      "title": "Sorghum green fodder under poor-quality groundwater: three farmer comparisons to measure, not promise",
+      "story": "The ICAR-CSSRI 2018–19 report lists three ORP farmer versus other-farmer sorghum green-fodder yield pairs: 387.1 vs 350.7, 415.2 vs 368.9, and 355.8 vs 310.1 q/ha. Net profit and B:C were higher in each program row. These are observational comparisons under poor-quality groundwater, not randomized treatments; report-era prices and farmer practices differ.",
+      "lesson": "At each forage cut, weigh fresh fodder from a measured area, record irrigation and harvest labor, and compare forage quality and cost with the farm’s current feed alternative.",
+      "discussion_question": "How much usable fodder and net feed value did your field deliver per unit of water and labor?",
+      "source_ids": [
+        "cssri-saline-water-farmer-field-cases-2018-19"
+      ],
+      "status": "active_reference",
+      "domain_id": null,
+      "measured_effects": [
+        {
+          "value": "387.1 vs 350.7; 415.2 vs 368.9; 355.8 vs 310.1 q/ha",
+          "unit": "sorghum green-fodder yield, three farmer pairs",
+          "context": "2018–19 ICAR-CSSRI operational farmer fields under poor-quality groundwater; each listed program farmer used one irrigation.",
+          "comparison": "ORP farmer fields vs other farmers; observational, not randomized.",
+          "not_a_forecast": true
+        },
+        {
+          "value": "Net profit: ₹65,925 vs ₹56,765; ₹70,868 vs ₹61,515; ₹58,030 vs ₹47,875/ha; B:C 3.14 vs 2.83, 3.15 vs 3.00, 2.88 vs 2.61",
+          "unit": "historical INR/ha and reported B:C, matching the three yield pairs above",
+          "context": "Same 2018–19 report and three farmer comparisons.",
+          "comparison": "Program-farmer row vs other-farmer row; historic economics and differences in practices/water quality limit interpretation.",
+          "not_a_forecast": true
         }
       ]
     }
@@ -87835,6 +88525,497 @@
           "note": "Reported results are linked to a named study or farmer survey; they are not a farm forecast or a synthetic testimonial."
         }
       }
+    },
+    {
+      "id": "mungbean-sonipat-compare-net-gain-before-package",
+      "scope": "crop",
+      "crop_id": "mungbean",
+      "domain_id": null,
+      "stage_ids": [
+        "pre-sow"
+      ],
+      "region_ids": [
+        "IN"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "salinity_class_ids": [
+        "*"
+      ],
+      "sodicity_class_ids": [
+        "*"
+      ],
+      "title": "Mungbean trial: calculate the net gain after added cost",
+      "trigger": "Before choosing a summer mungbean seed and production package.",
+      "check": "Confirm seed identity, water availability, buyer route and all added seed, labor and irrigation costs. The Sonipat demonstration reported a small effective gain after its higher costs.",
+      "do": "Leave a representative strip under the current practice, test any locally approved package beside it, and weigh cleaned grain and record each cost separately.",
+      "avoid": "Do not copy the Haryana summer dates, historical rupees or 30% yield increase as a South Punjab budget; variety and practices were bundled.",
+      "why": "The 150-farmer Sonipat demonstrations averaged 580 vs 447 kg/ha, but the reported effective gain after added cost was ₹788/ha.",
+      "priority": "medium",
+      "evidence_grade": "B1",
+      "verification_status": "source_reviewed_regional_comparison",
+      "source_ids": [
+        "mungbean-clfd-sonipat-2018-20"
+      ],
+      "story_id": "mungbean-case-sonipat-cfld-cost-versus-yield-2018-20",
+      "status": "active_reference",
+      "price_keys": [
+        "input.seed.mungbean",
+        "output.crop.mungbean"
+      ],
+      "decision_type": "field_comparison_check",
+      "risk_if_missed": "A historical or cross-region result can be mistaken for a local forecast; measure the whole crop, soil/water context and current economics before copying it.",
+      "reversibility": "A small, measured comparison can be stopped or adjusted before the next crop cycle.",
+      "economic_check": "Use current local Market Prices and include seed, water, labor, machinery, soil monitoring, saleable yield and by-products.",
+      "quality_screen": {
+        "reliable": {
+          "status": "source_reviewed",
+          "note": "Linked to the inspected ICAR, KVK or peer-reviewed source; source design and limits are shown."
+        },
+        "relevant": {
+          "status": "qualified_reference",
+          "note": "This case is from India. Keep it visible as a comparison and check local cultivar, water, soil, season and prices before adapting it."
+        },
+        "cost_saving": {
+          "status": "compare_before_spend",
+          "note": "Historical yields and rupees are not current farm savings; compare current costs and measured output before scaling."
+        },
+        "real_or_actual": {
+          "status": "documented_field_result",
+          "note": "The linked report records a field or replicated trial result; it is not a South Punjab forecast."
+        }
+      },
+      "measured_effects": []
+    },
+    {
+      "id": "blackgram-nellore-test-seed-and-package-separately",
+      "scope": "crop",
+      "crop_id": "blackgram",
+      "domain_id": null,
+      "stage_ids": [
+        "sowing"
+      ],
+      "region_ids": [
+        "IN"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "salinity_class_ids": [
+        "*"
+      ],
+      "sodicity_class_ids": [
+        "*"
+      ],
+      "title": "Blackgram demonstration: compare the seed and the whole package fairly",
+      "trigger": "Selecting blackgram seed and management for a new field.",
+      "check": "Record the released variety/seed label available locally, seed cost, establishment, labor and expected sale route. Note which parts of the Nellore package can actually be sourced here.",
+      "do": "Use current local extension guidance and compare a small, clearly marked improved-practice strip with farmer practice; weigh clean grain and keep input costs separate through harvest.",
+      "avoid": "Do not assume all reported gains came from TBG-104 alone or treat the Andhra Pradesh results as seed-release approval or a local yield promise.",
+      "why": "Three years with 150 farmers found higher reported yield and net return under the bundled demonstration package.",
+      "priority": "medium",
+      "evidence_grade": "B1",
+      "verification_status": "source_reviewed_regional_comparison",
+      "source_ids": [
+        "blackgram-clfd-nellore-2020-23"
+      ],
+      "story_id": "blackgram-case-nellore-tbg104-cfld-2020-23",
+      "status": "active_reference",
+      "price_keys": [
+        "input.seed.blackgram",
+        "output.crop.blackgram"
+      ],
+      "decision_type": "field_comparison_check",
+      "risk_if_missed": "A historical or cross-region result can be mistaken for a local forecast; measure the whole crop, soil/water context and current economics before copying it.",
+      "reversibility": "A small, measured comparison can be stopped or adjusted before the next crop cycle.",
+      "economic_check": "Use current local Market Prices and include seed, water, labor, machinery, soil monitoring, saleable yield and by-products.",
+      "measured_effects": [],
+      "quality_screen": {
+        "reliable": {
+          "status": "source_reviewed",
+          "note": "Linked to the inspected ICAR, KVK or peer-reviewed source; source design and limits are shown."
+        },
+        "relevant": {
+          "status": "qualified_reference",
+          "note": "This case is from India. Keep it visible as a comparison and check local cultivar, water, soil, season and prices before adapting it."
+        },
+        "cost_saving": {
+          "status": "compare_before_spend",
+          "note": "Historical yields and rupees are not current farm savings; compare current costs and measured output before scaling."
+        },
+        "real_or_actual": {
+          "status": "documented_field_result",
+          "note": "The linked report records a field or replicated trial result; it is not a South Punjab forecast."
+        }
+      }
+    },
+    {
+      "id": "mustard-bharatpur-test-residue-and-rotation-system",
+      "scope": "crop",
+      "crop_id": "mustard",
+      "domain_id": null,
+      "stage_ids": [
+        "pre-sow"
+      ],
+      "region_ids": [
+        "IN"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "salinity_class_ids": [
+        "*"
+      ],
+      "sodicity_class_ids": [
+        "*"
+      ],
+      "title": "Mustard residue trial: compare the whole rotation, not just seed yield",
+      "trigger": "Choosing a mustard field layout and preceding Kharif crop.",
+      "check": "Check residue availability, bed or zero-till equipment, weed history, water and labor; write a cost and yield plan for both crops in the sequence.",
+      "do": "If machinery and residue are practical, compare a small permanent-bed or zero-till strip with current practice; record residue handling, fuel, labor, weeds, mustard yield and the preceding crop result.",
+      "avoid": "Do not transfer the Rajasthan station’s 28% seed-yield or 40.7% system-return result as a South Punjab forecast or treat retained residue as cost-free.",
+      "why": "The replicated Bharatpur trial found different responses for mustard yield and whole-system profitability; maize–mustard and bed/residue effects interacted.",
+      "priority": "medium",
+      "evidence_grade": "B2",
+      "verification_status": "source_reviewed_regional_comparison",
+      "source_ids": [
+        "mustard-ca-bharatpur-2019-21"
+      ],
+      "story_id": "mustard-case-bharatpur-residue-bed-system-trial-2019-21",
+      "status": "active_reference",
+      "price_keys": [
+        "input.seed.mustard",
+        "output.crop.mustard"
+      ],
+      "decision_type": "field_comparison_check",
+      "risk_if_missed": "A historical or cross-region result can be mistaken for a local forecast; measure the whole crop, soil/water context and current economics before copying it.",
+      "reversibility": "A small, measured comparison can be stopped or adjusted before the next crop cycle.",
+      "economic_check": "Use current local Market Prices and include seed, water, labor, machinery, soil monitoring, saleable yield and by-products.",
+      "quality_screen": {
+        "reliable": {
+          "status": "source_reviewed",
+          "note": "Linked to the inspected ICAR, KVK or peer-reviewed source; source design and limits are shown."
+        },
+        "relevant": {
+          "status": "qualified_reference",
+          "note": "This case is from India. Keep it visible as a comparison and check local cultivar, water, soil, season and prices before adapting it."
+        },
+        "cost_saving": {
+          "status": "compare_before_spend",
+          "note": "Historical yields and rupees are not current farm savings; compare current costs and measured output before scaling."
+        },
+        "real_or_actual": {
+          "status": "documented_field_result",
+          "note": "The linked report records a field or replicated trial result; it is not a South Punjab forecast."
+        }
+      },
+      "measured_effects": []
+    },
+    {
+      "id": "mustard-cssri-track-yield-and-soil-ec-under-saline-water",
+      "scope": "crop",
+      "crop_id": "mustard",
+      "domain_id": null,
+      "stage_ids": [
+        "harvest"
+      ],
+      "region_ids": [
+        "IN"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "salinity_class_ids": [
+        "*"
+      ],
+      "sodicity_class_ids": [
+        "*"
+      ],
+      "title": "Mustard saline-water case: weigh the crop and retest the soil",
+      "trigger": "Mustard is being harvested from a field irrigated with saline or high-SAR water.",
+      "check": "Measure grain from a known area, record harvest costs and sale grade, and compare soil ECe and irrigation-water test results with sowing-time records.",
+      "do": "Compare your actual net return and soil trend with the current season’s baseline; seek local soil/water advice before repeating the same water source.",
+      "avoid": "Do not read higher ORP farmer yields as proof that high-SAR water is harmless; the report notes increasing soil salinity and its comparisons were observational.",
+      "why": "Six ICAR program pairs reported higher mustard yields and returns in the ORP rows while soil salinity increased under high-SAR irrigation.",
+      "priority": "medium",
+      "evidence_grade": "B1",
+      "verification_status": "source_reviewed_regional_comparison",
+      "source_ids": [
+        "cssri-saline-water-farmer-field-cases-2018-19"
+      ],
+      "story_id": "mustard-case-cssri-saline-groundwater-farmer-comparisons-2018-19",
+      "status": "active_reference",
+      "price_keys": [
+        "output.crop.mustard"
+      ],
+      "decision_type": "field_comparison_check",
+      "risk_if_missed": "A historical or cross-region result can be mistaken for a local forecast; measure the whole crop, soil/water context and current economics before copying it.",
+      "reversibility": "A small, measured comparison can be stopped or adjusted before the next crop cycle.",
+      "economic_check": "Use current local Market Prices and include seed, water, labor, machinery, soil monitoring, saleable yield and by-products.",
+      "quality_screen": {
+        "reliable": {
+          "status": "source_reviewed",
+          "note": "Linked to the inspected ICAR, KVK or peer-reviewed source; source design and limits are shown."
+        },
+        "relevant": {
+          "status": "qualified_reference",
+          "note": "This case is from India. Keep it visible as a comparison and check local cultivar, water, soil, season and prices before adapting it."
+        },
+        "cost_saving": {
+          "status": "compare_before_spend",
+          "note": "Historical yields and rupees are not current farm savings; compare current costs and measured output before scaling."
+        },
+        "real_or_actual": {
+          "status": "documented_field_result",
+          "note": "The linked report records a field or replicated trial result; it is not a South Punjab forecast."
+        }
+      },
+      "measured_effects": []
+    },
+    {
+      "id": "beetroot-cssri-pair-harvest-margin-with-soil-ec",
+      "scope": "crop",
+      "crop_id": "beetroot",
+      "domain_id": null,
+      "stage_ids": [
+        "harvest"
+      ],
+      "region_ids": [
+        "IN"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "salinity_class_ids": [
+        "*"
+      ],
+      "sodicity_class_ids": [
+        "*"
+      ],
+      "title": "Beetroot farmer field: keep the margin beside the soil-salinity record",
+      "trigger": "Beetroot harvest or a review of beetroot grown with questionable irrigation water.",
+      "check": "Record gradeable root weight, total labor and current sale price; compare soil ECe at 0–15 and 15–30 cm and keep the water test.",
+      "do": "Calculate current net return and check whether salinity increased during the crop; ask local extension about water quality and soil management before repeating.",
+      "avoid": "Do not copy the historical ₹1.62 lakh/ha net profit or treat one ICAR field’s yield as a South Punjab expectation; soil ECe rose during the reported crop.",
+      "why": "The report documents both a strong single-field return and increasing soil EC, so crop income alone missed a long-term soil cost.",
+      "priority": "medium",
+      "evidence_grade": "B1",
+      "verification_status": "source_reviewed_regional_comparison",
+      "source_ids": [
+        "cssri-saline-water-farmer-field-cases-2018-19"
+      ],
+      "story_id": "beetroot-case-cssri-saline-groundwater-field-2018-19",
+      "status": "active_reference",
+      "price_keys": [
+        "output.crop.beetroot"
+      ],
+      "decision_type": "field_comparison_check",
+      "risk_if_missed": "A historical or cross-region result can be mistaken for a local forecast; measure the whole crop, soil/water context and current economics before copying it.",
+      "reversibility": "A small, measured comparison can be stopped or adjusted before the next crop cycle.",
+      "economic_check": "Use current local Market Prices and include seed, water, labor, machinery, soil monitoring, saleable yield and by-products.",
+      "measured_effects": [],
+      "quality_screen": {
+        "reliable": {
+          "status": "source_reviewed",
+          "note": "Linked to the inspected ICAR, KVK or peer-reviewed source; source design and limits are shown."
+        },
+        "relevant": {
+          "status": "qualified_reference",
+          "note": "This case is from India. Keep it visible as a comparison and check local cultivar, water, soil, season and prices before adapting it."
+        },
+        "cost_saving": {
+          "status": "compare_before_spend",
+          "note": "Historical yields and rupees are not current farm savings; compare current costs and measured output before scaling."
+        },
+        "real_or_actual": {
+          "status": "documented_field_result",
+          "note": "The linked report records a field or replicated trial result; it is not a South Punjab forecast."
+        }
+      }
+    },
+    {
+      "id": "cauliflower-cssri-record-grade-margin-and-ec",
+      "scope": "crop",
+      "crop_id": "cauliflower",
+      "domain_id": null,
+      "stage_ids": [
+        "harvest"
+      ],
+      "region_ids": [
+        "IN"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "salinity_class_ids": [
+        "*"
+      ],
+      "sodicity_class_ids": [
+        "*"
+      ],
+      "title": "Cauliflower field report: check grade, net return and changing soil EC",
+      "trigger": "Cauliflower harvest on a field where irrigation water or soil salinity is a concern.",
+      "check": "Weigh saleable curds separately from rejects, record labor and current buyer grade, and compare tested soil ECe with the sowing baseline.",
+      "do": "Calculate net return using the current market and include soil/water tests before planning another crop on the same water source.",
+      "avoid": "Do not treat the single MH-555 field result or historical INR as a yield forecast or claim saline groundwater is harmless.",
+      "why": "The ICAR case reports one field’s yield and economics alongside rising soil ECe; those measures need to be read together.",
+      "priority": "medium",
+      "evidence_grade": "B1",
+      "verification_status": "source_reviewed_regional_comparison",
+      "source_ids": [
+        "cssri-saline-water-farmer-field-cases-2018-19"
+      ],
+      "story_id": "cauliflower-case-cssri-saline-groundwater-field-2018-19",
+      "status": "active_reference",
+      "price_keys": [
+        "output.crop.cauliflower"
+      ],
+      "decision_type": "field_comparison_check",
+      "risk_if_missed": "A historical or cross-region result can be mistaken for a local forecast; measure the whole crop, soil/water context and current economics before copying it.",
+      "reversibility": "A small, measured comparison can be stopped or adjusted before the next crop cycle.",
+      "economic_check": "Use current local Market Prices and include seed, water, labor, machinery, soil monitoring, saleable yield and by-products.",
+      "quality_screen": {
+        "reliable": {
+          "status": "source_reviewed",
+          "note": "Linked to the inspected ICAR, KVK or peer-reviewed source; source design and limits are shown."
+        },
+        "relevant": {
+          "status": "qualified_reference",
+          "note": "This case is from India. Keep it visible as a comparison and check local cultivar, water, soil, season and prices before adapting it."
+        },
+        "cost_saving": {
+          "status": "compare_before_spend",
+          "note": "Historical yields and rupees are not current farm savings; compare current costs and measured output before scaling."
+        },
+        "real_or_actual": {
+          "status": "documented_field_result",
+          "note": "The linked report records a field or replicated trial result; it is not a South Punjab forecast."
+        }
+      },
+      "measured_effects": []
+    },
+    {
+      "id": "onion-cssri-record-saleable-yield-and-ec-change",
+      "scope": "crop",
+      "crop_id": "onion",
+      "domain_id": null,
+      "stage_ids": [
+        "maturity-cure"
+      ],
+      "region_ids": [
+        "IN"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "salinity_class_ids": [
+        "*"
+      ],
+      "sodicity_class_ids": [
+        "*"
+      ],
+      "title": "Onion saline-water case: record cured grade and soil EC together",
+      "trigger": "Onion harvest and curing on a field with saline-water concern.",
+      "check": "Record cured saleable kilograms, rejects, neck condition, labor, current grade and soil ECe at both depths alongside the irrigation-water test.",
+      "do": "Compare the present net margin and soil trend with a field baseline before repeating the water source or crop sequence.",
+      "avoid": "Do not copy the historical Nasik Red yield, ₹82,285/ha net profit or schedule; the report has no control field and soil ECe rose.",
+      "why": "A one-field onion return can look attractive while the underlying saline-water and soil trend still needs checking.",
+      "priority": "medium",
+      "evidence_grade": "B1",
+      "verification_status": "source_reviewed_regional_comparison",
+      "source_ids": [
+        "cssri-saline-water-farmer-field-cases-2018-19"
+      ],
+      "story_id": "onion-case-cssri-saline-groundwater-field-2018-19",
+      "status": "active_reference",
+      "price_keys": [
+        "output.crop.onion"
+      ],
+      "decision_type": "field_comparison_check",
+      "risk_if_missed": "A historical or cross-region result can be mistaken for a local forecast; measure the whole crop, soil/water context and current economics before copying it.",
+      "reversibility": "A small, measured comparison can be stopped or adjusted before the next crop cycle.",
+      "economic_check": "Use current local Market Prices and include seed, water, labor, machinery, soil monitoring, saleable yield and by-products.",
+      "measured_effects": [],
+      "quality_screen": {
+        "reliable": {
+          "status": "source_reviewed",
+          "note": "Linked to the inspected ICAR, KVK or peer-reviewed source; source design and limits are shown."
+        },
+        "relevant": {
+          "status": "qualified_reference",
+          "note": "This case is from India. Keep it visible as a comparison and check local cultivar, water, soil, season and prices before adapting it."
+        },
+        "cost_saving": {
+          "status": "compare_before_spend",
+          "note": "Historical yields and rupees are not current farm savings; compare current costs and measured output before scaling."
+        },
+        "real_or_actual": {
+          "status": "documented_field_result",
+          "note": "The linked report records a field or replicated trial result; it is not a South Punjab forecast."
+        }
+      }
+    },
+    {
+      "id": "sorghum-cssri-measure-fodder-per-water-and-cost",
+      "scope": "crop",
+      "crop_id": "sorghum",
+      "domain_id": null,
+      "stage_ids": [
+        "grain-fill"
+      ],
+      "region_ids": [
+        "IN"
+      ],
+      "soil_texture_ids": [
+        "*"
+      ],
+      "salinity_class_ids": [
+        "*"
+      ],
+      "sodicity_class_ids": [
+        "*"
+      ],
+      "title": "Sorghum fodder comparison: weigh the cut and count water and labor",
+      "trigger": "Sorghum is approaching a green-fodder cut or forage valuation.",
+      "check": "Mark a known area, weigh fresh fodder, record irrigation and cutting labor, and note soil/water test results for the same zone.",
+      "do": "Compare usable fodder and total cost against your normal forage source and the field’s previous result before changing the next sowing plan.",
+      "avoid": "Do not treat three observational Indian farmer pairs as a guaranteed yield advantage or copy their historical fodder prices.",
+      "why": "The ICAR report recorded three higher program-farmer fodder yields and returns, but field practices and water quality were not randomized.",
+      "priority": "medium",
+      "evidence_grade": "B1",
+      "verification_status": "source_reviewed_regional_comparison",
+      "source_ids": [
+        "cssri-saline-water-farmer-field-cases-2018-19"
+      ],
+      "story_id": "sorghum-case-cssri-saline-groundwater-fodder-pairs-2018-19",
+      "status": "active_reference",
+      "price_keys": [
+        "output.crop.sorghum"
+      ],
+      "decision_type": "field_comparison_check",
+      "risk_if_missed": "A historical or cross-region result can be mistaken for a local forecast; measure the whole crop, soil/water context and current economics before copying it.",
+      "reversibility": "A small, measured comparison can be stopped or adjusted before the next crop cycle.",
+      "economic_check": "Use current local Market Prices and include seed, water, labor, machinery, soil monitoring, saleable yield and by-products.",
+      "quality_screen": {
+        "reliable": {
+          "status": "source_reviewed",
+          "note": "Linked to the inspected ICAR, KVK or peer-reviewed source; source design and limits are shown."
+        },
+        "relevant": {
+          "status": "qualified_reference",
+          "note": "This case is from India. Keep it visible as a comparison and check local cultivar, water, soil, season and prices before adapting it."
+        },
+        "cost_saving": {
+          "status": "compare_before_spend",
+          "note": "Historical yields and rupees are not current farm savings; compare current costs and measured output before scaling."
+        },
+        "real_or_actual": {
+          "status": "documented_field_result",
+          "note": "The linked report records a field or replicated trial result; it is not a South Punjab forecast."
+        }
+      },
+      "measured_effects": []
     }
   ],
   "livestock_lifecycle_templates": [

@@ -1,8 +1,8 @@
 # Villicus Source Register
 
-Dataset version: 0.35.0
+Dataset version: 0.36.0
 Local files: 47 supplied, 44 unique source contents<br>
-Web sources: 430; source documents: 432; source claims: 496; farm-intelligence guides: 42; livestock schedules: 12; livestock scheduled tasks: 38
+Web sources: 434; source documents: 436; source claims: 507; farm-intelligence guides: 42; livestock schedules: 12; livestock scheduled tasks: 38
 
 ## User-supplied web pages
 
@@ -437,6 +437,11 @@ Web sources: 430; source documents: 432; source claims: 496; farm-intelligence g
 | linseed-budfly-etl-biradar-nagpur-2007-12 | [Determination of economic threshold level of linseed budfly, Dasyneura lini](https://environmentandecology.com/wp-content/uploads/2025/03/MS35-1-2.pdf#page=1) | 2017; five Rabi seasons 2007–08 to 2011–12 | B1 | reviewed_reference | Nagpur, Maharashtra only. The 8.77% ETL used historical treatment costs and crop prices; not a current Pakistan threshold. | The article acknowledges linseed-project and university facilities; no separate conflict declaration was identified. |
 | usu-alfalfa-weevil-terminal-damage-scouting | [Alfalfa weevil: identification, monitoring and management](https://extension.usu.edu/crops/research/alfalfa-weevil) | Undated; retrieved 2026-12-17 | A2 | reviewed_reference | Utah guidance: >30% damaged terminals prompts further sweep or stem sampling only; it is not a treatment threshold and does not transfer directly to Punjab. | Utah State University Extension guidance; no separate author conflict statement was identified. |
 | garlic-purple-blotch-threshold-nashik-2008-11 | [Management of purple blotch disease of garlic](https://updatepublishing.com/journal/index.php/josac/article/view/5084) | 2014; Rabi field trials 2008–2011 | B1 | reviewed_reference | One Nashik site and one variety; authors reported 21.11% incidence with 1.73% intensity at 45 DAP as a study-specific threshold, not a South Punjab spray rule. | National Horticultural Research and Development Foundation research farm; no separate funding or conflict declaration was identified. |
+
+| mungbean-clfd-sonipat-2018-20 | [Increasing productivity and profitability of summer mungbean through cluster frontline demonstrations in Sonipat](https://arccjournals.com/journal/legume-research-an-international-journal/LR-4850) | 2022; field seasons 2018–19 and 2019–20 | B1 | reviewed_reference | 150 demonstrations across 60 ha; package result, not an isolated treatment. Reported effective gain was ₹788/ha after additional costs; historical Haryana summer mungbean evidence is not a South Punjab forecast. | KVK Sonipat / NFSM demonstration work; separate conflict statement not identified. |
+| blackgram-clfd-nellore-2020-23 | [Impact of cluster frontline demonstrations on productivity, profitability and yield gap of blackgram in Nellore](https://doi.org/10.9734/ajaees/2023/v41i102142) | 2023; demonstration years 2020–21 to 2022–23 | B1 | reviewed_reference | 150 KVK farmer demonstrations in Nellore. TBG-104 and improved practices were bundled; this does not isolate a variety effect or approve seed for Pakistan. Historical INR and yield are not transferable forecasts. | Authors affiliated with KVK Nellore; no separate commercial funding/conflict declaration identified. |
+| mustard-ca-bharatpur-2019-21 | [Conservation agriculture practices in Indian mustard-based cropping systems for enhanced productivity and profitability](https://doi.org/10.56093/ijas.v94i6.147639) | 2024; trial seasons 2019–20 and 2020–21 | B2 | reviewed_reference | Three-replicate, one-station trial. Yield and returns combine tillage, residue and rotation; system-level results need local residue, machinery, labor, water and current price comparison. | ICAR-Directorate of Rapeseed and Mustard Research article; no separate funding/conflict declaration identified. |
+| cssri-saline-water-farmer-field-cases-2018-19 | [ICAR annual report: saline-water operational research farmer fields](https://cssri.res.in/PSSU/Publications/AICRP/8.%20AICRP%20SASUSW%20Annual%20Report%202019.pdf) | 2019 report; field records 2018–19 | B1 | reviewed_reference | Agra programme records farmer fields from Uttar Pradesh and Rajasthan locations; crop-row villages are not consistently identified in the tables. Vegetable margins are single-field results and soil ECe rose in these cases. No randomized effect, current prices or South Punjab forecast. | Official ICAR-CSSRI coordinated research annual report; programme-supported, not an independent controlled evaluation. |
 
 ## Local files
 

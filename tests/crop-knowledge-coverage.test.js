@@ -121,6 +121,43 @@ test('source-reviewed additions keep their source, story, crop and stage links i
   assert.ok(db.farmer_stories.some(s => s.id === 'chickpea-case-thal-sprinkler-drought-project-2019' && s.region_ids.includes('PK-PB-THAL')));
 });
 
+test('international crop cases stay visible in South Punjab with the result and transfer limits attached', () => {
+  const cases = [
+    ['mungbean', 'pre-sow', 'mungbean-sonipat-compare-net-gain-before-package', 'mungbean-case-sonipat-cfld-cost-versus-yield-2018-20', 'mungbean-clfd-sonipat-2018-20'],
+    ['blackgram', 'sowing', 'blackgram-nellore-test-seed-and-package-separately', 'blackgram-case-nellore-tbg104-cfld-2020-23', 'blackgram-clfd-nellore-2020-23'],
+    ['mustard', 'pre-sow', 'mustard-bharatpur-test-residue-and-rotation-system', 'mustard-case-bharatpur-residue-bed-system-trial-2019-21', 'mustard-ca-bharatpur-2019-21'],
+    ['mustard', 'harvest', 'mustard-cssri-track-yield-and-soil-ec-under-saline-water', 'mustard-case-cssri-saline-groundwater-farmer-comparisons-2018-19', 'cssri-saline-water-farmer-field-cases-2018-19'],
+    ['beetroot', 'harvest', 'beetroot-cssri-pair-harvest-margin-with-soil-ec', 'beetroot-case-cssri-saline-groundwater-field-2018-19', 'cssri-saline-water-farmer-field-cases-2018-19'],
+    ['cauliflower', 'harvest', 'cauliflower-cssri-record-grade-margin-and-ec', 'cauliflower-case-cssri-saline-groundwater-field-2018-19', 'cssri-saline-water-farmer-field-cases-2018-19'],
+    ['onion', 'maturity-cure', 'onion-cssri-record-saleable-yield-and-ec-change', 'onion-case-cssri-saline-groundwater-field-2018-19', 'cssri-saline-water-farmer-field-cases-2018-19'],
+    ['sorghum', 'grain-fill', 'sorghum-cssri-measure-fodder-per-water-and-cost', 'sorghum-case-cssri-saline-groundwater-fodder-pairs-2018-19', 'cssri-saline-water-farmer-field-cases-2018-19'],
+  ];
+  const sourceIds = new Set(db.external_sources.map(source => source.id));
+  for (const [cropId, stageId, momentId, storyId, sourceId] of cases) {
+    const source = db.external_sources.find(item => item.id === sourceId);
+    const story = db.farmer_stories.find(item => item.id === storyId);
+    const moment = db.field_moments.find(item => item.id === momentId);
+    assert.ok(sourceIds.has(sourceId) && source, `${sourceId}: source missing`);
+    assert.ok(db.source_documents.some(item => item.source_id === sourceId), `${sourceId}: searchable source summary missing`);
+    assert.ok(db.source_claims.some(item => item.source_id === sourceId && item.operational_recommendation === false), `${sourceId}: qualified source claim missing`);
+    assert.ok(source.geography.includes('India'), `${sourceId}: source region must remain explicit`);
+    assert.ok(source.limit && source.limit.length > 40, `${sourceId}: transfer limits missing`);
+    assert.ok(story && story.source_ids.includes(sourceId), `${storyId}: source link missing`);
+    assert.ok(story.stage_ids.includes(stageId) && story.region_ids.includes('IN'), `${storyId}: crop stage or evidence region missing`);
+    assert.ok(story.measured_effects.length && story.measured_effects.every(effect => effect.not_a_forecast && effect.comparison), `${storyId}: comparison or forecast caveat missing`);
+    assert.ok(moment && moment.source_ids.includes(sourceId) && moment.story_id === storyId, `${momentId}: source/story links missing`);
+    assert.ok(moment.stage_ids.includes(stageId), `${momentId}: crop stage mismatch`);
+    const visible = KB.matchFieldMoments({ cropId, stageId, soil: {}, region: { id: 'PK-PB-SP' } }).find(item => item.id === momentId);
+    assert.ok(visible, `${momentId}: international evidence was hidden from South Punjab`);
+    assert.equal(visible.regionFit, 'international', `${momentId}: transfer scope is not labelled`);
+  }
+  const mungbean = db.farmer_stories.find(item => item.id === 'mungbean-case-sonipat-cfld-cost-versus-yield-2018-20');
+  assert.match(mungbean.measured_effects[1].value, /₹788\/ha effective gain/);
+  const salineVegetables = ['beetroot', 'cauliflower', 'onion'].map(crop => db.farmer_stories.find(item => item.id === `${crop}-case-cssri-saline-groundwater-field-2018-19`).story).join(' ');
+  assert.match(salineVegetables, /ECe rose/);
+  assert.match(salineVegetables, /No control/);
+});
+
 test('profiles without crop-stage temperature evidence stay visibly unclassified instead of manufacturing a risk score', () => {
   const unclassified = db.climate_profiles.filter(profile => profile.status === 'regional_calendar_no_validated_temperature_threshold');
   assert.ok(unclassified.length >= 15, 'the current source audit should mark the unsupported composite heat profiles');
