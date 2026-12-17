@@ -2333,7 +2333,7 @@ function showPageNow(p, requestedNavParent) {
   if(p==='ledger') renderLedger();
   if(isCropWorkspaceRoute) renderCycles();
   if(p==='tasks') renderTasksPage();
-  if(p==='analytics') { renderAnalytics(); renderAnalyticsEnhanced(); }
+  if(p==='analytics') { renderAnalytics(); renderAnalyticsEnhanced(); window.afmReports?.render(); }
   if(p==='mgmt') renderMgmt(wasAlreadyOpen ? mgmtSection : 'fields');   // keep the Units / Partners / Crops tab you were on
   if(p==='crops') renderCropSuggestions('kharif');
   if(p==='plans') {

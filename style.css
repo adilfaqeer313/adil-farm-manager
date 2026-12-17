@@ -1709,3 +1709,5 @@ html[data-theme="light"] .net-pill.offline{background:var(--status-danger-bg);co
   .settings-section-nav{top:calc(58px + env(safe-area-inset-top,0px));margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}
 }
 @media(hover:none){.erp-hub-card:hover{transform:none}.erp-hub-card:active{transform:scale(.985);background:var(--g0)}}
+
+#field-bench-chart{margin-top:24px}
